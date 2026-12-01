@@ -1,0 +1,108 @@
+{
+  "id": "cavalier",
+  "name": "Cavalier for Milwaukee",
+  "platform": "sb",
+  "output": {
+    "mode": "document",
+    "template": "template.html"
+  },
+  "defaultPage": "https://secure.actblue.com/donate/johnson-email",
+  "merge": {
+    "firstName": "{{ sb_first_name or 'Friend' }}",
+    "firstNameSubject": "{{ sb_first_name or 'Friend' }}",
+    "ask": "{{ ask{n} }}"
+  },
+  "prevGiftField": "sb_max_amount_donated",
+  "asks": [
+    {
+      "mult": 1,
+      "min": 10,
+      "max": 50
+    },
+    {
+      "mult": 1.2,
+      "min": 25,
+      "max": 100
+    },
+    {
+      "mult": 1.5,
+      "min": 50,
+      "max": 250
+    },
+    {
+      "mult": 2,
+      "min": 100,
+      "max": 500
+    },
+    {
+      "mult": 3,
+      "min": 250,
+      "max": 1000
+    },
+    {
+      "mult": 5,
+      "min": 500,
+      "max": 2500
+    }
+  ],
+  "refcode": {
+    "mode": "append"
+  },
+  "tokens": {},
+  "typos": {},
+  "rules": [
+    "spaces",
+    "spaceBeforePunct",
+    "spaceAfterPeriod",
+    "spaceAfterComma",
+    "repeatedWord",
+    "doublePeriods",
+    "typos",
+    "smartQuotes",
+    "ctaLink"
+  ],
+  "bodyFontSize": 18,
+  "imageWidth": 536,
+  "buttons": {
+    "single": "DONATE &rarr;",
+    "another": "ANOTHER AMOUNT &rarr;"
+  },
+  "expressDisclaimer": "If you have saved your information with ActBlue Express, your donation will process instantly.",
+  "toggles": [
+    {
+      "id": "logo",
+      "label": "Top logo",
+      "default": true
+    },
+    {
+      "id": "footerbox",
+      "label": "Footer box",
+      "default": true
+    }
+  ],
+  "style": {
+    "ink": "#1B2733",
+    "bar": "#13294F",
+    "panel": "#ECEEF1",
+    "btnBg": "#13294F",
+    "btnEdge": "#0C1B33",
+    "btnText": "#FFFFFF",
+    "ghostBg": "#FFFFFF",
+    "ghostBorder": "#13294F",
+    "ghostText": "#13294F",
+    "btnFont": "Arial,Helvetica,sans-serif",
+    "btnSize": 16,
+    "btnWeight": 700,
+    "letterSpacing": "0.6px",
+    "hiBg": "#FFC200",
+    "hiEdge": "#C79200",
+    "hiText": "#1B2733"
+  },
+  "stack": {
+    "count": 4,
+    "columns": 1,
+    "highlight": 0
+  },
+  "snippets": {},
+  "plainFooter": "Prefer to donate via mail? Address a check to\nCavalier for Milwaukee\n5027 W North Ave\nMilwaukee, WI 53208\n\nPAID FOR BY CAVALIER FOR MILWAUKEE\n\nTo unsubscribe from future communications, please click here: {{ sb_unsubscribe }}."
+}

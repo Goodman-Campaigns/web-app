@@ -83,9 +83,9 @@
   "style": {
     "ink": "#1B2733",
     "bar": "#2E3690",
-    "panel": "#EBF3FE",
+    "panel": "#EEEFF6",
     "btnBg": "#2E3690",
-    "btnEdge": "#1C2160",
+    "btnEdge": "#1E235E",
     "btnText": "#FFFFFF",
     "ghostBg": "#FFFFFF",
     "ghostBorder": "#2E3690",
@@ -104,5 +104,5 @@
     "highlight": 0
   },
   "snippets": {},
-  "plainFooter": "Crowley for Wisconsin\nPO Box 510031\nMilwaukee, WI 53203\n\nPAID FOR BY CROWLEY FOR WISCONSIN\n\nYou can also sign up to receive fewer emails: https://forms.oneswitchboard.com/crowley-for-wisconsin/fewer-emails\nWe hope you'll stay because emails are such an important part of how we organize and keep in touch.\n\nIf you believe you received this message in error or wish to no longer receive email from us, please click here: {{ sb_unsubscribe }}"
+  "plainFooter": "Prefer to donate via mail? Address a check to:\nCrowley for Wisconsin\nP.O. Box 510031\nMilwaukee, WI 53203\n\nPAID FOR BY CROWLEY FOR WISCONSIN\n\nYou can also sign up to receive fewer emails: https://forms.oneswitchboard.com/crowley-for-wisconsin/fewer-emails We hope you'll stay because emails are such an important part of how we organize and keep in touch.\n\nIf you believe you received this message in error or wish to no longer receive email from us, please click here: {{ sb_unsubscribe }}."
 }

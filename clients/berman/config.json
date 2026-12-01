@@ -88,7 +88,7 @@
     "ink": "#1B2733",
     "bar": "#1C3764",
     "btnBg": "#1C3764",
-    "btnEdge": "#112C54",
+    "btnEdge": "#122441",
     "btnText": "#FFFFFF",
     "ghostBg": "#FFFFFF",
     "ghostBorder": "#1C3764",
@@ -100,7 +100,7 @@
     "hiBg": "#F5A800",
     "hiEdge": "#B87F00",
     "hiText": "#1B2733",
-    "panel": "#EAF1F8"
+    "panel": "#EDEFF3"
   },
   "stack": {
     "count": 4,
@@ -108,5 +108,5 @@
     "highlight": 0
   },
   "snippets": {},
-  "plainFooter": "Mitchell Berman for Congress\nPO Box 44181\nRacine, WI 53404\n\nPaid for by Mitchell Berman for Congress\n\nMitchell Berman was an RN at the U.S. Department of Veterans Affairs. Use of job titles and photographs does not imply endorsement by the U.S. Department of Veterans Affairs.\n\nIf you believe you received this message in error or wish to no longer receive email from us, please click here: {{ sb_unsubscribe }}"
+  "plainFooter": "Prefer to donate via mail? Address a check to:\nMitchell Berman for Congress\nPO Box 44181\nRacine, WI 53404\n\nPaid for by Mitchell Berman for Congress\n\nMitchell Berman was an RN at the U.S. Department of Veterans Affairs. Use of job titles and photographs does not imply endorsement by the U.S. Department of Veterans Affairs.\n\nIf you believe you received this message in error or wish to no longer receive email from us, please click here: {{ sb_unsubscribe }}."
 }
