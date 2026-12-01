@@ -193,7 +193,8 @@ const marginOf = (el, side) => {
 };
 function walk(el, blocks) {
   let buf = [];
-  const flush = () => { if (buf.length) { blocks.push({ type: 'p', nodes: buf, align: null }); buf = []; } };
+  // loose text (Google Docs leaves the last copied line outside a paragraph) has no spacing of its own
+  const flush = () => { if (buf.length) { blocks.push({ type: 'p', nodes: buf, align: null, mt: 0, mb: 0 }); buf = []; } };
   for (const n of Array.from(el.childNodes)) {
     if (n.nodeType === 3) { buf.push(n); continue; }
     if (n.nodeType !== 1) continue;
@@ -206,7 +207,7 @@ function walk(el, blocks) {
     if (tag === 'p' || tag === 'blockquote') { flush(); blocks.push({ type: 'p', nodes: Array.from(n.childNodes), align: alignOf(n), mt: marginOf(n, 'marginTop'), mb: marginOf(n, 'marginBottom') }); continue; }
     if (['div', 'section', 'article', 'center', 'body', 'b', 'strong', 'span', 'font'].includes(tag)) {
       if (n.querySelector('p,div,h1,h2,h3,h4,h5,h6,ul,ol,table,li')) { flush(); walk(n, blocks); }
-      else if (tag === 'div' || tag === 'center') { flush(); blocks.push({ type: 'p', nodes: Array.from(n.childNodes), align: alignOf(n) || (tag === 'center' ? 'center' : null) }); }
+      else if (tag === 'div' || tag === 'center') { flush(); blocks.push({ type: 'p', nodes: Array.from(n.childNodes), align: alignOf(n) || (tag === 'center' ? 'center' : null), mt: marginOf(n, 'marginTop') || 0, mb: marginOf(n, 'marginBottom') || 0 }); }
       else buf.push(n);
       continue;
     }
