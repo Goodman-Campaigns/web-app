@@ -313,31 +313,96 @@ function setBanner(c) {
   $('cbName').textContent = c.name;
   $('cbPlat').textContent = platLabel(c.platform);
 }
-function openPicker(ids) {
+let pickPlat = 'all';
+function recentClients() {
+  try { return JSON.parse(localStorage.getItem('eb_recent') || '[]').filter(id => clients[id]); } catch (e) { return []; }
+}
+function rememberClient(id) {
+  try { localStorage.setItem('eb_recent', JSON.stringify([id].concat(recentClients().filter(x => x !== id)).slice(0, 6))); } catch (e) { /* ignore */ }
+}
+function pickClient(id) {
+  const sel = $('client');
+  sel.value = id; sel.dispatchEvent(new Event('change'));
+  rememberClient(id);
+  $('picker').classList.add('hidden');
+}
+function renderPicker(ids) {
   const list = $('pickerList');
-  list.innerHTML = '';
-  ids.forEach(id => {
+  const q = $('pickSearch').value.trim().toLowerCase();
+  const words = q.split(/\s+/).filter(Boolean);
+  const hit = id => {
+    const c = clients[id];
+    if (pickPlat !== 'all' && c.platform !== pickPlat) return false;
+    // each typed word must start a word of the name, id or platform ("mo house" finds Missouri House, not Democrats)
+    const hay = (c.name + ' ' + id + ' ' + platLabel(c.platform)).toLowerCase().split(/[^a-z0-9]+/).filter(Boolean);
+    return words.every(w => hay.some(x => x.startsWith(w)));
+  };
+  const byName = (x, y) => clients[x].name.localeCompare(clients[y].name);
+  const all = ids.filter(hit).sort(byName);
+  const recent = (!q && pickPlat === 'all') ? recentClients().filter(id => ids.includes(id)).slice(0, 3) : [];
+  const card = id => {
     const c = clients[id];
     const b = document.createElement('button');
-    b.type = 'button'; b.className = 'pick';
+    b.type = 'button'; b.className = 'pick'; b.dataset.id = id;
     b.style.borderLeftColor = (c.style && c.style.bar) || '#1C3764';
     b.innerHTML = '<span></span><small></small>';
-    b.firstChild.textContent = c.name;
+    b.firstChild.textContent = c.name; b.title = c.name;
     b.lastChild.textContent = platLabel(c.platform);
-    b.addEventListener('click', () => {
-      const sel = $('client');
-      sel.value = id; sel.dispatchEvent(new Event('change'));
-      $('picker').classList.add('hidden');
+    b.addEventListener('click', () => pickClient(id));
+    return b;
+  };
+  const section = (label, arr) => {
+    if (label) { const h = document.createElement('div'); h.className = 'picksec'; h.textContent = label; list.appendChild(h); }
+    const g = document.createElement('div'); g.className = 'pickgrid';
+    arr.forEach(id => g.appendChild(card(id)));
+    list.appendChild(g);
+  };
+  list.innerHTML = '';
+  if (recent.length) section('Recent', recent);
+  if (all.length) section(recent.length ? 'All clients' : '', all);
+  else { const n = document.createElement('div'); n.className = 'picknone'; n.textContent = 'No client matches "' + $('pickSearch').value.trim() + '"'; list.appendChild(n); }
+}
+function openPicker(ids) {
+  const plats = [...new Set(ids.map(id => clients[id].platform))];
+  const chips = $('pickChips');
+  chips.innerHTML = '';
+  if (plats.length > 1) {
+    ['all'].concat(plats).forEach(p => {
+      const b = document.createElement('button');
+      b.type = 'button'; b.textContent = p === 'all' ? 'All' : platLabel(p);
+      b.classList.toggle('on', p === pickPlat);
+      b.addEventListener('click', () => { pickPlat = p; chips.querySelectorAll('button').forEach(x => x.classList.toggle('on', x === b)); renderPicker(ids); });
+      chips.appendChild(b);
     });
-    list.appendChild(b);
-  });
+  }
+  $('pickSearch').value = '';
+  $('pickSearch').oninput = () => renderPicker(ids);
+  $('pickSearch').onkeydown = ev => {
+    const first = $('pickerList').querySelector('.pick');
+    if (ev.key === 'Enter' && first) { ev.preventDefault(); pickClient(first.dataset.id); }
+    if (ev.key === 'ArrowDown' && first) { ev.preventDefault(); first.focus(); }
+  };
+  $('pickerList').onkeydown = ev => {
+    const cards = [...$('pickerList').querySelectorAll('.pick')];
+    const i = cards.indexOf(document.activeElement);
+    if (i < 0) return;
+    const cols = Math.max(1, Math.round($('pickerList').querySelector('.pickgrid').clientWidth / cards[0].offsetWidth));
+    const move = { ArrowRight: 1, ArrowLeft: -1, ArrowDown: cols, ArrowUp: -cols }[ev.key];
+    if (move === undefined) return;
+    ev.preventDefault();
+    const j = i + move;
+    if (j < 0) $('pickSearch').focus(); else if (cards[j]) cards[j].focus();
+  };
+  $('picker').onclick = ev => { if (ev.target === $('picker') && current) $('picker').classList.add('hidden'); };
+  $('picker').onkeydown = ev => { if (ev.key === 'Escape' && current) $('picker').classList.add('hidden'); };
+  renderPicker(ids);
   $('picker').classList.remove('hidden');
-  const first = list.querySelector('.pick'); if (first) first.focus();
+  $('pickSearch').focus();
 }
 
 async function init() {
   const ids = await (await fetch('clients/index.json', { cache: 'no-store' })).json();
-  for (const id of ids) await loadClient(id);
+  await Promise.all(ids.map(id => loadClient(id)));
   const sel = $('client');
   ids.forEach(id => { const o = document.createElement('option'); o.value = id; o.textContent = clients[id].name; sel.appendChild(o); });
   sel.value = '';
@@ -357,7 +422,7 @@ async function init() {
   });
   $('cbChange').addEventListener('click', () => openPicker(ids));
   const wanted = new URLSearchParams(location.search).get('client');
-  if (wanted && clients[wanted]) { sel.value = wanted; sel.dispatchEvent(new Event('change')); $('picker').classList.add('hidden'); }
+  if (wanted && clients[wanted]) { pickClient(wanted); }
   else openPicker(ids);
   $('page').addEventListener('input', () => {
     pageTyped = true; pageAuto = false; footerOverride = false; pageDirty = !!current && $('page').value.trim() !== current.defaultPage; schedule(); });
