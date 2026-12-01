@@ -81,18 +81,31 @@
   .modal { position: fixed; inset: 0; background: rgba(8,12,18,.62); display: flex; align-items: center; justify-content: center; z-index: 50; padding: 16px; }
   .modalbox { background: var(--card); color: var(--ink); border: 1px solid var(--line); border-radius: 12px; padding: 24px; width: min(600px, 100%); max-height: 90vh; overflow: auto; }
   .modalbox h2 { margin: 0 0 16px; font-size: 20px; }
-  #pickerList { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
-  @media (max-width: 520px) { #pickerList { grid-template-columns: 1fr; } }
-  .pick { text-align: left; padding: 14px 16px; border-radius: 8px; border: 1px solid var(--line); border-left: 8px solid var(--accent); background: var(--card); color: var(--ink); font-weight: 700; font-size: 16px; }
-  .pick small { display: block; font-weight: 400; color: var(--muted); font-size: 12px; margin-top: 2px; }
+  #picker .modalbox { width: min(820px, 100%); display: flex; flex-direction: column; padding: 20px 22px; }
+  .pickhead { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; margin-bottom: 14px; }
+  #pickSearch { flex: 1 1 240px; font-size: 15px; padding: 9px 12px; }
+  .pickchips { display: flex; gap: 6px; }
+  .pickchips button { padding: 7px 12px; font-size: 13px; border-radius: 999px; background: transparent; color: var(--muted); border: 1px solid var(--line); }
+  .pickchips button.on { background: var(--ink); color: var(--card); border-color: var(--ink); }
+  .picksec { font-size: 11px; letter-spacing: .06em; text-transform: uppercase; color: var(--muted); margin: 4px 0 8px; }
+  #pickerList { overflow-y: auto; overflow-x: hidden; max-height: 62vh; padding-right: 2px; }
+  .pickgrid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; margin-bottom: 16px; }
+  @media (max-width: 760px) { .pickgrid { grid-template-columns: 1fr 1fr; } }
+  @media (max-width: 480px) { .pickgrid { grid-template-columns: 1fr; } }
+  .pick { display: block; text-align: left; padding: 9px 12px 10px; border-radius: 8px; border: 1px solid var(--line); border-left: 5px solid var(--accent); background: var(--card); color: var(--ink); font-weight: 700; font-size: 14px; line-height: 1.3; }
+  .pick span { display: block; overflow-wrap: anywhere; }
+  .pick { min-width: 0; white-space: normal; }
+  .pick small { display: block; font-weight: 400; color: var(--muted); font-size: 11px; margin-top: 2px; }
   .pick:hover, .pick:focus { background: var(--bg); outline: none; }
+  .pick:focus { box-shadow: 0 0 0 2px var(--accent); }
+  .picknone { color: var(--muted); padding: 10px 2px 16px; }
   .hidden { display: none !important; }
 </style>
 </head>
 <body>
 <header>
   <h1>Email Builder</h1>
-  <span style="font-size:11px;color:var(--muted)">v11.13.e</span>
+  <span style="font-size:11px;color:var(--muted)">v11.14.a</span>
   <a href="admin.html" id="adminLink" style="color:var(--accent);font-weight:700">Client settings</a>
   <span id="localNote" class="hidden" style="font-size:13px;color:var(--muted)">Using test settings from this browser. <a href="#" id="localReset" style="color:var(--accent)">Reset</a></span>
   <div style="flex:1"></div>
@@ -159,6 +172,10 @@
 <div id="picker" class="modal">
   <div class="modalbox">
     <h2>Which client is this email for?</h2>
+    <div class="pickhead">
+      <input type="text" id="pickSearch" placeholder="Search clients" autocomplete="off" />
+      <div class="pickchips" id="pickChips"></div>
+    </div>
     <div id="pickerList"></div>
   </div>
 </div>
