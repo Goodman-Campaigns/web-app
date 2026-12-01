@@ -770,18 +770,25 @@ function build(client, root, opts) {
   const pushPara = (rec, b) => {
     const prev = parts[parts.length - 1];
     // lines that sit tight together in the draft (no space between, no blank line) stay one block, like a signature
-    if (prev && prev.rec && prev.mb === 0 && b && b.mt === 0 && !b.gap && prev.rec.align === rec.align) {
+    // a line break at the end of the last paragraph or the start of this one is a blank line in the draft, so they stay apart;
+    // only short lines are joined (signature lines), never body paragraphs
+    const SP = '[ \t\u00a0\u200b]*';
+    const raw = b ? rawOf(b.nodes || []) : '';
+    const leadBreak = new RegExp('^' + SP + '\n').test(raw), trailBreak = new RegExp('\n' + SP + '$').test(raw);
+    const short = s => String(s || '').length <= 70;
+    if (prev && prev.rec && prev.mb === 0 && !prev.trailBreak && b && b.mt === 0 && !b.gap && !leadBreak
+        && short(prev.lastLine) && short(rec.plain) && prev.rec.align === rec.align) {
       prev.rec.html += '<br />\n' + rec.html;
       prev.rec.plain += '\n' + rec.plain;
       prev.rec.allBold = prev.rec.allBold && rec.allBold;
       prev.rec.hasLink = prev.rec.hasLink || rec.hasLink;
-      prev.mb = b.mb;
+      prev.mb = b.mb; prev.trailBreak = trailBreak; prev.lastLine = rec.plain;
       prev.s = paraStr(prev.rec);
       if (bodyPlain.length) bodyPlain[bodyPlain.length - 1] += '\n' + rec.plain;
       st.note('Lines that were tight together in the draft were kept together');
       return;
     }
-    parts.push({ rec, mb: b ? b.mb : null, s: paraStr(rec) });
+    parts.push({ rec, mb: b ? b.mb : null, trailBreak, lastLine: rec.plain, s: paraStr(rec) });
     bodyPlain.push(rec.plain);
   };
   const autoLink = () => {
