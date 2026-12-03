@@ -497,11 +497,13 @@ function imageW(st, id, fallback) {
   Object.assign(st.images[id], { width: w, maxWidth: max });
   return w;
 }
-// align follows the draft: 'left' for a left-aligned picture, otherwise centered.
+// align follows the draft ('left', otherwise centered) unless one is picked in the builder.
 // startW caps the starting width (a left-aligned picture at the top of an email is a small one)
 function imageBlock(st, id, docHref, align, startW) {
-  const left = align === 'left';
   const im = st.images[id];
+  const a = (st.opts.imageAligns && st.opts.imageAligns[id]) || (align === 'left' ? 'left' : 'center');
+  im.align = a;
+  const margin = a === 'left' ? '0' : a === 'right' ? '0 0 0 auto' : '0 auto';
   const autoHref = docHref || (st.client.imageLinkDefault !== false && st.page ? pageWith(st, '') : '');
   im.docLink = autoHref;
   im.docAlt = im.alt || '';
@@ -509,9 +511,10 @@ function imageBlock(st, id, docHref, align, startW) {
   const href = lo !== undefined && lo !== null ? lo : autoHref;
   const max = st.client.imageWidth || 536;
   const w = imageW(st, id, Math.min(im.w || max, startW || max));
-  const tag = '<img alt="' + escAttr(imageAlt(st, id)) + '" src="%%IMG' + id + '%%" width="' + w + '" style="display:block;width:100%;max-width:' + w + 'px;height:auto;margin:' + (left ? '0' : '0 auto') + ';border:0;outline:none;text-decoration:none;" />';
+  const tag = '<img alt="' + escAttr(imageAlt(st, id)) + '" src="%%IMG' + id + '%%" width="' + w + '" style="display:block;width:100%;max-width:' + w + 'px;height:auto;margin:' + margin + ';border:0;outline:none;text-decoration:none;" />';
   const inner = href ? '<a href="' + escAttr(href) + '" target="_blank">' + tag + '</a>' : tag;
-  return '<table' + (left ? '' : ' align="center"') + ' border="0" cellpadding="0" cellspacing="0" role="presentation" style="margin:8px ' + (left ? '0' : 'auto') + ' 24px;max-width:' + w + 'px;" width="100%">\n\t<tbody>\n\t\t<tr>\n\t\t\t<td align="' + (left ? 'left' : 'center') + '">' + inner + '</td>\n\t\t</tr>\n\t</tbody>\n</table>\n\n';
+  const tableMargin = a === 'left' ? '8px 0 24px' : a === 'right' ? '8px 0 24px auto' : '8px auto 24px';
+  return '<table' + (a === 'center' ? ' align="center"' : '') + ' border="0" cellpadding="0" cellspacing="0" role="presentation" style="margin:' + tableMargin + ';max-width:' + w + 'px;" width="100%">\n\t<tbody>\n\t\t<tr>\n\t\t\t<td align="' + a + '">' + inner + '</td>\n\t\t</tr>\n\t</tbody>\n</table>\n\n';
 }
 function inlineImg(st, id) {
   const im = st.images[id];

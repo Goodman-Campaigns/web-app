@@ -57,11 +57,11 @@
   .inl { display: flex; align-items: center; gap: 6px; margin: 0; font-size: 14px; text-transform: none; letter-spacing: 0; color: var(--ink); font-weight: 400; }
   .row3 { display: flex; gap: 10px; flex-wrap: wrap; }
   .row3 > div { flex: 1 1 130px; }
-  .imgfields { flex: 1; display: flex; flex-direction: column; gap: 6px; }
+  .imgfields { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 6px; }
   .linkrow { display: flex; gap: 6px; }
-  .linkrow input { flex: 1; }
+  .linkrow input { flex: 1; min-width: 0; }
   .widthrow { display: flex; align-items: center; gap: 8px; font-size: 13px; color: var(--muted); }
-  .widthrow input[type=range] { flex: 1; min-width: 0; }
+  .widthrow input[type=range] { flex: 1; min-width: 0; width: 0; }
   .widthrow input[type=number] { width: 76px; flex: 0 0 76px; }
   button.small { padding: 4px 10px; font-size: 13px; }
   .imgrow .ph { width: 56px; height: 56px; display: flex; align-items: center; justify-content: center; border: 1px dashed var(--line); border-radius: 4px; font-size: 11px; color: var(--muted); }
@@ -108,7 +108,7 @@
 <body>
 <header>
   <h1>Email Builder</h1>
-  <span style="font-size:11px;color:var(--muted)">v11.15.a</span>
+  <span style="font-size:11px;color:var(--muted)">v11.15.b</span>
   <a href="admin.html" id="adminLink" style="color:var(--accent);font-weight:700">Client settings</a>
   <span id="localNote" class="hidden" style="font-size:13px;color:var(--muted)">Using test settings from this browser. <a href="#" id="localReset" style="color:var(--accent)">Reset</a></span>
   <div style="flex:1"></div>
