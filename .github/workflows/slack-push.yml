@@ -1,0 +1,127 @@
+# Posts one line to Slack for each push to main:
+#   "Jacob updated web-app with a committed push to <plain-English summary>"
+#
+# web-app is public, and public repos can't call the private shared workflow, so this is a
+# full copy of Goodman-Campaigns/slack-push-notices .github/workflows/notify.yml.
+# Change the wording or team names there, then copy the change here.
+# Repo secrets: SLACK_WEBHOOK_URL (missing -> nothing posts) and ANTHROPIC_API_KEY
+# (missing -> uses the commit message). "[no slack]" in a commit message skips the post.
+
+name: Slack push notice
+
+on:
+  push:
+    branches: [main]
+
+permissions: {}
+
+jobs:
+  post:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Install the Anthropic SDK
+        run: pip install --quiet anthropic
+
+      - name: Summarize the push and post it
+        env:
+          SLACK_WEBHOOK_URL: ${{ secrets.SLACK_WEBHOOK_URL }}
+          ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+        shell: python
+        run: |
+          import json, os, re, sys, urllib.request
+
+          # GitHub login -> first name used in the Slack line. Add teammates here.
+          NAMES = {
+              "JacobGC22": "Jacob",
+              "elizabeth747": "Elizabeth",
+              "neil-goodman-campaigns": "Neil",
+          }
+
+          SYSTEM = (
+              "You finish a one-line Slack notice for Goodman Campaigns, a small digital "
+              "fundraising firm for Democratic campaigns. The notice reads: "
+              "'<Name> updated <repo> with a committed push to <PHRASE>'. "
+              "From the commit messages and changed files in one push, write only PHRASE: "
+              "a plain-English verb phrase starting with a lowercase verb (add, fix, update, "
+              "remove, rework...), 4 to 18 words, saying what changed in terms the team "
+              "cares about (reports, emails, dashboards, clients). No trailing period, no "
+              "quotes, no code jargon, no file names unless they are the clearest way to say "
+              "it. Ignore merge-commit boilerplate and PR numbers. If the push has several "
+              "changes, name the main one or two."
+          )
+
+          def done(msg):
+              print(msg)
+              sys.exit(0)
+
+          event = json.load(open(os.environ["GITHUB_EVENT_PATH"], encoding="utf-8"))
+          webhook = os.environ.get("SLACK_WEBHOOK_URL", "").strip()
+          commits = event.get("commits") or []
+          sender = event["sender"]["login"]
+
+          if not webhook:
+              done("::notice::SLACK_WEBHOOK_URL isn't set for this repo, so nothing was posted.")
+          if event.get("deleted") or not commits:
+              done("No commits in this push; nothing posted.")
+          if sender.endswith("[bot]"):
+              done(f"Push by {sender}; nothing posted.")
+          if any("[no slack]" in c["message"].lower() for c in commits):
+              done("A commit says [no slack]; nothing posted.")
+
+          repo = event["repository"]["name"]
+          name = NAMES.get(sender, sender)
+
+          def fallback():
+              # Head commit's title; for "Merge pull request ..." use the PR title below it.
+              lines = [l.strip() for l in event["head_commit"]["message"].splitlines() if l.strip()]
+              title = lines[0]
+              if title.startswith("Merge pull request") and len(lines) > 1:
+                  title = lines[1]
+              title = re.sub(r"\s*\(#\d+\)$", "", title).rstrip(".")
+              if len(title) > 1 and title[0].isupper() and title[1].islower():
+                  title = title[0].lower() + title[1:]
+              return title
+
+          def summarize():
+              if not os.environ.get("ANTHROPIC_API_KEY"):
+                  return fallback()
+              import anthropic
+              parts = []
+              for c in commits:
+                  files = c.get("added", []) + c.get("modified", []) + c.get("removed", [])
+                  parts.append(f"- {c['message'].strip()}\n  files: {', '.join(files[:25]) or '(none listed)'}")
+              try:
+                  resp = anthropic.Anthropic().beta.messages.create(
+                      model="claude-opus-5-5",
+                      max_tokens=2000,
+                      betas=["server-side-fallback-2026-07-01"],
+                      fallbacks="default",
+                      output_config={"effort": "low"},
+                      system=SYSTEM,
+                      messages=[{"role": "user", "content": f"Repo: {repo}\nCommits in this push:\n" + "\n".join(parts)}],
+                  )
+              except Exception as e:  # a notifier should never fail the push; fall back instead
+                  print(f"::warning::Claude summary failed ({type(e).__name__}: {e}); using the commit message.")
+                  return fallback()
+              text = "".join(b.text for b in resp.content if b.type == "text").strip().strip('"').rstrip(".")
+              if resp.stop_reason != "end_turn" or not text:
+                  print(f"::warning::Claude stopped with {resp.stop_reason}; using the commit message.")
+                  return fallback()
+              return text
+
+          def slack_escape(s):
+              return s.replace("&", "&amp;").replace("<", "&lt;").replace(">", "&gt;")
+
+          summary = slack_escape(summarize())
+          line = (
+              f"{name} updated <{event['repository']['html_url']}|{repo}> "
+              f"with a <{event['compare']}|committed push> to {summary}"
+          )
+          req = urllib.request.Request(
+              webhook,
+              data=json.dumps({"text": line, "unfurl_links": False}).encode(),
+              headers={"Content-Type": "application/json"},
+          )
+          with urllib.request.urlopen(req, timeout=20) as r:
+              print(f"Slack answered {r.status}: {line}")
