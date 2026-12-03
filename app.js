@@ -187,6 +187,7 @@ function renderImages(r) {
     const val = x => String(x == null ? '' : x).replace(/"/g, '&quot;');
     row.innerHTML = thumb + '<div class="imgfields">'
       + '<input type="text" data-f="url" placeholder="Hosted image URL" value="' + val(imageUrls[i] || im.url) + '" />'
+      + '<div class="libslot"></div>'
       + '<input type="text" data-f="alt" placeholder="Alt text" value="' + val(imageAlts[i] != null ? imageAlts[i] : im.docAlt) + '" />'
       + '<div class="linkrow"><input type="text" data-f="link" placeholder="Image links to (optional)" value="' + val(imageLinks[i] != null ? imageLinks[i] : im.docLink) + '" />'
       + '<button type="button" class="ghost small">Match Above Link</button></div>'
@@ -212,7 +213,29 @@ function renderImages(r) {
     box2.addEventListener('input', () => { const v = +box2.value; if (v >= 40) { imageWidths[i] = v; slide.value = v; schedule(); } });
     box2.addEventListener('change', () => { const v = Math.min(+slide.max, Math.max(40, +box2.value || +slide.value)); imageWidths[i] = v; box2.value = slide.value = v; schedule(); });
     row.querySelector('button').addEventListener('click', () => { const p = $('page').value.trim() || current.defaultPage; f('link').value = p; imageLinks[i] = p; schedule(); });
+    // saved images: a link typed here is remembered for this client
+    const remember = async () => {
+      const err = await ImageLibrary.save(current.id, f('url').value.trim(), f('alt').value.trim());
+      if (err) alert('Could not save the image link: ' + err);
+    };
+    f('url').addEventListener('change', async () => { await remember(); renderLibrary(); });
+    f('alt').addEventListener('change', remember);
     box.appendChild(row);
+  });
+  renderLibrary();
+}
+
+function renderLibrary() {
+  document.querySelectorAll('#imgs .imgrow').forEach((row, i) => {
+    const url = row.querySelector('[data-f=url]'), alt = row.querySelector('[data-f=alt]');
+    ImageLibrary.render(row.querySelector('.libslot'), {
+      client: current.id, url: url.value.trim(), alt: () => alt.value.trim(),
+      pick: item => {
+        url.value = imageUrls[i] = item.url;
+        if (item.alt) alt.value = imageAlts[i] = item.alt;
+        schedule(); renderLibrary();
+      }
+    });
   });
 }
 
@@ -461,6 +484,7 @@ async function init() {
     previewMode = b.dataset.m;
     if (last) $('frame').srcdoc = EmailEngine.previewDoc(current, last, previewMode);
   }));
+  ImageLibrary.onChange(renderLibrary);
   window.__eb = { run, get last() { return last; }, clients };
 }
 init();

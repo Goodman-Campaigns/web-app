@@ -59,6 +59,13 @@
   .row3 > div { flex: 1 1 130px; }
   .imgfields { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 6px; }
   .linkrow { display: flex; gap: 6px; }
+  .libhead { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; font-size: 13px; color: var(--muted); }
+  .libgrid { display: flex; flex-wrap: wrap; gap: 8px; max-height: 168px; overflow-y: auto; padding: 6px 2px 2px; }
+  .libitem { position: relative; }
+  .libpick { display: block; width: 72px; height: 72px; padding: 3px; background: #fff; border: 1px solid var(--line); border-radius: 6px; overflow: hidden; }
+  .libitem.on .libpick { border: 2px solid var(--accent); padding: 2px; }
+  .imgrow .libpick img { width: 100%; height: 100%; object-fit: contain; border: 0; border-radius: 0; color: #333; font-size: 10px; }
+  .libx { position: absolute; top: -6px; right: -6px; width: 18px; height: 18px; padding: 0; line-height: 16px; font-size: 13px; border-radius: 50%; background: var(--card); color: var(--ink); border: 1px solid var(--line); }
   .linkrow input { flex: 1; min-width: 0; }
   .widthrow { display: flex; align-items: center; gap: 8px; font-size: 13px; color: var(--muted); }
   .widthrow input[type=range] { flex: 1; min-width: 0; width: 0; }
@@ -108,7 +115,7 @@
 <body>
 <header>
   <h1>Email Builder</h1>
-  <span style="font-size:11px;color:var(--muted)">v11.15.b</span>
+  <span style="font-size:11px;color:var(--muted)">v11.16.a</span>
   <a href="admin.html" id="adminLink" style="color:var(--accent);font-weight:700">Client settings</a>
   <span id="localNote" class="hidden" style="font-size:13px;color:var(--muted)">Using test settings from this browser. <a href="#" id="localReset" style="color:var(--accent)">Reset</a></span>
   <div style="flex:1"></div>
@@ -184,7 +191,7 @@
 </div>
 <script>
 (function () {
-  var v = Date.now(), files = ['engine.js', 'app.js'];
+  var v = Date.now(), files = ['engine.js', 'library.js', 'app.js'];
   (function next(i) {
     if (i >= files.length) return;
     var s = document.createElement('script');
