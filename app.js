@@ -7,11 +7,12 @@ let pageTyped = false, pageAuto = false, pageDirty = false;
 const imageUrls = [];
 const imageAlts = [];
 const imageLinks = [];
+const imageWidths = [];
 const buttonOv = [];
 const linkAmountOff = [];
 let previewMode = 'light';
 let footerOverride = false;
-const resetImages = () => { imageUrls.length = 0; imageAlts.length = 0; imageLinks.length = 0; buttonOv.length = 0; linkAmountOff.length = 0; };
+const resetImages = () => { imageUrls.length = 0; imageAlts.length = 0; imageLinks.length = 0; imageWidths.length = 0; buttonOv.length = 0; linkAmountOff.length = 0; };
 let timer = null;
 let last = null;
 
@@ -65,7 +66,7 @@ function run() {
     footerOverride,
     linkAmountOff: linkAmountOff.slice(),
     buttonOverrides: buttonOv.map(o => Object.assign({}, o)),
-    imageUrls: imageUrls.slice(), imageAlts: imageAlts.slice(), imageLinks: imageLinks.slice()
+    imageUrls: imageUrls.slice(), imageAlts: imageAlts.slice(), imageLinks: imageLinks.slice(), imageWidths: imageWidths.slice()
   };
   let result;
   try {
@@ -172,6 +173,7 @@ function renderImages(r) {
       const im = r.images[i]; if (!im) return;
       const link = row.querySelector('[data-f=link]');
       if (imageLinks[i] == null && document.activeElement !== link) link.value = im.docLink || '';
+      row.querySelectorAll('[data-w]').forEach(n => { n.max = im.maxWidth; if (document.activeElement !== n) n.value = im.width; });
     });
     return;
   }
@@ -186,11 +188,19 @@ function renderImages(r) {
       + '<input type="text" data-f="alt" placeholder="Alt text" value="' + val(imageAlts[i] != null ? imageAlts[i] : im.docAlt) + '" />'
       + '<div class="linkrow"><input type="text" data-f="link" placeholder="Image links to (optional)" value="' + val(imageLinks[i] != null ? imageLinks[i] : im.docLink) + '" />'
       + '<button type="button" class="ghost small">Match Above Link</button></div>'
+      + '<div class="widthrow"><span>Width</span>'
+      + '<input type="range" data-w="slide" aria-label="Image width" min="40" step="1" max="' + im.maxWidth + '" value="' + im.width + '" />'
+      + '<input type="number" data-w="box" aria-label="Image width in pixels" min="40" max="' + im.maxWidth + '" value="' + im.width + '" /><span>px</span></div>'
       + '</div>';
     const f = n => row.querySelector('[data-f=' + n + ']');
     f('url').addEventListener('input', e => { imageUrls[i] = e.target.value.trim(); schedule(); });
     f('alt').addEventListener('input', e => { imageAlts[i] = e.target.value; schedule(); });
     f('link').addEventListener('input', e => { imageLinks[i] = e.target.value.trim(); schedule(); });
+    const slide = row.querySelector('[data-w=slide]'), box2 = row.querySelector('[data-w=box]');
+    slide.addEventListener('input', () => { imageWidths[i] = +slide.value; box2.value = slide.value; schedule(); });
+    // wait for a whole number before applying what is typed
+    box2.addEventListener('input', () => { const v = +box2.value; if (v >= 40) { imageWidths[i] = v; slide.value = v; schedule(); } });
+    box2.addEventListener('change', () => { const v = Math.min(+slide.max, Math.max(40, +box2.value || +slide.value)); imageWidths[i] = v; box2.value = slide.value = v; schedule(); });
     row.querySelector('button').addEventListener('click', () => { const p = $('page').value.trim() || current.defaultPage; f('link').value = p; imageLinks[i] = p; schedule(); });
     box.appendChild(row);
   });

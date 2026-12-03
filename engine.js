@@ -488,8 +488,18 @@ function imageAlt(st, id) {
   const o = st.opts.imageAlts && st.opts.imageAlts[id];
   return o !== undefined && o !== null ? o : (im.alt || '');
 }
-// align follows the draft: 'left' for a left-aligned picture, otherwise centered
-function imageBlock(st, id, docHref, align) {
+const TOP_LEFT_WIDTH = 200;
+// a width typed or slid in the builder wins over the draft's; never wider than the email
+function imageW(st, id, fallback) {
+  const max = st.client.imageWidth || 536;
+  const o = st.opts.imageWidths && st.opts.imageWidths[id];
+  const w = Math.round(Math.min(max, o ? Math.max(40, o) : fallback));
+  Object.assign(st.images[id], { width: w, maxWidth: max });
+  return w;
+}
+// align follows the draft: 'left' for a left-aligned picture, otherwise centered.
+// startW caps the starting width (a left-aligned picture at the top of an email is a small one)
+function imageBlock(st, id, docHref, align, startW) {
   const left = align === 'left';
   const im = st.images[id];
   const autoHref = docHref || (st.client.imageLinkDefault !== false && st.page ? pageWith(st, '') : '');
@@ -498,14 +508,14 @@ function imageBlock(st, id, docHref, align) {
   const lo = st.opts.imageLinks && st.opts.imageLinks[id];
   const href = lo !== undefined && lo !== null ? lo : autoHref;
   const max = st.client.imageWidth || 536;
-  const w = im.w && im.w < max ? im.w : max;
+  const w = imageW(st, id, Math.min(im.w || max, startW || max));
   const tag = '<img alt="' + escAttr(imageAlt(st, id)) + '" src="%%IMG' + id + '%%" width="' + w + '" style="display:block;width:100%;max-width:' + w + 'px;height:auto;margin:' + (left ? '0' : '0 auto') + ';border:0;outline:none;text-decoration:none;" />';
   const inner = href ? '<a href="' + escAttr(href) + '" target="_blank">' + tag + '</a>' : tag;
   return '<table' + (left ? '' : ' align="center"') + ' border="0" cellpadding="0" cellspacing="0" role="presentation" style="margin:8px ' + (left ? '0' : 'auto') + ' 24px;max-width:' + w + 'px;" width="100%">\n\t<tbody>\n\t\t<tr>\n\t\t\t<td align="' + (left ? 'left' : 'center') + '">' + inner + '</td>\n\t\t</tr>\n\t</tbody>\n</table>\n\n';
 }
 function inlineImg(st, id) {
   const im = st.images[id];
-  const w = Math.min(im.w || 200, st.client.imageWidth || 536);
+  const w = imageW(st, id, im.w || 200);
   im.docAlt = im.alt || '';
   return '<img alt="' + escAttr(imageAlt(st, id)) + '" src="%%IMG' + id + '%%" width="' + w + '" style="height:auto;border:0;vertical-align:middle;" />';
 }
@@ -920,7 +930,9 @@ function build(client, root, opts) {
     if (im) {
       const hm = rec.html.match(/<a href="([^"]*)"/);
       const href = hm ? hm[1].replace(/&amp;/g, '&').replace(/&quot;/g, '"') : null;
-      parts.push({ s: imageBlock(st, +im[1], href, b.align === 'center' ? 'center' : 'left') });
+      const left = b.align !== 'center';
+      // nothing above it yet means it opens the email
+      parts.push({ s: imageBlock(st, +im[1], href, left ? 'left' : 'center', left && !parts.length ? TOP_LEFT_WIDTH : 0) });
       continue;
     }
     if (!rec.html.trim()) continue;
