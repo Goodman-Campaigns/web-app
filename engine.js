@@ -161,6 +161,11 @@ function fixPlain(t, st) {
 function applyTokens(html, st) {
   const c = st.client;
   return mapText(html, seg => {
+    // drafts for an NGP client sometimes still carry the Switchboard first-name code
+    if (c.platform === 'ngp') seg = seg.replace(/\{\{\s*sb_first_name\s*(?:\|\s*title\s*)?(?:or\s*(['"‘’“”])([^'"‘’“”{}]*)['"‘’“”]\s*)?\}\}/g, (m, q, fb) => {
+      st.note('Switchboard first-name code changed to the NGP one');
+      return fb === undefined ? c.merge.firstName : "{{FirstName or '" + fb + "'}}";
+    });
     seg = seg.replace(/\[{0,2}FIRSTNAME\]{0,2}/g, () => { st.note('FIRSTNAME merge tag inserted'); return c.merge.firstName; });
     seg = seg.replace(/\$ASK([1-6])\b/g, (m, n) => { st.usesAsks = true; st.askCount = Math.max(st.askCount || 4, +n); if (!c.merge.ask) st.warn('This platform has no personalized ask amounts. $ASK' + n + ' was set to $' + FIXED_ASKS[n - 1] + '.'); st.note('$ASK amount merge inserted'); return '$' + askMerge(st, n); });
     seg = seg.replace(/\[\[([^\]]+)\]\]/g, (m, name) => {
@@ -1017,6 +1022,7 @@ function build(client, root, opts) {
   leftoverCheck(body, st);
   const final = fixMergeQuotes(imgSrc(html, 'out'));
   checkMergeCode([final].concat(subjects, previews, [plainOut]), st);
+  if (client.platform === 'ngp' && /sb_[a-z_]+|\{%/.test([final].concat(subjects, previews).join(' '))) st.warn('Switchboard code is still in the email. NGP will not understand it, so change it before sending.');
   const bodyMode = client.output.mode === 'body' || !client._template;
   const previewHtml = fixMergeQuotes(imgSrc(bodyMode ? html : (header.trim() ? html.replace(header.trim(), '') : html), 'preview'));
   const bytes = new Blob([final]).size;
