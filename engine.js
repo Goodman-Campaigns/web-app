@@ -110,7 +110,7 @@ const RULES = [
   { id: 'doublePeriods', label: 'Fix double periods (three dots are left alone)', example: 'today.. becomes today.' },
   { id: 'typos', label: 'Correct common typos', example: 'recieve becomes receive' },
   { id: 'smartQuotes', label: 'Make curly quote marks straight', example: '“Hi” becomes "Hi"' },
-  { id: 'ctaLink', label: 'Link the bold ask sentence above a button', example: 'bold sentence + [DONATE] makes the sentence a link' }
+  { id: 'ctaLink', label: 'Link the bold ask sentence above a button', example: 'bold "Can you chip in?" + [DONATE] makes the sentence a link' }
 ];
 const MERGE_SPLIT = /(\{\{[\s\S]*?\}\}|\{%[\s\S]*?%\})/;
 function straightenCode(x) {
@@ -488,7 +488,9 @@ function imageAlt(st, id) {
   const o = st.opts.imageAlts && st.opts.imageAlts[id];
   return o !== undefined && o !== null ? o : (im.alt || '');
 }
-function imageBlock(st, id, docHref, alignCenter) {
+// align follows the draft: 'left' for a left-aligned picture, otherwise centered
+function imageBlock(st, id, docHref, align) {
+  const left = align === 'left';
   const im = st.images[id];
   const autoHref = docHref || (st.client.imageLinkDefault !== false && st.page ? pageWith(st, '') : '');
   im.docLink = autoHref;
@@ -497,9 +499,9 @@ function imageBlock(st, id, docHref, alignCenter) {
   const href = lo !== undefined && lo !== null ? lo : autoHref;
   const max = st.client.imageWidth || 536;
   const w = im.w && im.w < max ? im.w : max;
-  const tag = '<img alt="' + escAttr(imageAlt(st, id)) + '" src="%%IMG' + id + '%%" width="' + w + '" style="display:block;width:100%;max-width:' + w + 'px;height:auto;margin:0 auto;border:0;outline:none;text-decoration:none;" />';
+  const tag = '<img alt="' + escAttr(imageAlt(st, id)) + '" src="%%IMG' + id + '%%" width="' + w + '" style="display:block;width:100%;max-width:' + w + 'px;height:auto;margin:' + (left ? '0' : '0 auto') + ';border:0;outline:none;text-decoration:none;" />';
   const inner = href ? '<a href="' + escAttr(href) + '" target="_blank">' + tag + '</a>' : tag;
-  return '<table align="center" border="0" cellpadding="0" cellspacing="0" role="presentation" style="margin:8px auto 24px;max-width:' + w + 'px;" width="100%">\n\t<tbody>\n\t\t<tr>\n\t\t\t<td align="center">' + inner + '</td>\n\t\t</tr>\n\t</tbody>\n</table>\n\n';
+  return '<table' + (left ? '' : ' align="center"') + ' border="0" cellpadding="0" cellspacing="0" role="presentation" style="margin:8px ' + (left ? '0' : 'auto') + ' 24px;max-width:' + w + 'px;" width="100%">\n\t<tbody>\n\t\t<tr>\n\t\t\t<td align="' + (left ? 'left' : 'center') + '">' + inner + '</td>\n\t\t</tr>\n\t</tbody>\n</table>\n\n';
 }
 function inlineImg(st, id) {
   const im = st.images[id];
@@ -801,6 +803,8 @@ function build(client, root, opts) {
     if (!st.rules.has('ctaLink')) return;
     const last = parts[parts.length - 1];
     if (!last || !last.rec || !last.rec.allBold || last.rec.hasLink || last.rec.plain.length < 20) return;
+    // only a sentence that actually asks for money: a bold rallying line above a button stays as the draft has it
+    if (!/(?:\b(?:chip(?:ping)? in|pitch(?:ing)? in|donat(?:e|ing|ion)|contribut(?:e|ing|ion)s?|giv(?:e|ing)|rush)\b|\$\s?(?:\d|ASK)|get\('ask|\{\{ ?ask)/i.test(last.rec.plain)) return;
     const m = last.s.match(/^(<p[^>]*><span[^>]*>)<strong>([\s\S]*)<\/strong>(<\/span><\/p>\n\n)$/);
     if (!m) return;
     last.s = m[1] + '<strong><a href="' + escAttr(pageWith(st, '')) + '">' + m[2] + '</a></strong>' + m[3];
@@ -916,7 +920,7 @@ function build(client, root, opts) {
     if (im) {
       const hm = rec.html.match(/<a href="([^"]*)"/);
       const href = hm ? hm[1].replace(/&amp;/g, '&').replace(/&quot;/g, '"') : null;
-      parts.push({ s: imageBlock(st, +im[1], href) });
+      parts.push({ s: imageBlock(st, +im[1], href, b.align === 'center' ? 'center' : 'left') });
       continue;
     }
     if (!rec.html.trim()) continue;
