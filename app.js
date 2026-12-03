@@ -8,11 +8,12 @@ const imageUrls = [];
 const imageAlts = [];
 const imageLinks = [];
 const imageWidths = [];
+const imageAligns = [];
 const buttonOv = [];
 const linkAmountOff = [];
 let previewMode = 'light';
 let footerOverride = false;
-const resetImages = () => { imageUrls.length = 0; imageAlts.length = 0; imageLinks.length = 0; imageWidths.length = 0; buttonOv.length = 0; linkAmountOff.length = 0; };
+const resetImages = () => { imageUrls.length = 0; imageAlts.length = 0; imageLinks.length = 0; imageWidths.length = 0; imageAligns.length = 0; buttonOv.length = 0; linkAmountOff.length = 0; };
 let timer = null;
 let last = null;
 
@@ -66,7 +67,7 @@ function run() {
     footerOverride,
     linkAmountOff: linkAmountOff.slice(),
     buttonOverrides: buttonOv.map(o => Object.assign({}, o)),
-    imageUrls: imageUrls.slice(), imageAlts: imageAlts.slice(), imageLinks: imageLinks.slice(), imageWidths: imageWidths.slice()
+    imageUrls: imageUrls.slice(), imageAlts: imageAlts.slice(), imageLinks: imageLinks.slice(), imageWidths: imageWidths.slice(), imageAligns: imageAligns.slice()
   };
   let result;
   try {
@@ -173,6 +174,7 @@ function renderImages(r) {
       const im = r.images[i]; if (!im) return;
       const link = row.querySelector('[data-f=link]');
       if (imageLinks[i] == null && document.activeElement !== link) link.value = im.docLink || '';
+      row.querySelectorAll('[data-a]').forEach(n => n.classList.toggle('on', n.dataset.a === im.align));
       row.querySelectorAll('[data-w]').forEach(n => { n.max = im.maxWidth; if (document.activeElement !== n) n.value = im.width; });
     });
     return;
@@ -188,6 +190,9 @@ function renderImages(r) {
       + '<input type="text" data-f="alt" placeholder="Alt text" value="' + val(imageAlts[i] != null ? imageAlts[i] : im.docAlt) + '" />'
       + '<div class="linkrow"><input type="text" data-f="link" placeholder="Image links to (optional)" value="' + val(imageLinks[i] != null ? imageLinks[i] : im.docLink) + '" />'
       + '<button type="button" class="ghost small">Match Above Link</button></div>'
+      + (im.align ? '<div class="widthrow"><span>Align</span><div class="seg">'
+        + ['left', 'center', 'right'].map(a => '<button type="button" data-a="' + a + '"' + (a === im.align ? ' class="on"' : '') + '>' + a[0].toUpperCase() + a.slice(1) + '</button>').join('')
+        + '</div></div>' : '')
       + '<div class="widthrow"><span>Width</span>'
       + '<input type="range" data-w="slide" aria-label="Image width" min="40" step="1" max="' + im.maxWidth + '" value="' + im.width + '" />'
       + '<input type="number" data-w="box" aria-label="Image width in pixels" min="40" max="' + im.maxWidth + '" value="' + im.width + '" /><span>px</span></div>'
@@ -196,6 +201,11 @@ function renderImages(r) {
     f('url').addEventListener('input', e => { imageUrls[i] = e.target.value.trim(); schedule(); });
     f('alt').addEventListener('input', e => { imageAlts[i] = e.target.value; schedule(); });
     f('link').addEventListener('input', e => { imageLinks[i] = e.target.value.trim(); schedule(); });
+    row.querySelectorAll('[data-a]').forEach(btn => btn.addEventListener('click', () => {
+      imageAligns[i] = btn.dataset.a;
+      row.querySelectorAll('[data-a]').forEach(n => n.classList.toggle('on', n === btn));
+      schedule();
+    }));
     const slide = row.querySelector('[data-w=slide]'), box2 = row.querySelector('[data-w=box]');
     slide.addEventListener('input', () => { imageWidths[i] = +slide.value; box2.value = slide.value; schedule(); });
     // wait for a whole number before applying what is typed
