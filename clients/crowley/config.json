@@ -71,9 +71,9 @@
   "style": {
     "ink": "#1B2733",
     "bar": "#2E3690",
-    "panel": "#EEEFF6",
+    "panel": "#EBF3FE",
     "btnBg": "#2E3690",
-    "btnEdge": "#1E235E",
+    "btnEdge": "#1C2160",
     "btnText": "#FFFFFF",
     "ghostBg": "#FFFFFF",
     "ghostBorder": "#2E3690",
