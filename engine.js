@@ -372,13 +372,13 @@ function buttonHtml(S, href, label, o) {
     : 'border-bottom:4px solid ' + edge + (hi ? imp : '') + ';border-radius:6px;';
   let pad = ghost ? '13px 18px 11px' : '14px 18px 12px';
   let size = S.btnSize;
-  if (small) { pad = ghost ? '11px 8px 9px' : '12px 8px 10px'; size = Math.max(12, S.btnSize - 2); }
+  if (small) { pad = ghost ? '11px 4px 9px' : '12px 4px 10px'; size = Math.max(12, S.btnSize - 2); }
   const bgStyle = 'background-color:' + bg + (hi ? imp : '') + ';';
   const colorStyle = 'color:' + color + (hi ? imp : '') + ';';
   const sizeStyle = 'font-size:' + size + 'px' + (small ? imp : '') + ';';
-  return '<table border="0" cellpadding="0" cellspacing="0" class="' + cls + '" role="presentation" style="border-collapse:separate !important;border-spacing:0;" width="100%">\n'
+  return '<table border="0" cellpadding="0" cellspacing="0" class="' + cls + '" role="presentation" style="border-collapse:separate !important;border-spacing:0;' + (small ? 'height:100%;' : '') + '" width="100%"' + (small ? ' height="100%"' : '') + '>\n'
     + '\t\t\t\t<tbody>\n\t\t\t\t\t<tr>\n'
-    + '\t\t\t\t\t\t<td align="center" bgcolor="' + bg + '" class="btn-cell" style="' + bgStyle + 'padding:' + pad + (small ? imp : '') + ';' + border + '"><a class="button-link btn-label" href="' + escAttr(href) + '" style="display:block;font-family:' + S.btnFont + ';' + sizeStyle + 'line-height:20px;mso-line-height-rule:exactly;font-weight:' + S.btnWeight + ';font-synthesis:none;letter-spacing:' + S.letterSpacing + ';text-align:center;' + colorStyle + 'text-decoration:none;-webkit-text-size-adjust:none;" target="_blank">' + label + '</a></td>\n'
+    + '\t\t\t\t\t\t<td align="center" valign="middle" bgcolor="' + bg + '" class="btn-cell" style="' + bgStyle + 'padding:' + pad + (small ? imp : '') + ';' + border + '"><a class="button-link btn-label" href="' + escAttr(href) + '" style="display:block;font-family:' + S.btnFont + ';' + sizeStyle + 'line-height:20px;mso-line-height-rule:exactly;font-weight:' + S.btnWeight + ';font-synthesis:none;letter-spacing:' + S.letterSpacing + ';text-align:center;' + colorStyle + 'text-decoration:none;-webkit-text-size-adjust:none;" target="_blank">' + label + '</a></td>\n'
     + '\t\t\t\t\t</tr>\n\t\t\t\t</tbody>\n\t\t\t</table>';
 }
 function buttonRow(S, href, label, ghost, last, o) {
@@ -386,7 +386,8 @@ function buttonRow(S, href, label, ghost, last, o) {
   return '\t\t<tr>\n\t\t\t<td style="padding:' + bp + ';">\n' + buttonHtml(S, href, label, Object.assign({ ghost }, o || {})) + '\n\t\t\t</td>\n\t\t</tr>\n';
 }
 function buttonPairRow(S, a, b) {
-  const cell = (x, pad) => '<td width="50%" valign="top" style="padding:' + pad + ';">' + buttonHtml(S, x.href, x.label, { hi: x.hi, ghost: x.ghost, small: true }) + '</td>';
+  // height:1px lets the button inside use height:100%, so both of a pair match even when one label wraps on a phone
+  const cell = (x, pad) => '<td width="50%" valign="top" height="1" style="height:1px;padding:' + pad + ';">' + buttonHtml(S, x.href, x.label, { hi: x.hi, ghost: x.ghost, small: true }) + '</td>';
   return '\t\t<tr>\n\t\t\t<td style="padding:6px 0;">\n'
     + '\t\t\t<table border="0" cellpadding="0" cellspacing="0" role="presentation" width="100%">\n\t\t\t\t<tbody>\n\t\t\t\t\t<tr>\n'
     + cell(a, '0 4px 0 0') + '\n' + cell(b, '0 0 0 4px')
@@ -449,7 +450,8 @@ function expressStack(st) {
     items.forEach(x => { rows += buttonRow(S, x.href, x.label, false, false, { hi: x.hi }); });
     rows += buttonRow(S, other.href, other.label, true, true);
   } else {
-    const all = items.concat([other]);
+    // half a phone screen is too narrow for "Another amount": keep it to one word so it stays on one line
+    const all = items.concat([Object.assign({}, other, { label: 'OTHER &rarr;' })]);
     for (let k = 0; k < all.length; k += 2) rows += buttonPairRow(S, all[k], all[k + 1]);
     rows = rows.replace(/<td style="padding:6px 0;">(?![\s\S]*<td style="padding:6px 0;">)/, '<td style="padding:6px 0 26px;">');
   }
