@@ -1,0 +1,36 @@
+{
+  "_note": "Picker badges. 'approved' = green check. Any other client in index.json = needs review (yellow, greyed). 'missing' = no template yet (greyed, red x, not clickable). When a client gets a template, add it to index.json and delete it from 'missing'.",
+  "approved": [
+    "crowley",
+    "kdh",
+    "udp",
+    "cavalier",
+    "jodi"
+  ],
+  "missing": [
+    {
+      "name": "Grassroots Democrats HQ",
+      "platform": "sb"
+    },
+    {
+      "name": "Jenna Jacobson",
+      "platform": "ngp"
+    },
+    {
+      "name": "Kelly Cassidy",
+      "platform": "ngp"
+    },
+    {
+      "name": "Kim Du Buclet",
+      "platform": "ngp"
+    },
+    {
+      "name": "Montana Democratic Party",
+      "platform": "ngp"
+    },
+    {
+      "name": "Nicole Cannizzaro",
+      "platform": "ngp"
+    }
+  ]
+}

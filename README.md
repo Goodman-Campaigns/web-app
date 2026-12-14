@@ -9,6 +9,7 @@ Live at https://loademail.goodmancampaigns.com (GitHub Pages from `main`; the `C
 - `engine.js` - template/theme rendering engine.
 - `admin.html`, `admin.js` - client settings / theme admin.
 - `clients/<id>/` - per-client `config.json` + theme/template HTML; `clients/index.json` lists them.
+- `clients/status.json` - picker badges. `approved` ids get a green check; every other client with a template shows as needs review (greyed, still usable); `missing` lists clients with no template yet (greyed, not clickable). Edit this file when a client changes category.
 
 ## Shared image library
 `library.js` keeps picture links per client so they can be reused. Only links are stored, in table `email_images` of the

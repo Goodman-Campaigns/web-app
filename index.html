@@ -109,6 +109,16 @@
   .pick:hover, .pick:focus { background: var(--bg); outline: none; }
   .pick:focus { box-shadow: 0 0 0 2px var(--accent); }
   .picknone { color: var(--muted); padding: 10px 2px 16px; }
+  /* picker status: approved, needs review (greyed but usable), no template (greyed, disabled) */
+  .pick { position: relative; padding-right: 36px; }
+  .pick .mark { position: absolute; top: 50%; right: 10px; width: 19px; height: 19px; margin-top: -10px; border-radius: 50%; font: 700 12px/19px Arial, sans-serif; text-align: center; }
+  .pick.approved .mark { background: #1E8E3E; color: #fff; }
+  .pick.review .mark { background: #F5B400; color: #1B1B1B; width: 22px; border-radius: 0; line-height: 22px; font-size: 11px; clip-path: polygon(50% 4%, 100% 94%, 0 94%); }
+  .pick.missing .mark { background: #D32F2F; color: #fff; }
+  .pick.review span, .pick.review small { opacity: .5; }
+  .pick.review { border-left-color: var(--line) !important; }
+  .pick.missing { border-left-color: var(--line); background: var(--bg); cursor: not-allowed; }
+  .pick.missing span, .pick.missing small { opacity: .4; }
   .hidden { display: none !important; }
 </style>
 </head>
