@@ -357,6 +357,8 @@ function setBanner(c) {
   $('cbPlat').textContent = platLabel(c.platform);
 }
 let pickPlat = 'all';
+let clientStatus = { approved: [], missing: [] };   // clients/status.json, drives the picker badges
+const STATUS_MARK = { approved: ['\u2713', 'Approved'], review: ['!', 'Needs review'], missing: ['\u2715', 'No template yet'] };
 function recentClients() {
   try { return JSON.parse(localStorage.getItem('eb_recent') || '[]').filter(id => clients[id]); } catch (e) { return []; }
 }
@@ -373,25 +375,31 @@ function renderPicker(ids) {
   const list = $('pickerList');
   const q = $('pickSearch').value.trim().toLowerCase();
   const words = q.split(/\s+/).filter(Boolean);
+  const missing = {};
+  (clientStatus.missing || []).forEach((m, i) => { missing['missing-' + i] = m; });
+  const info = id => clients[id] || missing[id];
+  const statusOf = id => missing[id] ? 'missing' : (clientStatus.approved || []).includes(id) ? 'approved' : 'review';
   const hit = id => {
-    const c = clients[id];
+    const c = info(id);
     if (pickPlat !== 'all' && c.platform !== pickPlat) return false;
     // each typed word must start a word of the name, id or platform ("mo house" finds Missouri House, not Democrats)
     const hay = (c.name + ' ' + id + ' ' + platLabel(c.platform)).toLowerCase().split(/[^a-z0-9]+/).filter(Boolean);
     return words.every(w => hay.some(x => x.startsWith(w)));
   };
-  const byName = (x, y) => clients[x].name.localeCompare(clients[y].name);
-  const all = ids.filter(hit).sort(byName);
+  const byName = (x, y) => info(x).name.localeCompare(info(y).name);
+  const all = ids.concat(Object.keys(missing)).filter(hit).sort(byName);
   const recent = (!q && pickPlat === 'all') ? recentClients().filter(id => ids.includes(id)).slice(0, 3) : [];
   const card = id => {
-    const c = clients[id];
+    const c = info(id), status = statusOf(id), mark = STATUS_MARK[status];
     const b = document.createElement('button');
-    b.type = 'button'; b.className = 'pick'; b.dataset.id = id;
-    b.style.borderLeftColor = (c.style && c.style.bar) || '#1C3764';
-    b.innerHTML = '<span></span><small></small>';
-    b.firstChild.textContent = c.name; b.title = c.name;
-    b.lastChild.textContent = platLabel(c.platform);
-    b.addEventListener('click', () => pickClient(id));
+    b.type = 'button'; b.className = 'pick ' + status; b.dataset.id = id;
+    if (status !== 'missing') b.style.borderLeftColor = (c.style && c.style.bar) || '#1C3764';
+    b.innerHTML = '<span></span><small></small><i class="mark"></i>';
+    b.firstChild.textContent = c.name; b.title = c.name + ': ' + mark[1];
+    b.children[1].textContent = platLabel(c.platform);
+    b.lastChild.textContent = mark[0]; b.lastChild.setAttribute('aria-label', mark[1]);
+    if (status === 'missing') b.disabled = true;
+    else b.addEventListener('click', () => pickClient(id));
     return b;
   };
   const section = (label, arr) => {
@@ -421,7 +429,7 @@ function openPicker(ids) {
   $('pickSearch').value = '';
   $('pickSearch').oninput = () => renderPicker(ids);
   $('pickSearch').onkeydown = ev => {
-    const first = $('pickerList').querySelector('.pick');
+    const first = $('pickerList').querySelector('.pick:not(:disabled)');
     if (ev.key === 'Enter' && first) { ev.preventDefault(); pickClient(first.dataset.id); }
     if (ev.key === 'ArrowDown' && first) { ev.preventDefault(); first.focus(); }
   };
@@ -433,7 +441,8 @@ function openPicker(ids) {
     const move = { ArrowRight: 1, ArrowLeft: -1, ArrowDown: cols, ArrowUp: -cols }[ev.key];
     if (move === undefined) return;
     ev.preventDefault();
-    const j = i + move;
+    let j = i + move;
+    while (cards[j] && cards[j].disabled) j += move;
     if (j < 0) $('pickSearch').focus(); else if (cards[j]) cards[j].focus();
   };
   $('picker').onclick = ev => { if (ev.target === $('picker') && current) $('picker').classList.add('hidden'); };
@@ -446,6 +455,7 @@ function openPicker(ids) {
 async function init() {
   const ids = await (await fetch('clients/index.json', { cache: 'no-store' })).json();
   await Promise.all(ids.map(id => loadClient(id)));
+  try { clientStatus = await (await fetch('clients/status.json', { cache: 'no-store' })).json(); } catch (e) { /* no badges file */ }
   const sel = $('client');
   ids.forEach(id => { const o = document.createElement('option'); o.value = id; o.textContent = clients[id].name; sel.appendChild(o); });
   sel.value = '';
