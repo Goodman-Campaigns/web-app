@@ -104,5 +104,5 @@
     "highlight": 0
   },
   "snippets": {},
-  "plainFooter": "Prefer to donate via mail? Address a check to:\nJodi for State Senate\n5651 North Lydell Avenue\nPO Box 170843\nMilwaukee, WI 53217\n\nPaid for by Jodi For State Senate\n\nWe'd hate to see you go, but to unsubscribe from future communications, please click here: {{ sb_unsubscribe }}."
+  "plainFooter": "Prefer to donate via mail? Address a check to:\nJodi for State Senate\n5651 North Lydell Avenue\nPO Box 170843\nMilwaukee, WI 53217\n\nPAID FOR BY JODI FOR STATE SENATE\n\nWe'd hate to see you go, but to unsubscribe from future communications, please click here: {{ sb_unsubscribe }}."
 }

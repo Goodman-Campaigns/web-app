@@ -104,5 +104,5 @@
     "highlight": 0
   },
   "snippets": {},
-  "plainFooter": "Prefer to donate via mail? Address a check to:\nFriends of Mike Halpin\nP.O. Box 6937\nRock Island, IL 61204\n\nPaid for by Friends of Mike Halpin\n\nWe’d hate to see you go, but to unsubscribe from future communications, please click here: {{ sb_unsubscribe }}."
+  "plainFooter": "Prefer to donate via mail? Address a check to:\nFriends of Mike Halpin\nP.O. Box 6937\nRock Island, IL 61204\n\nPAID FOR BY FRIENDS OF MIKE HALPIN\n\nWe’d hate to see you go, but to unsubscribe from future communications, please click here: {{ sb_unsubscribe }}."
 }

@@ -104,5 +104,5 @@
     "highlight": 0
   },
   "snippets": {},
-  "plainFooter": "Prefer to donate via mail? Address a check to:\nOscar for AZ House\n9307 S 51st Ave Unit 214\nLaveen, AZ 85339\n\nPaid for by Oscar for AZ House\n\nWe use email as an important way to communicate. If you'd prefer to receive only the most important emails, click here: https://forms.oneswitchboard.com/oscar-for-az-house/fewer-emails?email={{sb_email}}. To unsubscribe from all communications, please click here: {{ sb_unsubscribe }}."
+  "plainFooter": "Prefer to donate via mail? Address a check to:\nOscar for AZ House\n9307 S 51st Ave Unit 214\nLaveen, AZ 85339\n\nPAID FOR BY OSCAR FOR AZ HOUSE\n\nWe use email as an important way to communicate. If you'd prefer to receive only the most important emails, click here: https://forms.oneswitchboard.com/oscar-for-az-house/fewer-emails?email={{sb_email}}. To unsubscribe from all communications, please click here: {{ sb_unsubscribe }}."
 }

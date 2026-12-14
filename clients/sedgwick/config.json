@@ -104,5 +104,5 @@
     "highlight": 0
   },
   "snippets": {},
-  "plainFooter": "Prefer to donate via mail? Address a check to:\nSedgwick County Democratic Party\n505 S. Broadway St. Suite 210\nWichita, KS 67202\n\nPaid for by the Sedgwick County Democratic Party\nKristi Kirk, Chair • Michael Moeder, Treasurer\n\nTo unsubscribe from future communications, please click here: {{ sb_unsubscribe }}."
+  "plainFooter": "Prefer to donate via mail? Address a check to:\nSedgwick County Democratic Party\n505 S. Broadway St. Suite 210\nWichita, KS 67202\n\nPAID FOR BY THE SEDGWICK COUNTY DEMOCRATIC PARTY\nKRISTI KIRK, CHAIR • MICHAEL MOEDER, TREASURER\n\nTo unsubscribe from future communications, please click here: {{ sb_unsubscribe }}."
 }

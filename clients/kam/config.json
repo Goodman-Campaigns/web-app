@@ -104,5 +104,5 @@
     "highlight": 0
   },
   "snippets": {},
-  "plainFooter": "Prefer to donate via mail? Address a check to:\nFriends of Kam Buckner\nP.O. Box 53528\nChicago, IL 60653\n\nPaid for by Friends of Kam Buckner\n\nWe’d hate to see you go, but to unsubscribe from future communications, please click here: {{ sb_unsubscribe }}."
+  "plainFooter": "Prefer to donate via mail? Address a check to:\nFriends of Kam Buckner\nP.O. Box 53528\nChicago, IL 60653\n\nPAID FOR BY FRIENDS OF KAM BUCKNER\n\nWe’d hate to see you go, but to unsubscribe from future communications, please click here: {{ sb_unsubscribe }}."
 }
