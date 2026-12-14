@@ -61,7 +61,7 @@
     "ctaLink"
   ],
   "bodyFontSize": 18,
-  "imageWidth": 536,
+  "imageWidth": 636,
   "buttons": {
     "single": "DONATE &rarr;",
     "another": "ANOTHER AMOUNT &rarr;"
