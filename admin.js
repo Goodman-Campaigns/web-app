@@ -162,6 +162,7 @@ function fillForm() {
   $('f_name').value = cfg.name || '';
   $('f_platform').value = cfg.platform || 'sb';
   $('f_page').value = cfg.defaultPage || '';
+  $('f_maxgift').value = cfg.maxContribution || '';
   $('f_fallback').value = fallbackWord();
   $('f_refmode').value = (cfg.refcode && cfg.refcode.mode) || 'strip';
   $('f_plainfooter').value = cfg.plainFooter || '';
@@ -282,6 +283,7 @@ function bind() {
   bindTemplate();
   $('f_name').addEventListener('input', () => { cfg.name = $('f_name').value; writeJson(); });
   $('f_page').addEventListener('input', () => { cfg.defaultPage = $('f_page').value.trim(); writeJson(); });
+  $('f_maxgift').addEventListener('input', () => { const v = parseInt($('f_maxgift').value, 10); cfg.maxContribution = v > 0 ? v : null; writeJson(); });
   $('f_fallback').addEventListener('input', () => { setFallback($('f_fallback').value); writeJson(); });
   $('f_platform').addEventListener('change', () => { applyPlatform($('f_platform').value); fillForm(); tplLabels(); });
   $('f_plainfooter').addEventListener('input', () => { cfg.plainFooter = $('f_plainfooter').value; writeJson(); });
