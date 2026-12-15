@@ -1,0 +1,75 @@
+/* Goodman Campaigns look shared with tuesday.goodmancampaigns.com: navy bar with a yellow edge, blue-tinted page,
+ * white panels, IBM Plex. Loaded after each page's own styles, so it only has to set the colors, fonts and the header. */
+:root {
+  --bg: #e7efff; --card: #ffffff; --ink: #0e1f52; --muted: #4a62a0; --line: #c5d3f2;
+  --accent: #1b3fa0; --accent-ink: #ffffff; --accent-2: #12307f; --gold: #ffc42e;
+  --warn-bg: #fff6dc; --warn-line: #e8b93a; --ok-bg: #e7f4ec; --ok-line: #7fbf98;
+  --bad: #b91c1c; --ok: #1a7a3e;
+  --font: 'IBM Plex Sans', system-ui, -apple-system, 'Segoe UI', Arial, sans-serif;
+  --mono: 'IBM Plex Mono', ui-monospace, Consolas, Menlo, monospace;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #091230; --card: #0f1b47; --ink: #eaf0ff; --muted: #9fb0e6; --line: #26397a;
+    --accent: #8fa8ff; --accent-ink: #091230; --accent-2: #b3c4ff; --gold: #ffd24a;
+    --warn-bg: #2d2610; --warn-line: #8a6d1e; --ok-bg: #0f2a1d; --ok-line: #2f6a45;
+    --bad: #ff8a80; --ok: #7fd39f;
+  }
+}
+body { font-family: var(--font); font-size: 15px; }
+a { color: var(--accent); }
+
+/* header: navy bar, yellow edge */
+header { background: #1b3fa0 !important; color: #fff; border-bottom: 3px solid var(--gold) !important; padding: 10px 20px !important; gap: 14px !important; }
+@media (prefers-color-scheme: dark) { header { background: #12307f !important; } }
+header h1, header .logo { margin: 0; display: inline-flex; align-items: center; font: 500 14px var(--mono); letter-spacing: .04em; text-transform: uppercase; color: rgba(255,255,255,.88); }
+header h1 b, header .logo b { color: var(--gold); font-weight: 500; margin-left: .4em; }
+header h1 img, header .logo img { width: 28px; height: 28px; margin-right: 9px; border-radius: 6px; box-shadow: 0 0 0 1px rgba(255,255,255,.3); }
+header .ver { font: 500 10px var(--mono); padding: 2px 6px; border: 1px solid rgba(255,255,255,.4); border-radius: 3px; color: rgba(255,255,255,.75); letter-spacing: .04em; }
+header a, header .hlink { color: #fff !important; font-weight: 500; font-size: 14px; text-decoration: none; padding: 5px 11px; border: 1px solid rgba(255,255,255,.4); border-radius: 5px; background: rgba(255,255,255,.1); }
+header a:hover { background: rgba(255,255,255,.22); }
+header #localNote { color: rgba(255,255,255,.8); font-size: 13px; }
+header #localNote a { padding: 0; border: 0; background: none; text-decoration: underline; }
+header select { background: rgba(255,255,255,.12); border: 1px solid rgba(255,255,255,.35); color: #fff; }
+header select option { color: #111; background: #fff; }
+
+/* the client strip under the header */
+#clientBar { background: #d9e6ff !important; color: var(--ink) !important; border-bottom: 1px solid var(--line); }
+@media (prefers-color-scheme: dark) { #clientBar { background: #14235a !important; } }
+#clientBar .lbl { font-family: var(--mono); font-size: 11px; font-weight: 500; color: var(--muted); opacity: 1; }
+#cbName { font-weight: 600 !important; }
+#clientBar .badge { font-family: var(--mono); font-size: 11px; background: var(--accent); color: var(--accent-ink); }
+#clientBar button { border: 1px solid var(--accent); color: var(--accent); font-weight: 600; background: var(--card); }
+#clientBar button:hover { background: var(--accent) !important; color: var(--accent-ink); }
+
+/* panels, labels, fields */
+.card { border-radius: 8px; box-shadow: 0 1px 3px rgba(14,31,82,.06); }
+label, details.card > summary { font-family: var(--mono) !important; font-weight: 500 !important; font-size: 11px !important; letter-spacing: .06em !important; }
+.checks label { font-family: var(--font) !important; font-size: 14px !important; letter-spacing: 0 !important; }
+select, input[type=text], input[type=password], input[type=number], textarea, #draft { border-color: var(--line); background: var(--card); }
+select:focus, input:focus, textarea:focus, #draft:focus { outline: 2px solid color-mix(in srgb, var(--accent) 55%, transparent); outline-offset: -1px; border-color: var(--accent); }
+textarea { font-family: var(--mono); }
+button { border-radius: 6px; font-weight: 600; }
+button:hover:not(.ghost):not(.libx):not(.libpick):not(.pick) { background: var(--accent-2); border-color: var(--accent-2); }
+button.ghost:hover { background: color-mix(in srgb, var(--accent) 10%, transparent); }
+.seg { border-color: var(--line); background: var(--card); }
+.seg button { font-weight: 500; }
+.seg button.on, .seg button.on:hover { background: var(--accent); color: var(--accent-ink); }
+.note b { font-weight: 600; }
+.note.warn { border-left: 4px solid var(--gold); }
+.libx { color: var(--ink); }
+#frameWrap { background: #8fa0cc; }
+@media (prefers-color-scheme: dark) { #frameWrap { background: #1c2f72; } }
+
+/* client picker */
+.modal { background: rgba(9,18,48,.66); }
+.modalbox { border-radius: 12px; border-top: 4px solid var(--gold); box-shadow: 0 8px 28px rgba(14,31,82,.28); }
+.modalbox h2 { font-weight: 600; color: var(--ink); }
+.picksec { font-family: var(--mono); font-weight: 500; }
+.pickchips button { font-weight: 500; }
+.pickchips button.on { background: var(--accent); color: var(--accent-ink); border-color: var(--accent); }
+.pick { font-weight: 600; }
+.pick small { font-family: var(--mono); font-size: 10px; letter-spacing: .04em; text-transform: uppercase; }
+.pick:hover, .pick:focus { background: color-mix(in srgb, var(--accent) 8%, var(--card)); }
+.pick.missing { background: color-mix(in srgb, var(--line) 35%, var(--card)); }
+.row input[type=number] { width: 100%; padding: 8px 10px; border: 1px solid var(--line); border-radius: 6px; background: var(--card); color: var(--ink); font: inherit; }

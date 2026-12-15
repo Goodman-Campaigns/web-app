@@ -4,6 +4,10 @@
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1" />
 <title>Client Settings</title>
+<link rel="icon" type="image/svg+xml" href="favicon.svg" />
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
 <style>
   :root { --bg:#F5F7FA; --card:#FFFFFF; --ink:#1B2733; --muted:#5A6772; --line:#D9E0E8; --accent:#1C3764; --accent-ink:#FFFFFF; --bad:#B3261E; --ok:#1E7B45; }
   @media (prefers-color-scheme: dark) { :root { --bg:#0F141A; --card:#171E26; --ink:#E8EDF1; --muted:#9AA7B3; --line:#2A3541; --accent:#84B1D8; --accent-ink:#0F141A; --bad:#FF8A80; --ok:#7FD39F; } }
@@ -40,10 +44,11 @@
   .fixed div { padding:3px 0; }
   .hidden { display:none !important; }
 </style>
+<link rel="stylesheet" href="brand.css?v=11.16.d3" />
 </head>
 <body>
 <header>
-  <h1>Client settings</h1>
+  <h1 aria-label="Client Settings"><img src="favicon.svg" alt="" />Client<b>Settings</b></h1>
   <a href="index.html" id="back">Back to builder</a>
   <div style="flex:1"></div>
   <div style="width:260px"><select id="client"></select></div>
