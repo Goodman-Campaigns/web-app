@@ -549,7 +549,7 @@ function inlineImg(st, id) {
   const w = imageW(st, id, im.w || 200);
   im.docAlt = im.alt || '';
   im.docLink = '';
-  const tag = '<img alt="' + escAttr(imageAlt(st, id)) + '" src="%%IMG' + id + '%%" width="' + w + '" style="height:auto;border:0;vertical-align:middle;" />';
+  const tag = '<img alt="' + escAttr(imageAlt(st, id)) + '" src="%%IMG' + id + '%%" width="' + w + '" style="height:auto;max-width:100%;border:0;vertical-align:middle;" />';
   const lo = st.opts.imageLinks && st.opts.imageLinks[id];
   return lo ? '<a href="' + escAttr(lo) + '" target="_blank">' + tag + '</a>' : tag;   // an in-line image is only linked when its Link box is filled in
 }
@@ -972,7 +972,7 @@ function build(client, root, opts) {
       continue;
     }
     const rec = para(b, st);
-    const only = rec.html.replace(/<\/?a[^>]*>/g, '').trim();
+    const only = rec.html.replace(/<\/?(?:a|strong|em|b|i|u|span)(?:\s[^>]*)?>/g, '').trim();
     const im = only.match(/^IMG(\d+)$/);
     if (im) {
       const hm = rec.html.match(/<a href="([^"]*)"/);
