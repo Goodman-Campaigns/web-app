@@ -11,6 +11,20 @@ Live at https://loademail.goodmancampaigns.com (GitHub Pages from `main`; the `C
 - `clients/<id>/` - per-client `config.json` + theme/template HTML; `clients/index.json` lists them.
 - `clients/status.json` - picker badges. `approved` ids get a green check; every other client with a template shows as needs review (greyed, still usable); `missing` lists clients with no template yet (greyed, not clickable). Edit this file when a client changes category.
 
+## Editing a client's template
+Everything the builder uses for a client is in `clients/<id>/`, so anyone with write access to this repo can edit it:
+
+- `config.json`: name, platform (`sb` = Switchboard, `ngp` = NGP VAN / EveryAction), default donation page, button colors, plain-text footer, and `maxContribution` (the most one person can give; personalized ask amounts are capped at it and a draft that asks for more gets a warning; blank = no limit). The settings page (`admin.html`) edits these fields and saves them as commits.
+- `template.html` (Switchboard) or `theme.html` (NGP): the email shell: logo header, footer box, paid-for line. Words in `%%CAPS%%` (`%%BODY%%`, `%%ASKS%%`, `%%PAGE%%`, `%%FPAGE|amount=25%%`) are filled in by the engine; keep them. The footer box sits between `<!--{FOOTERBOX}-->` and `<!--{/FOOTERBOX}-->` and the logo header between `<!--{HEADER}-->` and `<!--{/HEADER}-->`.
+- Edit on a branch and open a PR; each merge to `main` publishes the site within a minute or two.
+
+Rules that apply to every template:
+- Paid-for lines are ALL CAPS.
+- Footer buttons may autofill an amount (`?amount=25`) but must not use `express_lane`; express lane is only allowed in the body, where the ActBlue Express disclaimer is shown.
+- ActBlue links are bare donate-page URLs; the builder adds the refcode.
+
+To make a brand-new Switchboard client from scratch (colors, bio, footer layout), use the private repo `Goodman-Campaigns/email-template-generator`; its README walks through it.
+
 ## Shared image library
 `library.js` keeps picture links per client so they can be reused. Only links are stored, in table `email_images` of the
 `tuesday` Supabase project (ref `actcnjaalhiweabhtsgh`, owned by archive@goodmancampaigns.com). Set up with
