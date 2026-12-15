@@ -397,7 +397,9 @@ function renderPicker(ids) {
     b.innerHTML = '<span></span><small></small><i class="mark"></i>';
     b.firstChild.textContent = c.name; b.title = c.name + ': ' + mark[1];
     b.children[1].textContent = platLabel(c.platform);
-    b.lastChild.textContent = mark[0]; b.lastChild.setAttribute('aria-label', mark[1]);
+    // an approved client needs no badge: only the ones that need review or have no template are marked
+    if (status === 'approved') b.lastChild.remove();
+    else { b.lastChild.textContent = mark[0]; b.lastChild.setAttribute('aria-label', mark[1]); }
     if (status === 'missing') b.disabled = true;
     else b.addEventListener('click', () => pickClient(id));
     return b;

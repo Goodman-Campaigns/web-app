@@ -116,7 +116,7 @@
   /* picker status: approved, needs review (greyed but usable), no template (greyed, disabled) */
   .pick { position: relative; padding-right: 36px; }
   .pick .mark { position: absolute; top: 50%; right: 10px; width: 19px; height: 19px; margin-top: -10px; border-radius: 50%; font: 700 12px/19px Arial, sans-serif; text-align: center; }
-  .pick.approved .mark { background: #1E8E3E; color: #fff; }
+  .pick.approved { padding-right: 12px; }
   .pick.review .mark { background: #F5B400; color: #1B1B1B; width: 22px; border-radius: 0; line-height: 22px; font-size: 11px; clip-path: polygon(50% 4%, 100% 94%, 0 94%); }
   .pick.missing .mark { background: #D32F2F; color: #fff; }
   .pick.review span, .pick.review small { opacity: .5; }
@@ -130,7 +130,7 @@
 <body>
 <header>
   <h1 aria-label="Email Builder"><img src="favicon.svg" alt="" />Email<b>Builder</b></h1>
-  <span class="ver">v11.16.d</span>
+  <span class="ver">v11.16.e</span>
   <a href="admin.html" id="adminLink">Client settings</a>
   <span id="localNote" class="hidden">Using test settings from this browser. <a href="#" id="localReset">Reset</a></span>
   <div style="flex:1"></div>
