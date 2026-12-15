@@ -397,6 +397,26 @@ function buttonTable(rows, maxWidth) {
   return '<table align="center" border="0" cellpadding="0" cellspacing="0" role="presentation" style="max-width:' + (maxWidth || 400) + 'px;" width="100%">\n\t<tbody>\n' + rows + '\t</tbody>\n</table>\n\n';
 }
 const definedOnly = o => { const out = {}; Object.keys(o || {}).forEach(k => { if (o[k] !== undefined && o[k] !== null) out[k] = o[k]; }); return out; };
+/* A button whose text mentions Substack becomes the orange Substack button: the Substack mark drawn with table cells
+ * (no image to upload) next to the text, with a darker edge like the other buttons. The colors are pinned inline so dark mode leaves them alone. */
+function substackButton(st, label, href) {
+  const O = '#DA7038', SHADE = '#6E3318', W = '#FFFFFF', imp = ' !important';
+  const cell = (cw, ch, color) => '<td bgcolor="' + color + '" width="' + cw + '" height="' + ch + '" style="width:' + cw + 'px;height:' + ch + 'px;background-color:' + color + imp + ';font-size:1px;line-height:' + ch + 'px;mso-line-height-rule:exactly;padding:0;">&nbsp;</td>';
+  const table = rows => '<table border="0" cellpadding="0" cellspacing="0" role="presentation" width="16" style="width:16px;border-collapse:collapse;table-layout:fixed;">' + rows.map(r => '<tr>' + r + '</tr>').join('') + '</table>';
+  const bars = table([cell(16, 3, W), cell(16, 2, O), cell(16, 3, W), cell(16, 2, O), cell(16, 5, W)]);
+  let notch = '';
+  for (let i = 1; i <= 6; i++) notch += table([cell(8 - i, 1, W) + cell(2 * i, 1, O) + cell(8 - i, 1, W)]);
+  const a = escAttr(href);
+  const link = 'display:block;text-decoration:none;color:' + W + imp + ';';
+  return '<table align="center" border="0" cellpadding="0" cellspacing="0" class="substack-btn" role="presentation" style="border-collapse:separate !important;border-spacing:0;margin:6px auto 26px;">\n'
+    + '\t<tbody>\n\t\t<tr>\n'
+    + '\t\t\t<td bgcolor="' + O + '" style="background-color:' + O + imp + ';border-radius:6px;border-right:4px solid ' + SHADE + ';border-bottom:4px solid ' + SHADE + ';padding:10px 14px 10px 12px;">\n'
+    + '\t\t\t\t<table border="0" cellpadding="0" cellspacing="0" role="presentation">\n\t\t\t\t\t<tbody>\n\t\t\t\t\t\t<tr>\n'
+    + '\t\t\t\t\t\t\t<td valign="middle" style="padding:0 8px 0 0;background-color:' + O + imp + ';"><a class="substack-link" href="' + a + '" style="' + link + '" target="_blank">' + bars + notch + '</a></td>\n'
+    + '\t\t\t\t\t\t\t<td valign="middle" style="background-color:' + O + imp + ';font-family:Tahoma,\'Trebuchet MS\',Arial,sans-serif;font-size:19px;line-height:24px;font-weight:700;letter-spacing:-0.4px;"><a class="substack-link" href="' + a + '" style="color:' + W + imp + ';text-decoration:none;font-weight:700;" target="_blank">' + label + '</a></td>\n'
+    + '\t\t\t\t\t\t</tr>\n\t\t\t\t\t</tbody>\n\t\t\t\t</table>\n'
+    + '\t\t\t</td>\n\t\t</tr>\n\t</tbody>\n</table>\n\n';
+}
 /* A single button. Defaults come from the draft and the page settings; the Buttons panel can override each one. */
 function makeSingle(st, d) {
   const idx = st.buttons.length;
@@ -406,6 +426,15 @@ function makeSingle(st, d) {
   const caps = pick('caps') !== false;
   const label = String(pick('label'));
   const link = String(o.link ? o.link : defaults.link);
+  if (/substack/i.test(label)) {
+    // a link in the draft or the Buttons panel wins; otherwise the client's Substack address from Client settings
+    const given = link && link !== pageWith(st, '');
+    const target = given ? link : String(st.client.substackUrl || '');
+    if (!target) st.warn('The Substack button has no link. Link its text in the draft, or add the Substack address to Client settings.');
+    st.buttons.push({ type: 'button', title: defaults.label, defaults });
+    st.note('Substack button made');
+    return substackButton(st, applyTokens(enc(escText(label.replace(/\s*(?:&rarr;|\u2192)\s*$/i, '').trim())), st), target || 'PASTE-SUBSTACK-LINK-HERE');
+  }
   const amount = String(pick('amount') || '').trim();
   let href = link;
   if (amount) href = setParam(href, 'amount', amount, false);
@@ -661,9 +690,9 @@ function plainTextFrom(bodyHtml) {
     } else if (t === 'ul' || t === 'ol') {
       out.push(Array.from(el.querySelectorAll('li')).map((li, i) => (t === 'ol' ? (i + 1) + '. ' : '- ') + inlineText(li).trim()).join('\n'));
     } else if (t === 'table') {
-      const btns = Array.from(el.querySelectorAll('a.button-link'));
+      const btns = Array.from(el.querySelectorAll('a.button-link, a.substack-link'));
       if (btns.length) {
-        out.push(btns.map(a => inlineText(a).replace(/\s*→\s*$/, '').trim() + ': ' + a.getAttribute('href')).join('\n'));
+        out.push(btns.filter(a => inlineText(a).trim()).map(a => inlineText(a).replace(/\s*→\s*$/, '').trim() + ': ' + a.getAttribute('href')).join('\n'));
       } else {
         const x = inlineText(el).replace(/[ \t]*\n[ \t]*/g, '\n').replace(/[ \t]+/g, ' ').trim();
         if (x) out.push(x);
@@ -888,7 +917,7 @@ function build(client, root, opts) {
         if (/^https?:\/\//i.test(hv)) { bhref = hv; (st.draftLinks = st.draftLinks || []).push(hv); }
       }
       parts.push({ s: makeSingle(st, { label: given || String(client.buttons.single || 'DONATE').replace(/\s*&rarr;\s*$/i, ''), link: bhref, amount: amt }) });
-      st.note('Donate button inserted');
+      if (!/substack/i.test(given || '')) st.note('Donate button inserted');
       continue;
     }
     if ((m = t.match(/^\[IMAGE(?::\s*(\S+?))?\]$/i))) {
