@@ -387,7 +387,8 @@ function renderPicker(ids) {
     return words.every(w => hay.some(x => x.startsWith(w)));
   };
   const byName = (x, y) => info(x).name.localeCompare(info(y).name);
-  const all = ids.concat(Object.keys(missing)).filter(hit).sort(byName);
+  // no-template clients (red x) are hidden until someone types a search, so the list is only clients that can be built
+  const all = ids.concat(q ? Object.keys(missing) : []).filter(hit).sort(byName);
   const recent = (!q && pickPlat === 'all') ? recentClients().filter(id => ids.includes(id)).slice(0, 3) : [];
   const card = id => {
     const c = info(id), status = statusOf(id), mark = STATUS_MARK[status];
@@ -416,7 +417,7 @@ function renderPicker(ids) {
   else { const n = document.createElement('div'); n.className = 'picknone'; n.textContent = 'No client matches "' + $('pickSearch').value.trim() + '"'; list.appendChild(n); }
 }
 function openPicker(ids) {
-  const plats = [...new Set(ids.map(id => clients[id].platform).concat((clientStatus.missing || []).map(m => m.platform)))];
+  const plats = [...new Set(ids.map(id => clients[id].platform))];
   const chips = $('pickChips');
   chips.innerHTML = '';
   if (plats.length > 1) {

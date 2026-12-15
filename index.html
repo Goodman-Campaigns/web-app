@@ -4,6 +4,7 @@
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1" />
 <title>Email Builder</title>
+<script src="theme.js?v=11.16.f"></script>
 <link rel="icon" type="image/svg+xml" href="favicon.svg" />
 <link rel="preconnect" href="https://fonts.googleapis.com" />
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -125,15 +126,16 @@
   .pick.missing span, .pick.missing small { opacity: .4; }
   .hidden { display: none !important; }
 </style>
-<link rel="stylesheet" href="brand.css?v=11.16.d3" />
+<link rel="stylesheet" href="brand.css?v=11.16.f" />
 </head>
 <body>
 <header>
   <h1 aria-label="Email Builder"><img src="favicon.svg" alt="" />Email<b>Builder</b></h1>
-  <span class="ver">v11.16.e</span>
+  <span class="ver">v11.16.f</span>
   <a href="admin.html" id="adminLink">Client settings</a>
   <span id="localNote" class="hidden">Using test settings from this browser. <a href="#" id="localReset">Reset</a></span>
   <div style="flex:1"></div>
+  <div class="themeseg" role="group" aria-label="Color mode"><button type="button" data-themeset="light">Light</button><button type="button" data-themeset="dark">Dark</button></div>
   <select id="client" class="hidden"></select>
 </header>
 <div id="clientBar" class="hidden">

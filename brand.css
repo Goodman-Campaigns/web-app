@@ -1,6 +1,7 @@
 /* Goodman Campaigns look shared with tuesday.goodmancampaigns.com: navy bar with a yellow edge, blue-tinted page,
  * white panels, IBM Plex. Loaded after each page's own styles, so it only has to set the colors, fonts and the header. */
-:root {
+:root, :root[data-theme="light"] {
+  color-scheme: light;
   --bg: #e7efff; --card: #ffffff; --ink: #0e1f52; --muted: #4a62a0; --line: #c5d3f2;
   --accent: #1b3fa0; --accent-ink: #ffffff; --accent-2: #12307f; --gold: #ffc42e;
   --warn-bg: #fff6dc; --warn-line: #e8b93a; --ok-bg: #e7f4ec; --ok-line: #7fbf98;
@@ -8,20 +9,19 @@
   --font: 'IBM Plex Sans', system-ui, -apple-system, 'Segoe UI', Arial, sans-serif;
   --mono: 'IBM Plex Mono', ui-monospace, Consolas, Menlo, monospace;
 }
-@media (prefers-color-scheme: dark) {
-  :root {
-    --bg: #091230; --card: #0f1b47; --ink: #eaf0ff; --muted: #9fb0e6; --line: #26397a;
-    --accent: #8fa8ff; --accent-ink: #091230; --accent-2: #b3c4ff; --gold: #ffd24a;
-    --warn-bg: #2d2610; --warn-line: #8a6d1e; --ok-bg: #0f2a1d; --ok-line: #2f6a45;
-    --bad: #ff8a80; --ok: #7fd39f;
-  }
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --bg: #091230; --card: #0f1b47; --ink: #eaf0ff; --muted: #9fb0e6; --line: #26397a;
+  --accent: #8fa8ff; --accent-ink: #091230; --accent-2: #b3c4ff; --gold: #ffd24a;
+  --warn-bg: #2d2610; --warn-line: #8a6d1e; --ok-bg: #0f2a1d; --ok-line: #2f6a45;
+  --bad: #ff8a80; --ok: #7fd39f;
 }
 body { font-family: var(--font); font-size: 15px; }
 a { color: var(--accent); }
 
 /* header: navy bar, yellow edge */
 header { background: #1b3fa0 !important; color: #fff; border-bottom: 3px solid var(--gold) !important; padding: 10px 20px !important; gap: 14px !important; }
-@media (prefers-color-scheme: dark) { header { background: #12307f !important; } }
+:root[data-theme="dark"] header { background: #12307f !important; }
 header h1, header .logo { margin: 0; display: inline-flex; align-items: center; font: 500 14px var(--mono); letter-spacing: .04em; text-transform: uppercase; color: rgba(255,255,255,.88); }
 header h1 b, header .logo b { color: var(--gold); font-weight: 500; margin-left: .4em; }
 header h1 img, header .logo img { width: 28px; height: 28px; margin-right: 9px; border-radius: 6px; box-shadow: 0 0 0 1px rgba(255,255,255,.3); }
@@ -35,12 +35,20 @@ header select option { color: #111; background: #fff; }
 
 /* the client strip under the header */
 #clientBar { background: #d9e6ff !important; color: var(--ink) !important; border-bottom: 1px solid var(--line); }
-@media (prefers-color-scheme: dark) { #clientBar { background: #14235a !important; } }
+:root[data-theme="dark"] #clientBar { background: #14235a !important; }
 #clientBar .lbl { font-family: var(--mono); font-size: 11px; font-weight: 500; color: var(--muted); opacity: 1; }
 #cbName { font-weight: 600 !important; }
 #clientBar .badge { font-family: var(--mono); font-size: 11px; background: var(--accent); color: var(--accent-ink); }
 #clientBar button { border: 1px solid var(--accent); color: var(--accent); font-weight: 600; background: var(--card); }
 #clientBar button:hover { background: var(--accent) !important; color: var(--accent-ink); }
+
+/* light / dark switch in the header */
+.themeseg { display: inline-flex; border: 1px solid rgba(255,255,255,.4); border-radius: 6px; overflow: hidden; margin-left: auto; }
+header .themeseg button { border: 0; border-radius: 0; padding: 5px 12px; font: 500 13px var(--font); background: transparent; color: rgba(255,255,255,.85); }
+header .themeseg button + button { border-left: 1px solid rgba(255,255,255,.3); }
+header .themeseg button:hover { background: rgba(255,255,255,.18); border-color: rgba(255,255,255,.3); }
+header .themeseg button.on, header .themeseg button.on:hover { background: #fff; color: #1b3fa0; font-weight: 600; }
+header .themeseg button:focus-visible { outline: 2px solid var(--gold); outline-offset: -2px; }
 
 /* panels, labels, fields */
 .card { border-radius: 8px; box-shadow: 0 1px 3px rgba(14,31,82,.06); }
@@ -59,7 +67,7 @@ button.ghost:hover { background: color-mix(in srgb, var(--accent) 10%, transpare
 .note.warn { border-left: 4px solid var(--gold); }
 .libx { color: var(--ink); }
 #frameWrap { background: #8fa0cc; }
-@media (prefers-color-scheme: dark) { #frameWrap { background: #1c2f72; } }
+:root[data-theme="dark"] #frameWrap { background: #1c2f72; }
 
 /* client picker */
 .modal { background: rgba(9,18,48,.66); }
