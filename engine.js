@@ -551,7 +551,10 @@ function inlineImg(st, id) {
   const im = st.images[id];
   const w = imageW(st, id, im.w || 200);
   im.docAlt = im.alt || '';
-  return '<img alt="' + escAttr(imageAlt(st, id)) + '" src="%%IMG' + id + '%%" width="' + w + '" style="height:auto;border:0;vertical-align:middle;" />';
+  im.docLink = '';
+  const tag = '<img alt="' + escAttr(imageAlt(st, id)) + '" src="%%IMG' + id + '%%" width="' + w + '" style="height:auto;border:0;vertical-align:middle;" />';
+  const lo = st.opts.imageLinks && st.opts.imageLinks[id];
+  return lo ? '<a href="' + escAttr(lo) + '" target="_blank">' + tag + '</a>' : tag;   // an in-line image is only linked when its Link box is filled in
 }
 
 /* ---------- asks header ---------- */
@@ -983,7 +986,16 @@ function build(client, root, opts) {
       continue;
     }
     if (!rec.html.trim()) continue;
-    rec.html = rec.html.replace(/IMG(\d+)/g, (x, n) => inlineImg(st, +n));
+    // a picture on the first line of a paragraph with the text under it is a normal picture followed by that text
+    // (it gets the link, width and alignment settings); otherwise it would be a small in-line image with no link
+    const lead = rec.html.match(/^(\s*(?:<span[^>]*>)?)\s*(?:<a href="([^"]*)"[^>]*>)?\uE000IMG(\d+)\uE001(?:<\/a>)?(?:\s*<br \/>)+\s*(?=\S)/);
+    if (lead) {
+      const href = lead[2] ? lead[2].replace(/&amp;/g, '&').replace(/&quot;/g, '"') : null;
+      const left = b.align !== 'center';
+      parts.push({ s: imageBlock(st, +lead[3], href, left ? 'left' : 'center', left && !parts.length ? TOP_LEFT_WIDTH : 0) });
+      rec.html = lead[1] + rec.html.slice(lead[0].length);
+    }
+    rec.html = rec.html.replace(/\uE000IMG(\d+)\uE001/g, (x, n) => inlineImg(st, +n));
     pushPara(rec, b);
   }
   const detectedLink = (() => {
