@@ -172,7 +172,16 @@
 		[data-ogsc] .callout-box a, [data-ogsb] .callout-box a, [data-ogsc] .callout-box a:link, [data-ogsb] .callout-box a:link, [data-ogsc] .callout-box a:visited, [data-ogsb] .callout-box a:visited { color:#EAEFF3 !important; }
 		[data-ogsc] .top-strip, [data-ogsb] .top-strip { background-color:#1B2431 !important;color:#EAEFF3 !important; }
 		[data-ogsc] .top-strip a, [data-ogsb] .top-strip a, [data-ogsc] .top-strip a:link, [data-ogsb] .top-strip a:link, [data-ogsc] .top-strip a:visited, [data-ogsb] .top-strip a:visited { color:#9CCBEA !important; }
-	</style>
+	
+	/* substack button */
+	@media (prefers-color-scheme: dark) {
+		.footer-band .substack-btn td { background-color:#DA7038 !important; }
+		.footer-band .substack-btn a, .footer-band .substack-btn a:link, .footer-band .substack-btn a:visited { color:#FFFFFF !important; }
+	}
+	[data-ogsc] .footer-band .substack-btn td, [data-ogsb] .footer-band .substack-btn td { background-color:#DA7038 !important; }
+	[data-ogsc] .footer-band .substack-btn a { color:#FFFFFF !important; }
+	@media screen and (max-width:420px) { .substack-btn a { font-size:16px !important; } }
+</style>
 </head>
 <body id="body_style" bgcolor="#FFFFFF" style="margin:0 !important;padding:0 !important;width:100% !important;background-color:#FFFFFF;color:#1B2733;font-family:Arial,Helvetica,sans-serif;font-size:18px;">
 
@@ -275,7 +284,15 @@
 									</table>
 									</td>
 								</tr>
-								<tr>
+								<!-- SUBSTACK BUTTON -->
+<tr><td align="center" class="mobile-pad" style="padding:24px 24px 0;">
+<table align="center" border="0" cellpadding="0" cellspacing="0" role="presentation" class="substack-btn" style="border-collapse:separate !important;border-spacing:0;">
+<tr><td bgcolor="#DA7038" style="background-color:#DA7038;border-radius:6px;border-right:4px solid #6E3318;border-bottom:4px solid #6E3318;padding:10px 14px 10px 12px;">
+<a href="https://crowleyforwi.substack.com/" target="_blank" style="display:block;color:#FFFFFF;text-decoration:none;"><table border="0" cellpadding="0" cellspacing="0" role="presentation"><tr><td valign="middle" width="16" style="width:16px;padding:0 8px 0 0;background-color:#DA7038;"><img alt="" src="https://loademail.goodmancampaigns.com/img/substack-mark.png" width="16" height="21" style="display:block;width:16px;height:21px;border:0;outline:none;" /></td><td valign="middle" style="background-color:#DA7038;font-family:Tahoma,'Trebuchet MS',Arial,sans-serif;font-size:20px;line-height:24px;font-weight:700;letter-spacing:-0.4px;"><a href="https://crowleyforwi.substack.com/" target="_blank" style="color:#FFFFFF;text-decoration:none;font-weight:700;">Join David Crowley on Substack</a></td></tr></table></a>
+</td></tr>
+</table>
+</td></tr>
+<tr>
 									<td align="center" class="mobile-pad" style="padding:26px 24px 10px;font-family:Arial,Helvetica,sans-serif;font-size:13px;line-height:1.6;mso-line-height-rule:exactly;font-weight:400;color:#5A6772;text-align:center;">Crowley for Wisconsin<br />
 PO Box 510031<br />
 Milwaukee, WI 53203</td>
