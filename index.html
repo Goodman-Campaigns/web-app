@@ -131,7 +131,7 @@
 <body>
 <header>
   <h1 aria-label="Email Builder"><img src="favicon.svg" alt="" />Email<b>Builder</b></h1>
-  <span class="ver">v11.18.a</span>
+  <span class="ver">v11.18.b</span>
   <a href="admin.html" id="adminLink">Client settings</a>
   <span id="localNote" class="hidden">Using test settings from this browser. <a href="#" id="localReset">Reset</a></span>
   <div style="flex:1"></div>
@@ -158,9 +158,13 @@
         <div style="flex:2 1 280px"><label>Link</label><input type="text" id="page" /></div>
         <div id="refWrap" style="flex:1 1 160px"><label>Refcode</label><input type="text" id="refcode" /></div>
       </div>
+      <div class="checks" style="margin-top:12px">
+        <label><input type="checkbox" id="recurring" /> Make in-line links recurring</label>
+      </div>
+    </div>
+    <div class="card">
       <div class="checks" id="checks">
         <label><input type="checkbox" id="fix" checked /> Fix with rules</label>
-        <label><input type="checkbox" id="recurring" /> Make in-line links recurring</label>
       </div>
     </div>
     <div class="card hidden" id="imgCard">
