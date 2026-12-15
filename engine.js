@@ -542,6 +542,11 @@ function imageBlock(st, id, docHref, align, startW) {
   const tag = '<img alt="' + escAttr(imageAlt(st, id)) + '" src="%%IMG' + id + '%%" width="' + w + '" style="display:block;width:100%;max-width:' + w + 'px;height:auto;margin:' + margin + ';border:0;outline:none;text-decoration:none;" />';
   const inner = href ? '<a href="' + escAttr(href) + '" target="_blank">' + tag + '</a>' : tag;
   const tableMargin = a === 'left' ? '8px 0 24px' : a === 'right' ? '8px 0 24px auto' : '8px auto 24px';
+  im.boxed = !!(st.opts.imageBoxes && st.opts.imageBoxes[id]);
+  if (im.boxed) {
+    // a thin gray frame with room around the picture; the picture centers inside it and shrinks first if the box would be too wide
+    return '<table' + (a === 'center' ? ' align="center"' : '') + ' border="0" cellpadding="0" cellspacing="0" role="presentation" style="margin:' + tableMargin + ';max-width:' + (w + 38) + 'px;" width="100%">\n\t<tbody>\n\t\t<tr>\n\t\t\t<td align="center" style="border:1px solid #808080;padding:18px;">' + inner.replace('margin:' + margin + ';', 'margin:0 auto;') + '</td>\n\t\t</tr>\n\t</tbody>\n</table>\n\n';
+  }
   return '<table' + (a === 'center' ? ' align="center"' : '') + ' border="0" cellpadding="0" cellspacing="0" role="presentation" style="margin:' + tableMargin + ';max-width:' + w + 'px;" width="100%">\n\t<tbody>\n\t\t<tr>\n\t\t\t<td align="' + a + '">' + inner + '</td>\n\t\t</tr>\n\t</tbody>\n</table>\n\n';
 }
 function inlineImg(st, id) {

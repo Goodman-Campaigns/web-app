@@ -9,11 +9,12 @@ const imageAlts = [];
 const imageLinks = [];
 const imageWidths = [];
 const imageAligns = [];
+const imageBoxes = [];
 const buttonOv = [];
 const linkAmountOff = [];
 let previewMode = 'light';
 let footerOverride = false;
-const resetImages = () => { imageUrls.length = 0; imageAlts.length = 0; imageLinks.length = 0; imageWidths.length = 0; imageAligns.length = 0; buttonOv.length = 0; linkAmountOff.length = 0; };
+const resetImages = () => { imageUrls.length = 0; imageAlts.length = 0; imageLinks.length = 0; imageWidths.length = 0; imageAligns.length = 0; imageBoxes.length = 0; buttonOv.length = 0; linkAmountOff.length = 0; };
 let timer = null;
 let last = null;
 
@@ -67,7 +68,7 @@ function run() {
     footerOverride,
     linkAmountOff: linkAmountOff.slice(),
     buttonOverrides: buttonOv.map(o => Object.assign({}, o)),
-    imageUrls: imageUrls.slice(), imageAlts: imageAlts.slice(), imageLinks: imageLinks.slice(), imageWidths: imageWidths.slice(), imageAligns: imageAligns.slice()
+    imageUrls: imageUrls.slice(), imageAlts: imageAlts.slice(), imageLinks: imageLinks.slice(), imageWidths: imageWidths.slice(), imageAligns: imageAligns.slice(), imageBoxes: imageBoxes.slice()
   };
   let result;
   try {
@@ -194,6 +195,7 @@ function renderImages(r) {
       + (im.align ? '<div class="widthrow"><span>Align</span><div class="seg">'
         + ['left', 'center', 'right'].map(a => '<button type="button" data-a="' + a + '"' + (a === im.align ? ' class="on"' : '') + '>' + a[0].toUpperCase() + a.slice(1) + '</button>').join('')
         + '</div></div>' : '')
+      + (im.align ? '<div class="checks"><label><input type="checkbox" data-box' + (im.boxed ? ' checked' : '') + ' /> Box around image</label></div>' : '')
       + '<div class="widthrow"><span>Width</span>'
       + '<input type="range" data-w="slide" aria-label="Image width" min="40" step="1" max="' + im.maxWidth + '" value="' + im.width + '" />'
       + '<input type="number" data-w="box" aria-label="Image width in pixels" min="40" max="' + im.maxWidth + '" value="' + im.width + '" /><span>px</span></div>'
@@ -207,6 +209,8 @@ function renderImages(r) {
       row.querySelectorAll('[data-a]').forEach(n => n.classList.toggle('on', n === btn));
       schedule();
     }));
+    const boxCk = row.querySelector('[data-box]');
+    if (boxCk) boxCk.addEventListener('change', () => { imageBoxes[i] = boxCk.checked; schedule(); });
     const slide = row.querySelector('[data-w=slide]'), box2 = row.querySelector('[data-w=box]');
     slide.addEventListener('input', () => { imageWidths[i] = +slide.value; box2.value = slide.value; schedule(); });
     // wait for a whole number before applying what is typed
