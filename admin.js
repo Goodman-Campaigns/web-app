@@ -94,7 +94,7 @@ function renderRules() {
     row.querySelector('button').addEventListener('click', () => { cfg.rules = activeRules().filter(x => x !== r.id); renderRules(); writeJson(); });
     box.appendChild(row);
   });
-  if (!box.children.length) box.innerHTML = '<div class="fixed">No rules. Fix with rules does nothing for this client.</div>';
+  if (!box.children.length) box.innerHTML = '<div class="fixed">No rules. Fix typos and spacing does nothing for this client.</div>';
   const gone = RULES.filter(r => !on.has(r.id));
   $('removedRules').classList.toggle('hidden', !gone.length);
   const list = $('removedList'); list.innerHTML = '';
