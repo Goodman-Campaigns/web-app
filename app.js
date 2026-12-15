@@ -414,7 +414,7 @@ function renderPicker(ids) {
   else { const n = document.createElement('div'); n.className = 'picknone'; n.textContent = 'No client matches "' + $('pickSearch').value.trim() + '"'; list.appendChild(n); }
 }
 function openPicker(ids) {
-  const plats = [...new Set(ids.map(id => clients[id].platform))];
+  const plats = [...new Set(ids.map(id => clients[id].platform).concat((clientStatus.missing || []).map(m => m.platform)))];
   const chips = $('pickChips');
   chips.innerHTML = '';
   if (plats.length > 1) {
