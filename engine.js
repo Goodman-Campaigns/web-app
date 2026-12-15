@@ -397,22 +397,19 @@ function buttonTable(rows, maxWidth) {
   return '<table align="center" border="0" cellpadding="0" cellspacing="0" role="presentation" style="max-width:' + (maxWidth || 400) + 'px;" width="100%">\n\t<tbody>\n' + rows + '\t</tbody>\n</table>\n\n';
 }
 const definedOnly = o => { const out = {}; Object.keys(o || {}).forEach(k => { if (o[k] !== undefined && o[k] !== null) out[k] = o[k]; }); return out; };
-/* A button whose text mentions Substack becomes the orange Substack button: the Substack mark drawn with table cells
- * (no image to upload) next to the text, with a darker edge like the other buttons. The colors are pinned inline so dark mode leaves them alone. */
+/* A button whose text mentions Substack becomes the orange Substack button: the Substack mark (a small picture hosted with the builder)
+ * next to the text, with a darker edge like the other buttons. The colors are pinned inline so dark mode leaves them alone.
+ * The mark used to be drawn with tiny table cells, but the Gmail phone app stretched those to many times their size. */
+const SUBSTACK_MARK = 'https://loademail.goodmancampaigns.com/img/substack-mark.png';
 function substackButton(st, label, href) {
   const O = '#DA7038', SHADE = '#6E3318', W = '#FFFFFF', imp = ' !important';
-  const cell = (cw, ch, color) => '<td bgcolor="' + color + '" width="' + cw + '" height="' + ch + '" style="width:' + cw + 'px;height:' + ch + 'px;background-color:' + color + imp + ';font-size:1px;line-height:' + ch + 'px;mso-line-height-rule:exactly;padding:0;">&nbsp;</td>';
-  const table = rows => '<table border="0" cellpadding="0" cellspacing="0" role="presentation" width="16" style="width:16px;border-collapse:collapse;table-layout:fixed;">' + rows.map(r => '<tr>' + r + '</tr>').join('') + '</table>';
-  const bars = table([cell(16, 3, W), cell(16, 2, O), cell(16, 3, W), cell(16, 2, O), cell(16, 5, W)]);
-  let notch = '';
-  for (let i = 1; i <= 6; i++) notch += table([cell(8 - i, 1, W) + cell(2 * i, 1, O) + cell(8 - i, 1, W)]);
   const a = escAttr(href);
-  const link = 'display:block;text-decoration:none;color:' + W + imp + ';';
+  const mark = '<img alt="" src="' + SUBSTACK_MARK + '" width="16" height="21" style="display:block;width:16px;height:21px;border:0;outline:none;" />';
   return '<table align="center" border="0" cellpadding="0" cellspacing="0" class="substack-btn" role="presentation" style="border-collapse:separate !important;border-spacing:0;margin:6px auto 26px;">\n'
     + '\t<tbody>\n\t\t<tr>\n'
-    + '\t\t\t<td bgcolor="' + O + '" style="background-color:' + O + imp + ';border-radius:6px;border-right:4px solid ' + SHADE + ';border-bottom:4px solid ' + SHADE + ';padding:10px 14px 10px 12px;">\n'
+    + '\t\t\t<td bgcolor="' + O + '" style="background-color:' + O + imp + ';border-radius:6px;border-right:4px solid ' + SHADE + ';border-bottom:4px solid ' + SHADE + ';padding:11px 16px 11px 14px;">\n'
     + '\t\t\t\t<table border="0" cellpadding="0" cellspacing="0" role="presentation">\n\t\t\t\t\t<tbody>\n\t\t\t\t\t\t<tr>\n'
-    + '\t\t\t\t\t\t\t<td valign="middle" style="padding:0 8px 0 0;background-color:' + O + imp + ';"><a class="substack-link" href="' + a + '" style="' + link + '" target="_blank">' + bars + notch + '</a></td>\n'
+    + '\t\t\t\t\t\t\t<td valign="middle" width="16" style="width:16px;padding:0 9px 0 0;background-color:' + O + imp + ';"><a class="substack-link" href="' + a + '" style="text-decoration:none;" target="_blank">' + mark + '</a></td>\n'
     + '\t\t\t\t\t\t\t<td valign="middle" style="background-color:' + O + imp + ';font-family:Tahoma,\'Trebuchet MS\',Arial,sans-serif;font-size:19px;line-height:24px;font-weight:700;letter-spacing:-0.4px;"><a class="substack-link" href="' + a + '" style="color:' + W + imp + ';text-decoration:none;font-weight:700;" target="_blank">' + label + '</a></td>\n'
     + '\t\t\t\t\t\t</tr>\n\t\t\t\t\t</tbody>\n\t\t\t\t</table>\n'
     + '\t\t\t</td>\n\t\t</tr>\n\t</tbody>\n</table>\n\n';
