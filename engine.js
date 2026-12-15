@@ -526,18 +526,21 @@ function inlineImg(st, id) {
 }
 
 /* ---------- asks header ---------- */
+const limitOf = c => (Number(c.maxContribution) > 0 ? Number(c.maxContribution) : null);   // clients/<id>/config.json "maxContribution": most one person can give, null = not set
 function asksHeader(st) {
   const c = st.client;
   if (c.platform !== 'ngp' && c.platform !== 'sb') return '';
+  const lim = limitOf(c);
+  const cap = v => (lim ? Math.min(v, lim) : v);
   if (c.platform === 'ngp') {
-    const lines = c.asks.slice(0, Math.max(4, st.askCount || 4)).map((a, i) => "{{set('ask" + (i + 1) + "', round_min_max(zero_if_null(HighestPreviousContributionAmount)*" + a.mult + ',1,' + a.min + ',' + a.max + "))}}");
+    const lines = c.asks.slice(0, Math.max(4, st.askCount || 4)).map((a, i) => "{{set('ask" + (i + 1) + "', round_min_max(zero_if_null(HighestPreviousContributionAmount)*" + a.mult + ',1,' + cap(a.min) + ',' + cap(a.max) + "))}}");
     return '<!--\n' + lines.join('\n') + '\n--->\n\n';
   }
   const f = c.prevGiftField || 'sb_max_amount_donated';
   let s = '{% set hp = (' + f + ' or 0) | float %}\n';
   c.asks.slice(0, Math.max(4, st.askCount || 4)).forEach((a, i) => {
     const n = i + 1;
-    s += '{% set a' + n + ' = (hp * ' + a.mult + ') | round | int %}{% if a' + n + ' < ' + a.min + ' %}{% set ask' + n + ' = ' + a.min + ' %}{% elif a' + n + ' > ' + a.max + ' %}{% set ask' + n + ' = ' + a.max + ' %}{% else %}{% set ask' + n + ' = a' + n + ' %}{% endif %}\n';
+    s += '{% set a' + n + ' = (hp * ' + a.mult + ') | round | int %}{% if a' + n + ' < ' + cap(a.min) + ' %}{% set ask' + n + ' = ' + cap(a.min) + ' %}{% elif a' + n + ' > ' + cap(a.max) + ' %}{% set ask' + n + ' = ' + cap(a.max) + ' %}{% else %}{% set ask' + n + ' = a' + n + ' %}{% endif %}\n';
   });
   return s;
 }
@@ -575,12 +578,21 @@ function pickAmounts(text, isButton) {
   };
 }
 const amountValue = a => (a.merge ? a.raw : String(a.val));
+function checkLimit(st, a, where) {
+  const lim = limitOf(st.client);
+  if (lim && !a.merge && a.val > lim) st.warn(where + ' asks for $' + a.raw + ', which is over this client\'s $' + lim + ' contribution limit.');
+}
+function limitCheck(body, st) {
+  if (!limitOf(st.client)) return;
+  const text = body.replace(/<[^>]*>/g, ' ').replace(/&[a-z#0-9]+;/gi, ' ').replace(/\s+/g, ' ');
+  pickAmounts(text, false).asks.forEach(a => checkLimit(st, a, 'The draft'));
+}
 function buttonAmount(rawLabel, st) {
   const am = rawLabel.match(/\$ASK([1-6])\b/);
   if (am) st.askCount = Math.max(st.askCount || 4, +am[1]);
   if (am) return askMerge(st, am[1]);
   const { asks } = pickAmounts(rawLabel, true);
-  if (asks.length === 1) return amountValue(asks[0]);
+  if (asks.length === 1) { checkLimit(st, asks[0], 'The button [' + rawLabel + ']'); return amountValue(asks[0]); }
   if (asks.length > 1) st.warn('The button [' + rawLabel + '] mentions more than one amount, so no amount= was set.');
   return null;
 }
@@ -595,6 +607,7 @@ function inferAmounts(body, st) {
     const { asks, unknown } = pickAmounts(text, false);
     if (asks.length === 1) {
       const v = amountValue(asks[0]);
+      checkLimit(st, asks[0], 'The link "' + shown + '"');
       seen++;
       const off = (st.opts.linkAmountOff || []).includes(seen);
       st.amountLinks.push({ index: seen, amount: v, text: shown, on: !off });
@@ -1041,6 +1054,7 @@ function build(client, root, opts) {
   } else if (touched) st.note('Refcode removed from ActBlue links', touched);
 
   leftoverCheck(body, st);
+  limitCheck(body, st);
   const final = fixMergeQuotes(imgSrc(html, 'out'));
   checkMergeCode([final].concat(subjects, previews, [plainOut]), st);
   if (client.platform === 'ngp' && /sb_[a-z_]+|\{%/.test([final].concat(subjects, previews).join(' '))) st.warn('Switchboard code is still in the email. NGP will not understand it, so change it before sending.');

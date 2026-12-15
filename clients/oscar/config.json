@@ -7,6 +7,7 @@
     "template": "template.html"
   },
   "defaultPage": "https://secure.actblue.com/donate/odelossantos-email",
+  "maxContribution": null,
   "merge": {
     "firstName": "{{ sb_first_name or 'Friend' }}",
     "firstNameSubject": "{{ sb_first_name or 'Friend' }}",
