@@ -920,7 +920,8 @@ function build(client, root, opts) {
       const ael = (b.nodes || []).map(n => (n.nodeType === 1 ? (n.tagName === 'A' ? n : n.querySelector && n.querySelector('a')) : null)).find(Boolean);
       if (ael) {
         const hv = unwrapGoogle((ael.getAttribute('href') || '').trim());
-        if (/^https?:\/\//i.test(hv)) { bhref = hv; (st.draftLinks = st.draftLinks || []).push(hv); }
+        // an ActBlue link on the button just points the page link detection at it; the button itself uses the Link box (the Refcode box adds the refcode)
+        if (/^https?:\/\//i.test(hv)) { if (!/actblue\.com/i.test(hv) || /substack/i.test(given || '')) bhref = hv; (st.draftLinks = st.draftLinks || []).push(hv); }
       }
       parts.push({ s: makeSingle(st, { label: given || String(client.buttons.single || 'DONATE').replace(/\s*&rarr;\s*$/i, ''), link: bhref, amount: amt }) });
       if (!/substack/i.test(given || '')) st.note('Donate button inserted');
@@ -968,8 +969,9 @@ function build(client, root, opts) {
     if ((m = t.match(/^\[([^\]]{2,40})\]$/)) && (isLinked || !/[a-z]/.test(m[1]))) {
       const lrec = para(b, st);
       const hm = lrec.html.match(/<a href="([^"]*)"/);
-      const href = hm ? hm[1].replace(/&amp;/g, '&').replace(/&quot;/g, '"') : pageWith(st, '');
       const rawLabel = m[1].trim();
+      const hrefIn = hm ? hm[1].replace(/&amp;/g, '&').replace(/&quot;/g, '"') : '';
+      const href = hrefIn && (!/actblue\.com/i.test(hrefIn) || /substack/i.test(rawLabel)) ? hrefIn : pageWith(st, '');
       const amt = buttonAmount(rawLabel, st);
       if (amt) st.warn('Set amount=' + amt + ' on the button [' + rawLabel + ']');
       autoLink();
