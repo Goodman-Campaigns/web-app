@@ -355,7 +355,9 @@ function para(b, st) {
 
 /* ---------- components ---------- */
 function barTable(S) {
-  return '<table border="0" cellpadding="0" cellspacing="0" role="presentation" style="margin:0 0 22px;" width="48">\n\t<tbody>\n\t\t<tr>\n\t\t\t<td bgcolor="' + S.bar + '" class="accent-rule" height="6" style="font-size:6px;line-height:6px;mso-line-height-rule:exactly;height:6px;background-color:' + S.bar + ';color:' + S.bar + ';">&nbsp;</td>\n\t\t</tr>\n\t</tbody>\n</table>\n\n';
+  // style.rule (optional) colors the short rule under a heading differently from the other bars; the template's "spark" class keeps it that color in dark mode
+  const rc = S.rule || S.bar;
+  return '<table border="0" cellpadding="0" cellspacing="0" role="presentation" style="margin:0 0 22px;" width="' + (S.rule ? 64 : 48) + '">\n\t<tbody>\n\t\t<tr>\n\t\t\t<td bgcolor="' + rc + '" class="accent-rule' + (S.rule ? ' spark' : '') + '" height="6" style="font-size:6px;line-height:6px;mso-line-height-rule:exactly;height:6px;background-color:' + rc + ';color:' + rc + ';">&nbsp;</td>\n\t\t</tr>\n\t</tbody>\n</table>\n\n';
 }
 function buttonHtml(S, href, label, o) {
   o = o || {};
@@ -368,7 +370,7 @@ function buttonHtml(S, href, label, o) {
   let edge = S.btnEdge;
   if (hi) { bg = S.hiBg || S.btnText; color = S.hiText || S.btnBg; edge = S.hiEdge || S.btnEdge; }
   const border = ghost
-    ? 'border:2px solid ' + S.ghostBorder + ';border-bottom-width:4px;border-radius:6px;'
+    ? 'border:2px solid ' + S.ghostBorder + ';' + (S.ghostEdge ? 'border-bottom:4px solid ' + S.ghostEdge : 'border-bottom-width:4px') + ';border-radius:6px;'
     : 'border-bottom:4px solid ' + edge + (hi ? imp : '') + ';border-radius:6px;';
   let pad = ghost ? '13px 18px 11px' : '14px 18px 12px';
   if (fit) pad = '14px 32px 12px';
