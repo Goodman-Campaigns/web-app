@@ -86,7 +86,7 @@
     "bar": "#4FB5EE",
     "panel": "#E4F3FC",
     "btnBg": "#0032A1",
-    "btnEdge": "#FF8C5A",
+    "btnEdge": "#4FB5EE",
     "btnText": "#FFFFFF",
     "ghostBg": "#FFFFFF",
     "ghostBorder": "#0032A1",
@@ -98,8 +98,8 @@
     "hiBg": "#FFC200",
     "hiEdge": "#C79200",
     "hiText": "#1B2733",
-    "ghostEdge": "#FF8C5A",
-    "rule": "#FF8C5A"
+    "ghostEdge": "#4FB5EE",
+    "rule": "#4FB5EE"
   },
   "stack": {
     "count": 4,
