@@ -83,10 +83,10 @@
   ],
   "style": {
     "ink": "#1B2733",
-    "bar": "#0032A1",
-    "panel": "#EBEFF7",
+    "bar": "#4FB5EE",
+    "panel": "#E4F3FC",
     "btnBg": "#0032A1",
-    "btnEdge": "#002069",
+    "btnEdge": "#FF8C5A",
     "btnText": "#FFFFFF",
     "ghostBg": "#FFFFFF",
     "ghostBorder": "#0032A1",
@@ -97,7 +97,9 @@
     "letterSpacing": "0.6px",
     "hiBg": "#FFC200",
     "hiEdge": "#C79200",
-    "hiText": "#1B2733"
+    "hiText": "#1B2733",
+    "ghostEdge": "#FF8C5A",
+    "rule": "#FF8C5A"
   },
   "stack": {
     "count": 4,
