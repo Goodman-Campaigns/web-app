@@ -362,7 +362,7 @@ function barTable(S) {
 function buttonHtml(S, href, label, o) {
   o = o || {};
   label = caseLabel(label, S.caps);
-  const ghost = !!o.ghost, hi = !!o.hi && !ghost, small = !!o.small;
+  const ghost = !!o.ghost, hi = !!o.hi && !ghost, small = !!o.small, fit = !!o.fit;
   const imp = ' !important';
   const cls = ghost ? 'content-btn-ghost' : 'content-btn';
   let bg = ghost ? S.ghostBg : S.btnBg;
@@ -373,19 +373,20 @@ function buttonHtml(S, href, label, o) {
     ? 'border:2px solid ' + S.ghostBorder + ';' + (S.ghostEdge ? 'border-bottom:4px solid ' + S.ghostEdge : 'border-bottom-width:4px') + ';border-radius:6px;'
     : 'border-bottom:4px solid ' + edge + (hi ? imp : '') + ';border-radius:6px;';
   let pad = ghost ? '13px 18px 11px' : '14px 18px 12px';
+  if (fit) pad = '14px 32px 12px';
   let size = S.btnSize;
   if (small) { pad = ghost ? '11px 4px 9px' : '12px 4px 10px'; size = Math.max(12, S.btnSize - 2); }
   const bgStyle = 'background-color:' + bg + (hi ? imp : '') + ';';
   const colorStyle = 'color:' + color + (hi ? imp : '') + ';';
   const sizeStyle = 'font-size:' + size + 'px' + (small ? imp : '') + ';';
-  return '<table border="0" cellpadding="0" cellspacing="0" class="' + cls + '" role="presentation" style="border-collapse:separate !important;border-spacing:0;' + (small ? 'height:100%;' : '') + '" width="100%"' + (small ? ' height="100%"' : '') + '>\n'
+  return '<table border="0" cellpadding="0" cellspacing="0" class="' + cls + '" role="presentation" style="border-collapse:separate !important;border-spacing:0;' + (small ? 'height:100%;' : '') + (fit ? 'margin:0 auto;' : '') + '"' + (fit ? ' align="center"' : ' width="100%"') + (small ? ' height="100%"' : '') + '>\n'
     + '\t\t\t\t<tbody>\n\t\t\t\t\t<tr>\n'
     + '\t\t\t\t\t\t<td align="center" valign="middle" bgcolor="' + bg + '" class="btn-cell" style="' + bgStyle + 'padding:' + pad + (small ? imp : '') + ';' + border + '"><a class="button-link btn-label" href="' + escAttr(href) + '" style="display:block;font-family:' + S.btnFont + ';' + sizeStyle + 'line-height:20px;mso-line-height-rule:exactly;font-weight:' + S.btnWeight + ';font-synthesis:none;letter-spacing:' + S.letterSpacing + ';text-align:center;' + colorStyle + 'text-decoration:none;-webkit-text-size-adjust:none;" target="_blank">' + label + '</a></td>\n'
     + '\t\t\t\t\t</tr>\n\t\t\t\t</tbody>\n\t\t\t</table>';
 }
 function buttonRow(S, href, label, ghost, last, o) {
   const bp = last ? '6px 0 26px' : '6px 0';
-  return '\t\t<tr>\n\t\t\t<td style="padding:' + bp + ';">\n' + buttonHtml(S, href, label, Object.assign({ ghost }, o || {})) + '\n\t\t\t</td>\n\t\t</tr>\n';
+  return '\t\t<tr>\n\t\t\t<td' + (o && o.fit ? ' align="center"' : '') + ' style="padding:' + bp + ';">\n' + buttonHtml(S, href, label, Object.assign({ ghost }, o || {})) + '\n\t\t\t</td>\n\t\t</tr>\n';
 }
 function buttonPairRow(S, a, b) {
   // height:1px lets the button inside use height:100%, so both of a pair match even when one label wraps on a phone
@@ -420,7 +421,7 @@ function substackButton(st, label, href) {
 function makeSingle(st, d) {
   const idx = st.buttons.length;
   const o = st.btnOv[idx] || {};
-  const defaults = { label: d.label, link: d.link, amount: d.amount || '', recurring: false, caps: st.style.caps };
+  const defaults = { label: d.label, link: d.link, amount: d.amount || '', recurring: false, caps: st.style.caps, fit: false };
   const pick = k => (o[k] !== undefined && o[k] !== null ? o[k] : defaults[k]);
   const caps = pick('caps') !== false;
   const label = String(pick('label'));
@@ -439,9 +440,9 @@ function makeSingle(st, d) {
   if (amount) href = setParam(href, 'amount', amount, false);
   if (pick('recurring')) href = setParam(href, 'recurring', '1', false);
   let labelH = applyTokens(enc(escText(caps ? label.toUpperCase() : label)), st);
-  if (!/&rarr;/.test(labelH)) labelH += ' &rarr;';
+  const fit = !!pick('fit');
   st.buttons.push({ type: 'button', title: defaults.label, defaults });
-  return buttonTable(buttonRow(Object.assign({}, st.style, { caps }), href, labelH, false, true));
+  return buttonTable(buttonRow(Object.assign({}, st.style, { caps }), href, labelH, false, true, { fit }));
 }
 /* One column: 3, 4 or 5 amount buttons. Two columns: 3 or 5, so the "another amount" button completes the last pair. */
 function stackSettings(st, ov) {
@@ -497,7 +498,7 @@ function caseLabel(label, caps) {
 const SANS_STACK = 'Arial,Helvetica,sans-serif';
 function calloutBox(st, html) {
   const S = st.client.style, panel = S.panel || '#EEF3F8';
-  return '<table align="center" border="0" cellpadding="0" cellspacing="0" class="callout-box" style="width:100%;max-width:520px;margin:18px auto 22px;border-left:5px solid ' + S.bar + ';background-color:' + panel + ';">\n\t<tbody>\n\t\t<tr>\n'
+  return '<table align="center" border="0" cellpadding="0" cellspacing="0" class="callout-box" style="width:100%;max-width:580px;margin:18px auto 22px;border-left:5px solid ' + S.bar + ';background-color:' + panel + ';">\n\t<tbody>\n\t\t<tr>\n'
     + '\t\t\t<td bgcolor="' + panel + '" style="padding:20px 22px;background-color:' + panel + ';font-family:' + (S.bodyFont || SANS_STACK) + ';font-size:18px;line-height:150%;font-weight:400;color:' + S.ink + ';">' + html + '</td>\n'
     + '\t\t</tr>\n\t</tbody>\n</table>\n\n';
 }
@@ -521,7 +522,7 @@ function imageAlt(st, id) {
 const TOP_LEFT_WIDTH = 200;
 // a width typed or slid in the builder wins over the draft's; never wider than the email
 function imageW(st, id, fallback) {
-  const max = st.client.imageWidth || 536;
+  const max = st.client.imageWidth || 600;
   const o = st.opts.imageWidths && st.opts.imageWidths[id];
   const w = Math.round(Math.min(max, o ? Math.max(40, o) : fallback));
   Object.assign(st.images[id], { width: w, maxWidth: max });
@@ -539,7 +540,7 @@ function imageBlock(st, id, docHref, align, startW) {
   im.docAlt = im.alt || '';
   const lo = st.opts.imageLinks && st.opts.imageLinks[id];
   const href = lo !== undefined && lo !== null ? lo : autoHref;
-  const max = st.client.imageWidth || 536;
+  const max = st.client.imageWidth || 600;
   const w = imageW(st, id, Math.min(im.w || max, startW || max));
   const tag = '<img alt="' + escAttr(imageAlt(st, id)) + '" src="%%IMG' + id + '%%" width="' + w + '" style="display:block;width:100%;max-width:' + w + 'px;height:auto;margin:' + margin + ';border:0;outline:none;text-decoration:none;" />';
   const inner = href ? '<a href="' + escAttr(href) + '" target="_blank">' + tag + '</a>' : tag;
@@ -921,7 +922,8 @@ function build(client, root, opts) {
       const ael = (b.nodes || []).map(n => (n.nodeType === 1 ? (n.tagName === 'A' ? n : n.querySelector && n.querySelector('a')) : null)).find(Boolean);
       if (ael) {
         const hv = unwrapGoogle((ael.getAttribute('href') || '').trim());
-        if (/^https?:\/\//i.test(hv)) { bhref = hv; (st.draftLinks = st.draftLinks || []).push(hv); }
+        // an ActBlue link on the button just points the page link detection at it; the button itself uses the Link box (the Refcode box adds the refcode)
+        if (/^https?:\/\//i.test(hv)) { if (!/actblue\.com/i.test(hv) || /substack/i.test(given || '')) bhref = hv; (st.draftLinks = st.draftLinks || []).push(hv); }
       }
       parts.push({ s: makeSingle(st, { label: given || String(client.buttons.single || 'DONATE').replace(/\s*&rarr;\s*$/i, ''), link: bhref, amount: amt }) });
       if (!/substack/i.test(given || '')) st.note('Donate button inserted');
@@ -969,8 +971,9 @@ function build(client, root, opts) {
     if ((m = t.match(/^\[([^\]]{2,40})\]$/)) && (isLinked || !/[a-z]/.test(m[1]))) {
       const lrec = para(b, st);
       const hm = lrec.html.match(/<a href="([^"]*)"/);
-      const href = hm ? hm[1].replace(/&amp;/g, '&').replace(/&quot;/g, '"') : pageWith(st, '');
       const rawLabel = m[1].trim();
+      const hrefIn = hm ? hm[1].replace(/&amp;/g, '&').replace(/&quot;/g, '"') : '';
+      const href = hrefIn && (!/actblue\.com/i.test(hrefIn) || /substack/i.test(rawLabel)) ? hrefIn : pageWith(st, '');
       const amt = buttonAmount(rawLabel, st);
       if (amt) st.warn('Set amount=' + amt + ' on the button [' + rawLabel + ']');
       autoLink();

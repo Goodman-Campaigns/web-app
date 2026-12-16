@@ -263,7 +263,7 @@ function buildButtonRow(b, i, n) {
       + '<input type="text" data-k="label" placeholder="Button text" />'
       + '<div class="linkrow"><input type="text" data-k="link" placeholder="Button links to" /><button type="button" class="ghost small" data-act="page">Match Above Link</button></div>'
       + '<input type="text" data-k="amount" placeholder="Amount (none)" />'
-      + '<div class="bchecks">' + checks + '</div></div>';
+      + '<div class="bchecks">' + checks + '<label class="inl"><input type="checkbox" data-k="fit" /> Fit to text</label></div></div>';
   } else {
     row.innerHTML = '<div class="btitle">Express stack ' + n + '</div>'
       + '<div class="bfields"><div class="row3">'
