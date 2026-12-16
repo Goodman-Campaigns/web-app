@@ -496,7 +496,7 @@ function caseLabel(label, caps) {
 const SANS_STACK = 'Arial,Helvetica,sans-serif';
 function calloutBox(st, html) {
   const S = st.client.style, panel = S.panel || '#EEF3F8';
-  return '<table align="center" border="0" cellpadding="0" cellspacing="0" class="callout-box" style="width:100%;max-width:520px;margin:18px auto 22px;border-left:5px solid ' + S.bar + ';background-color:' + panel + ';">\n\t<tbody>\n\t\t<tr>\n'
+  return '<table align="center" border="0" cellpadding="0" cellspacing="0" class="callout-box" style="width:100%;max-width:580px;margin:18px auto 22px;border-left:5px solid ' + S.bar + ';background-color:' + panel + ';">\n\t<tbody>\n\t\t<tr>\n'
     + '\t\t\t<td bgcolor="' + panel + '" style="padding:20px 22px;background-color:' + panel + ';font-family:' + (S.bodyFont || SANS_STACK) + ';font-size:18px;line-height:150%;font-weight:400;color:' + S.ink + ';">' + html + '</td>\n'
     + '\t\t</tr>\n\t</tbody>\n</table>\n\n';
 }
@@ -520,7 +520,7 @@ function imageAlt(st, id) {
 const TOP_LEFT_WIDTH = 200;
 // a width typed or slid in the builder wins over the draft's; never wider than the email
 function imageW(st, id, fallback) {
-  const max = st.client.imageWidth || 536;
+  const max = st.client.imageWidth || 600;
   const o = st.opts.imageWidths && st.opts.imageWidths[id];
   const w = Math.round(Math.min(max, o ? Math.max(40, o) : fallback));
   Object.assign(st.images[id], { width: w, maxWidth: max });
@@ -538,7 +538,7 @@ function imageBlock(st, id, docHref, align, startW) {
   im.docAlt = im.alt || '';
   const lo = st.opts.imageLinks && st.opts.imageLinks[id];
   const href = lo !== undefined && lo !== null ? lo : autoHref;
-  const max = st.client.imageWidth || 536;
+  const max = st.client.imageWidth || 600;
   const w = imageW(st, id, Math.min(im.w || max, startW || max));
   const tag = '<img alt="' + escAttr(imageAlt(st, id)) + '" src="%%IMG' + id + '%%" width="' + w + '" style="display:block;width:100%;max-width:' + w + 'px;height:auto;margin:' + margin + ';border:0;outline:none;text-decoration:none;" />';
   const inner = href ? '<a href="' + escAttr(href) + '" target="_blank">' + tag + '</a>' : tag;
