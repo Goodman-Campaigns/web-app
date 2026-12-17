@@ -491,8 +491,8 @@ function expressStack(st) {
   const other = { href: rec(pageWith(st, '')), label: c.buttons.another, ghost: true };
   let rows = '';
   if (columns === 1) {
-    items.forEach(x => { rows += buttonRow(S, x.href, x.label, false, false, { hi: x.hi, fit }); });
-    rows += buttonRow(S, other.href, other.label, true, true, { fit });
+    items.forEach(x => { rows += buttonRow(S, x.href, x.label, false, false, { hi: x.hi }); });
+    rows += buttonRow(S, other.href, other.label, true, true);
   } else {
     // half a phone screen is too narrow for "Another amount": keep it to one word so it stays on one line
     const all = items.concat([Object.assign({}, other, { label: 'OTHER &rarr;' })]);
@@ -500,6 +500,8 @@ function expressStack(st) {
     rows = rows.replace(/<td style="padding:6px 0;">(?![\s\S]*<td style="padding:6px 0;">)/, '<td style="padding:6px 0 26px;">');
   }
   st.note('Express stack inserted (' + count + ' amounts, ' + (columns === 2 ? 'two columns' : 'one column') + (hi ? ', button ' + hi + ' highlighted' : '') + ')');
+  // fit to text: one table that shrinks to its widest button, so every button fills it and they all match (usually the Another amount button)
+  if (fit) return disc + '<table align="center" border="0" cellpadding="0" cellspacing="0" role="presentation" style="margin:0 auto;">\n\t<tbody>\n' + rows + '\t</tbody>\n</table>\n\n';
   return disc + buttonTable(rows, columns === 2 ? 440 : 400);
 }
 function caseLabel(label, caps) {
