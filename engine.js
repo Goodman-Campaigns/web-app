@@ -374,6 +374,8 @@ function barTable(S) {
 function buttonHtml(S, href, label, o) {
   o = o || {};
   label = caseLabel(label, S.caps);
+  // the arrow is hidden on phones (the template's phone rules), so the words get the room
+  label = label.replace(/(\s*&rarr;)\s*$/i, '<span class="btn-arrow">$1</span>');
   const ghost = !!o.ghost, hi = !!o.hi && !ghost, small = !!o.small, fit = !!o.fit;
   const imp = ' !important';
   const cls = ghost ? 'content-btn-ghost' : 'content-btn';
