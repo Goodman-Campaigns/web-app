@@ -258,6 +258,18 @@ function unwrapGoogle(u) {
   const m = u.match(/^https?:\/\/(?:www\.)?google\.com\/url\?(?:[^#]*&)?q=([^&]+)/i);
   return m ? decodeURIComponent(m[1]) : u;
 }
+/* Every ActBlue donate link in the draft goes to the page in the Link box. The amount and any other settings on the link are kept. */
+const donateBase = u => { const m = String(u).split('#')[0].split('?')[0].match(/^(https?:\/\/[^\/]*actblue\.com\/donate\/[^\/]+)\/?$/i); return m ? m[1].toLowerCase() : ''; };
+function toPage(st, href) {
+  const want = donateBase(st.page), have = donateBase(href);
+  if (!want || !have || want === have) return href;
+  const [base, hash] = splitHash(href);
+  const q = base.indexOf('?') < 0 ? '' : base.slice(base.indexOf('?') + 1);
+  let u = splitHash(st.page)[0].split('?')[0];
+  q.split('&').filter(Boolean).forEach(p => { const [k, ...v] = p.split('='); u = setParam(u, k, v.join('='), false); });
+  st.note('ActBlue links pointed at the Link box page');
+  return u + hash;
+}
 function inline(node, st, fmt) {
   if (node.nodeType === 3) {
     const raw = node.nodeValue.replace(/[ ]/g, ' ').replace(/[​-‍﻿]/g, '').replace(/\s+/g, ' ');
@@ -321,7 +333,7 @@ function inline(node, st, fmt) {
     let href = (node.getAttribute('href') || '').trim();
     href = unwrapGoogle(href);
     if (!href || href === '#' || /^(LINK|\[LINK\])$/i.test(href)) { href = st.page; st.note('Empty link pointed at the default page'); }
-    else (st.draftLinks = st.draftLinks || []).push(href);
+    else { (st.draftLinks = st.draftLinks || []).push(href); href = toPage(st, href); }
     st.flags.link++;
     inner = '<a href="' + escAttr(href) + '">' + inner + '</a>';
   }
@@ -535,7 +547,7 @@ function imageBlock(st, id, docHref, align, startW) {
   const a = (st.opts.imageAligns && st.opts.imageAligns[id]) || (align === 'left' ? 'left' : 'center');
   im.align = a;
   const margin = a === 'left' ? '0' : a === 'right' ? '0 0 0 auto' : '0 auto';
-  const autoHref = docHref || (st.client.imageLinkDefault !== false && st.page ? pageWith(st, '') : '');
+  const autoHref = (docHref ? toPage(st, docHref) : '') || (st.client.imageLinkDefault !== false && st.page ? pageWith(st, '') : '');
   im.docLink = autoHref;
   im.docAlt = im.alt || '';
   const lo = st.opts.imageLinks && st.opts.imageLinks[id];
@@ -1016,7 +1028,8 @@ function build(client, root, opts) {
       if (!hst || /unsubscribe|optout|opt-out/i.test(u)) return;
       if (!(hst === defHost || /actblue|countonme|secure\./i.test(hst))) return;
       if (noQ(u) === noQ(client.defaultPage || '')) return;
-      u = u.replace(/([?&])refcode2?=[^&#]*&?/gi, '$1').replace(/[?&]$/, '');
+      for (let prev = ''; prev !== u;) { prev = u; u = u.replace(/([?&])(?:refcode2?|amount|express_lane)=[^&#]*&?/i, '$1'); }
+      u = u.replace(/[?&]$/, '');
       counts.set(u, (counts.get(u) || 0) + 1);
     });
     let best = '', n = 0;
