@@ -422,7 +422,17 @@ function renderPicker(ids) {
   if (recent.length) section('Recent', recent);
   if (all.length) section(recent.length ? 'All clients' : '', all);
   else { const n = document.createElement('div'); n.className = 'picknone'; n.textContent = 'No client matches "' + $('pickSearch').value.trim() + '"'; list.appendChild(n); }
+  fitPickNames();
 }
+// a client name always stays on one line: long names shrink to fit the card
+function fitPickNames() {
+  document.querySelectorAll('#pickerList .pick > span').forEach(n => {
+    n.style.fontSize = '';
+    let size = 14;
+    while (n.scrollWidth > n.clientWidth && size > 8) { size -= 0.5; n.style.fontSize = size + 'px'; }
+  });
+}
+window.addEventListener('resize', fitPickNames);
 function openPicker(ids) {
   const plats = [...new Set(ids.map(id => clients[id].platform))];
   const chips = $('pickChips');
@@ -459,6 +469,7 @@ function openPicker(ids) {
   $('picker').onkeydown = ev => { if (ev.key === 'Escape' && current) $('picker').classList.add('hidden'); };
   renderPicker(ids);
   $('picker').classList.remove('hidden');
+  fitPickNames();
   $('pickSearch').focus();
 }
 
