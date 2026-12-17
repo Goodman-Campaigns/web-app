@@ -84,9 +84,9 @@
     "btnWeight": 800,
     "letterSpacing": "0.6px",
     "bodyFont": "'Overpass',Arial,Helvetica,sans-serif",
-    "hiBg": "#D9A441",
-    "hiEdge": "#A87D1F",
-    "hiText": "#302925"
+    "hiBg": "#302925",
+    "hiEdge": "#D9A441",
+    "hiText": "#FFFFFF"
   },
   "stack": {
     "count": 4,
