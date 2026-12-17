@@ -401,7 +401,7 @@ function renderPicker(ids) {
     const c = info(id), status = statusOf(id), mark = STATUS_MARK[status];
     const b = document.createElement('button');
     b.type = 'button'; b.className = 'pick ' + status; b.dataset.id = id;
-    if (status !== 'missing') b.style.borderLeftColor = (c.style && c.style.bar) || '#1C3764';
+    if (status !== 'missing') b.style.borderLeftColor = (c.style && (c.style.btnBg || c.style.bar)) || '#1C3764';
     b.innerHTML = '<span></span><small></small><i class="mark"></i>';
     b.firstChild.textContent = c.name; b.title = c.name + ': ' + mark[1];
     b.children[1].textContent = platLabel(c.platform);
