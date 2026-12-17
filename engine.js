@@ -866,8 +866,10 @@ function build(client, root, opts) {
     const raw = b ? rawOf(b.nodes || []) : '';
     const leadBreak = new RegExp('^' + SP + '\n').test(raw), trailBreak = new RegExp('\n' + SP + '$').test(raw);
     const short = s => String(s || '').length <= 70;
+    // list items (a check mark, emoji or bullet up front) keep the same gap as the rest of the list, never a tight pair
+    const marked = s => /^\s*(?:[\u2022\u00b7\u25cf\u25aa\u2013\u2014*-]\s|\p{Extended_Pictographic})/u.test(String(s || ''));
     if (prev && prev.rec && prev.mb === 0 && !prev.trailBreak && b && b.mt === 0 && !b.gap && !leadBreak
-        && short(prev.lastLine) && short(rec.plain) && prev.rec.align === rec.align) {
+        && short(prev.lastLine) && short(rec.plain) && !marked(prev.lastLine) && !marked(rec.plain) && prev.rec.align === rec.align) {
       prev.rec.html += '<br />\n' + rec.html;
       prev.rec.plain += '\n' + rec.plain;
       prev.rec.allBold = prev.rec.allBold && rec.allBold;
