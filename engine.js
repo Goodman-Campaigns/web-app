@@ -478,7 +478,8 @@ function expressStack(st) {
   const recurring = ov.recurring !== undefined && ov.recurring !== null ? !!ov.recurring : false;
   const caps = ov.caps !== undefined && ov.caps !== null ? !!ov.caps : st.style.caps !== false;
   const S = Object.assign({}, st.style, { caps });
-  st.buttons.push({ type: 'stack', title: 'Express stack', defaults: { count: base.count, columns: base.columns, highlight: base.hi, recurring: false, caps: st.style.caps !== false } });
+  const fit = columns === 1 && !!ov.fit;   // one column only: each button is sized to its own text
+  st.buttons.push({ type: 'stack', title: 'Express stack', defaults: { count: base.count, columns: base.columns, highlight: base.hi, recurring: false, caps: st.style.caps !== false, fit: false } });
   st.usesAsks = true;
   st.askCount = Math.max(st.askCount || 4, count);
   const rec = u => (recurring ? setParam(u, 'recurring', '1', false) : u);
@@ -490,8 +491,8 @@ function expressStack(st) {
   const other = { href: rec(pageWith(st, '')), label: c.buttons.another, ghost: true };
   let rows = '';
   if (columns === 1) {
-    items.forEach(x => { rows += buttonRow(S, x.href, x.label, false, false, { hi: x.hi }); });
-    rows += buttonRow(S, other.href, other.label, true, true);
+    items.forEach(x => { rows += buttonRow(S, x.href, x.label, false, false, { hi: x.hi, fit }); });
+    rows += buttonRow(S, other.href, other.label, true, true, { fit });
   } else {
     // half a phone screen is too narrow for "Another amount": keep it to one word so it stays on one line
     const all = items.concat([Object.assign({}, other, { label: 'OTHER &rarr;' })]);

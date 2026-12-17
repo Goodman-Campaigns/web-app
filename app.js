@@ -270,7 +270,7 @@ function buildButtonRow(b, i, n) {
       + '<div><label>Layout</label><select data-k="columns"><option value="1">One column</option><option value="2">Two columns</option></select></div>'
       + '<div><label>Amount buttons</label><select data-k="count"></select></div>'
       + '<div><label>Highlight</label><select data-k="highlight"></select></div></div>'
-      + '<div class="bchecks">' + checks + '</div></div>';
+      + '<div class="bchecks">' + checks + '<label class="inl" data-fitwrap><input type="checkbox" data-k="fit" /> Fit to text</label></div></div>';
   }
   const field = k => row.querySelector('[data-k=' + k + ']');
   row.querySelectorAll('input[type=text]').forEach(inp => inp.addEventListener('input', () => set(inp.dataset.k, inp.value)));
@@ -293,10 +293,13 @@ function buildButtonRow(b, i, n) {
       field('highlight').value = String(hiKeep >= 1 && hiKeep <= cur ? hiKeep : 0);
     };
     field('columns').value = String(btnVal(i, 'columns', b));
+    const fitWrap = row.querySelector('[data-fitwrap]');
+    const syncFit = () => { fitWrap.style.display = field('columns').value === '2' ? 'none' : ''; };
+    syncFit();
     field('count').innerHTML = '<option value="' + btnVal(i, 'count', b) + '"></option>';
     field('count').value = String(btnVal(i, 'count', b));
     refill();
-    field('columns').addEventListener('change', () => { set('columns', field('columns').value); refill(); set('count', field('count').value); set('highlight', field('highlight').value); });
+    field('columns').addEventListener('change', () => { set('columns', field('columns').value); syncFit(); refill(); set('count', field('count').value); set('highlight', field('highlight').value); });
     field('count').addEventListener('change', () => { set('count', field('count').value); refill(); set('highlight', field('highlight').value); });
     field('highlight').addEventListener('change', () => set('highlight', field('highlight').value));
   }
