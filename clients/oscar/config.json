@@ -95,9 +95,9 @@
     "btnSize": 16,
     "btnWeight": 700,
     "letterSpacing": "0.6px",
-    "hiBg": "#B7A3E8",
-    "hiEdge": "#6A5F87",
-    "hiText": "#1B2733"
+    "hiBg": "#CDB8FF",
+    "hiEdge": "#7B6E99",
+    "hiText": "#150F2B"
   },
   "stack": {
     "count": 4,
