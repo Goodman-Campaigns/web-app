@@ -416,6 +416,7 @@ function renderPicker(ids) {
   const statusOf = id => missing[id] ? 'missing' : (clientStatus.approved || []).includes(id) ? 'approved' : 'review';
   const hit = id => {
     const c = info(id);
+    if (pickPlat === 'missing') return !!missing[id];   // the No Template pill lists only the clients without a template
     if (pickPlat !== 'all' && c.platform !== pickPlat) return false;
     // each typed word must start a word of the name, id or platform ("mo house" finds Missouri House, not Democrats)
     const hay = (c.name + ' ' + id + ' ' + platLabel(c.platform)).toLowerCase().split(/[^a-z0-9]+/).filter(Boolean);
@@ -423,7 +424,7 @@ function renderPicker(ids) {
   };
   const byName = (x, y) => info(x).name.localeCompare(info(y).name);
   // no-template clients (red x) are hidden until someone types a search, so the list is only clients that can be built
-  const all = ids.concat(q ? Object.keys(missing) : []).filter(hit).sort(byName);
+  const all = (pickPlat === 'missing' ? Object.keys(missing) : ids.concat(q ? Object.keys(missing) : [])).filter(hit).sort(byName);
   const recent = (!q && pickPlat === 'all') ? recentClients().filter(id => ids.includes(id)).slice(0, 3) : [];
   const card = id => {
     const c = info(id), status = statusOf(id), mark = STATUS_MARK[status];
@@ -432,7 +433,7 @@ function renderPicker(ids) {
     if (status !== 'missing') b.style.borderLeftColor = (c.style && (c.style.hiBg || c.style.btnBg || c.style.bar)) || '#1C3764';
     b.innerHTML = '<span></span><small></small><i class="mark"></i>';
     b.firstChild.textContent = c.name; b.title = c.name + ': ' + mark[1];
-    b.children[1].textContent = platLabel(c.platform);
+    b.children[1].textContent = c.platform ? platLabel(c.platform) : '';
     // an approved client needs no badge: only the ones that need review or have no template are marked
     if (status === 'approved') b.lastChild.remove();
     else { b.lastChild.textContent = mark[0]; b.lastChild.setAttribute('aria-label', mark[1]); }
@@ -465,10 +466,11 @@ function openPicker(ids) {
   const plats = [...new Set(ids.map(id => clients[id].platform))];
   const chips = $('pickChips');
   chips.innerHTML = '';
-  if (plats.length > 1) {
-    ['all'].concat(plats).forEach(p => {
+  const hasMissing = (clientStatus.missing || []).length > 0;
+  if (plats.length > 1 || hasMissing) {
+    ['all'].concat(plats, hasMissing ? ['missing'] : []).forEach(p => {
       const b = document.createElement('button');
-      b.type = 'button'; b.textContent = p === 'all' ? 'All' : platLabel(p);
+      b.type = 'button'; b.textContent = p === 'all' ? 'All' : p === 'missing' ? 'No Template' : platLabel(p);
       b.classList.toggle('on', p === pickPlat);
       b.addEventListener('click', () => { pickPlat = p; chips.querySelectorAll('button').forEach(x => x.classList.toggle('on', x === b)); renderPicker(ids); });
       chips.appendChild(b);

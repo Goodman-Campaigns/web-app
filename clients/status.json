@@ -1,5 +1,5 @@
 {
-  "_note": "Picker badges. 'approved' = green check. Any other client in index.json = needs review (yellow, greyed). 'missing' = no template yet (greyed, red x, not clickable). When a client gets a template, add it to index.json and delete it from 'missing'.",
+  "_note": "Picker badges. 'approved' = green check. Any other client in index.json = needs review (yellow, greyed). 'missing' = no template yet (greyed, red x, not clickable; listed only under the No Template pill, or when someone searches; platform is optional). When a client gets a template, add it to index.json and delete it from 'missing'.",
   "approved": [
     "crowley",
     "kdh",
@@ -74,6 +74,15 @@
     {
       "name": "Rust Belt Rising",
       "platform": "mailchimp"
+    },
+    {
+      "name": "New Voters"
+    },
+    {
+      "name": "Political Integrity PAC"
+    },
+    {
+      "name": "Flow Water Advocates"
     }
   ]
 }
