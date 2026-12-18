@@ -86,7 +86,8 @@
     "bar": "#072243",
     "panel": "#EBEDF0",
     "btnBg": "#072243",
-    "btnEdge": "#05162C",
+    "btnEdge": "#3BA2E6",
+    "ghostEdge": "#3BA2E6",
     "btnText": "#FFFFFF",
     "ghostBg": "#FFFFFF",
     "ghostBorder": "#072243",
@@ -95,9 +96,9 @@
     "btnSize": 16,
     "btnWeight": 700,
     "letterSpacing": "0.6px",
-    "hiBg": "#1AB0EE",
-    "hiEdge": "#0F668A",
-    "hiText": "#1B2733"
+    "hiBg": "#CBE7FA",
+    "hiEdge": "#3BA2E6",
+    "hiText": "#072243"
   },
   "stack": {
     "count": 4,
