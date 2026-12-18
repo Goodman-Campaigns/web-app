@@ -916,6 +916,7 @@ function build(client, root, opts) {
   const plainText = t => { st.last = ''; return applyTokens(fixText(t, st), st); };
   subjects = subjects.map(plainText);
   previews = previews.map(plainText);
+  if (opts.previewOverride !== undefined && opts.previewOverride !== null) previews = [plainText(String(opts.previewOverride))].concat(previews.slice(1));   // typed into the Preview text box (Switchboard)
   subject = subjects[0] || '';
   pt = previews[0] || '';
   const ptLabeled = previews.length > 0;
