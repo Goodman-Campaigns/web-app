@@ -14,7 +14,8 @@ const buttonOv = [];
 const linkAmountOff = [];
 let previewMode = 'light';
 let footerOverride = false;
-const resetImages = () => { imageUrls.length = 0; imageAlts.length = 0; imageLinks.length = 0; imageWidths.length = 0; imageAligns.length = 0; imageBoxes.length = 0; buttonOv.length = 0; linkAmountOff.length = 0; };
+let ptOverride = null;   // preview text typed into the Preview text box (Switchboard only); a new paste clears it
+const resetImages = () => { ptOverride = null; imageUrls.length = 0; imageAlts.length = 0; imageLinks.length = 0; imageWidths.length = 0; imageAligns.length = 0; imageBoxes.length = 0; buttonOv.length = 0; linkAmountOff.length = 0; };
 let timer = null;
 let last = null;
 
@@ -65,7 +66,7 @@ function run() {
   probe.innerHTML = draft.innerHTML;
   const opts = {
     fix: $('fix').checked, recurring: $('recurring').checked, page: $('page').value, refcode: $('refcode').value.trim(), toggles,
-    footerOverride,
+    footerOverride, previewOverride: ptOverride,
     linkAmountOff: linkAmountOff.slice(),
     buttonOverrides: buttonOv.map(o => Object.assign({}, o)),
     imageUrls: imageUrls.slice(), imageAlts: imageAlts.slice(), imageLinks: imageLinks.slice(), imageWidths: imageWidths.slice(), imageAligns: imageAligns.slice(), imageBoxes: imageBoxes.slice()
@@ -113,9 +114,33 @@ function copyRows(containerId, label, values) {
   });
 }
 
+/* Preview text: no Copy button. On Switchboard it goes into the email's code, so the first one can be edited here. */
+function previewRows(values) {
+  const box = $('previews');
+  const editable = !!(current && current.platform === 'sb');
+  const first = box.querySelector('input');
+  if (editable && first && document.activeElement === first) return;   // keep the cursor while typing
+  box.innerHTML = '';
+  const list = values && values.length ? values : [''];
+  list.forEach((v, i) => {
+    const head = document.createElement('div');
+    head.className = 'head';
+    head.innerHTML = '<label></label>';
+    head.firstChild.textContent = list.length > 1 ? 'Preview text ' + (i + 1) : 'Preview text';
+    const row = document.createElement('div');
+    row.className = 'outrow';
+    row.innerHTML = '<input type="text" />';
+    const input = row.querySelector('input');
+    input.value = v;
+    if (editable && i === 0) input.addEventListener('input', () => { ptOverride = input.value; schedule(); });
+    else input.readOnly = true;
+    box.appendChild(head); box.appendChild(row);
+  });
+}
+
 function clearOutputs() {
   $('meta').textContent = '';
-  copyRows('senders', 'Sender name', []); copyRows('subjects', 'Subject line', []); copyRows('previews', 'Preview text', []);
+  copyRows('senders', 'Sender name', []); copyRows('subjects', 'Subject line', []); previewRows([]);
   $('html').value = ''; $('plain').value = ''; $('notes').innerHTML = ''; $('btnCard').classList.add('hidden');
   $('size').textContent = ''; $('frame').srcdoc = ''; $('imgCard').classList.add('hidden');
 }
@@ -126,7 +151,7 @@ function show(r) {
   $('meta').textContent = r.sendTime ? 'Send: ' + r.sendTime : '';
   copyRows('senders', 'Sender name', r.sender ? [r.sender] : []);
   copyRows('subjects', 'Subject line', r.subjects);
-  copyRows('previews', 'Preview text', r.previews);
+  previewRows(r.previews);
   $('html').value = r.html;
   $('plain').value = r.plainText || '';
   $('size').textContent = Math.round(r.bytes / 1024 * 10) / 10 + ' KB';
