@@ -258,14 +258,15 @@ function buildButtonRow(b, i, n) {
   const set = (k, v) => { (buttonOv[i] = buttonOv[i] || {})[k] = v; schedule(); };
   const checks = '<label class="inl"><input type="checkbox" data-k="recurring" /> Recurring</label><label class="inl"><input type="checkbox" data-k="caps" /> All caps</label>';
   if (b.type === 'button') {
-    row.innerHTML = '<div class="btitle">Button ' + n + ' <span>' + esc(b.title) + '</span></div>'
+    const sub = /substack/i.test(b.title || '');
+    row.innerHTML = '<div class="btitle">Button ' + n + ' <span>' + esc(b.title) + '</span>' + (sub ? '' : '<button type="button" class="ghost small" data-act="kind">Switch to express stack</button>') + '</div>'
       + '<div class="bfields">'
       + '<input type="text" data-k="label" placeholder="Button text" />'
       + '<div class="linkrow"><input type="text" data-k="link" placeholder="Button links to" /><button type="button" class="ghost small" data-act="page">Match Above Link</button></div>'
       + '<input type="text" data-k="amount" placeholder="Amount (none)" />'
       + '<div class="bchecks">' + checks + '<label class="inl"><input type="checkbox" data-k="fit" /> Fit to text</label></div></div>';
   } else {
-    row.innerHTML = '<div class="btitle">Express stack ' + n + '</div>'
+    row.innerHTML = '<div class="btitle">Express stack ' + n + '<button type="button" class="ghost small" data-act="kind">Switch to single button</button></div>'
       + '<div class="bfields"><div class="row3">'
       + '<div><label>Layout</label><select data-k="columns"><option value="1">One column</option><option value="2">Two columns</option></select></div>'
       + '<div><label>Amount buttons</label><select data-k="count"></select></div>'
@@ -275,6 +276,8 @@ function buildButtonRow(b, i, n) {
   const field = k => row.querySelector('[data-k=' + k + ']');
   row.querySelectorAll('input[type=text]').forEach(inp => inp.addEventListener('input', () => set(inp.dataset.k, inp.value)));
   row.querySelectorAll('input[type=checkbox]').forEach(cb => cb.addEventListener('change', () => set(cb.dataset.k, cb.checked)));
+  const kindBtn = row.querySelector('[data-act=kind]');
+  if (kindBtn) kindBtn.addEventListener('click', () => set('kind', b.type === 'stack' ? 'button' : 'stack'));
   const pageBtn = row.querySelector('[data-act=page]');
   if (pageBtn) pageBtn.addEventListener('click', () => {
     const p = $('page').value.trim() || current.defaultPage;

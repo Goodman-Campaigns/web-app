@@ -503,6 +503,7 @@ function substackButton(st, label, href) {
 function makeSingle(st, d) {
   const idx = st.buttons.length;
   const o = st.btnOv[idx] || {};
+  if (o.kind === 'stack' && !/substack/i.test(d.label || '')) return expressStack(st);   // switched to an express stack in the Buttons panel
   const defaults = { label: d.label, link: d.link, amount: d.amount || '', recurring: false, caps: st.style.caps, fit: false };
   const pick = k => (o[k] !== undefined && o[k] !== null ? o[k] : defaults[k]);
   const caps = pick('caps') !== false;
@@ -541,6 +542,7 @@ function expressStack(st) {
   const c = st.client;
   const idx = st.buttons.length;
   const ov = st.btnOv[idx] || {};
+  if (ov.kind === 'button') return makeSingle(st, { label: String(st.client.buttons.single || 'DONATE').replace(/\s*&rarr;\s*$/i, ''), link: pageWith(st, ''), amount: null });   // switched to a single button in the Buttons panel
   const base = stackSettings(st, null);
   const { count, columns, hi } = stackSettings(st, { count: ov.count, columns: ov.columns, highlight: ov.highlight });
   const recurring = ov.recurring !== undefined && ov.recurring !== null ? !!ov.recurring : false;
