@@ -157,6 +157,73 @@ function fixPlain(t, st) {
   return t;
 }
 
+/* ---------- first-name merge tags ---------- */
+/* A draft's first-name tag is rebuilt in this client's own CRM format when it is clearly meant to be one but is broken
+   (a brace missing, [Name/Friend], messy quotes or spacing, another CRM's tag). The fallback word the writer chose is kept. */
+const FN_Q = "(?:['\"\u2018\u2019\u201c\u201d`]|&#39;|&apos;|&quot;|&[lr]squo;|&[lr]dquo;|&#821[67];|&#822[01];)";
+const FN_SP = '[\\s\\u00a0\\u200b\\ufeff]*';
+function firstNameForm(c) {
+  const base = (c.merge && c.merge.firstName) || '';
+  if (/^\*\|/.test(base)) return 'mc';
+  return c.platform === 'ngp' ? 'ngp' : 'sb';
+}
+function firstNameOk(tag, form) {
+  if (form === 'mc') return /^\*\|FNAME(?::[^|*]*)?\|\*$/.test(tag);
+  if (form === 'ngp') return /^\{\{\s*FirstName(?:\s+or\s+'[^']*')?\s*\}\}$/.test(tag);
+  return /^\{\{\s*sb_first_name(?:\s*\|\s*\w+)*(?:\s+or\s+'[^']*')?\s*\}\}$/.test(tag);
+}
+function firstNameTag(c, fb) {
+  const base = c.merge.firstName;
+  if (fb === undefined || fb === null || fb === '') return base;
+  fb = String(fb).replace(/['"{}|*]/g, '').trim();
+  if (!fb) return base;
+  if (/^\*\|/.test(base)) return '*|FNAME:' + fb + '|*';
+  return base.replace(/'[^']*'/, "'" + fb + "'");
+}
+function fixFirstNameTags(seg, st) {
+  const c = st.client;
+  if (!c.merge || !c.merge.firstName) return seg;
+  const form = firstNameForm(c);
+  const fix = (m, fb) => {
+    const out = firstNameTag(c, fb);
+    if (m === out || firstNameOk(m, form)) return m;
+    st.warn('Merge tag fixed: ' + m.trim() + '  \u2192  ' + out);
+    return out;
+  };
+  // 1) code-style tags: {{sb_first_name or 'Friend'}}, {{FirstName or 'Friend'}}, *|FNAME|*, with anything missing or mangled
+  const code = new RegExp(
+    '(?:(\\{+|\\[+|(?:&lt;)+|\\*\\||%+)' + FN_SP + ')?' +
+    '(?<![A-Za-z_])((?:sb[_ ]?)?(?:first[_ ]?name|fname))(?![A-Za-z_])' +
+    '(?:' + FN_SP + '\\|' + FN_SP + '(?!\\*)\\w+)*' +
+    '(?:' + FN_SP + '(?:or(?![A-Za-z])|\\/|:|\\|(?!\\*))' + FN_SP +
+      '(?:(' + FN_Q + '+)([^\'"\u2018\u2019\u201c\u201d`{}<>\\[\\]\\n&]{1,30}?)(?=' + FN_Q + '|\\}|\\]|&gt;|\\|\\*|%)' + FN_Q + '*|([A-Za-z]+)))?' +
+    '(?!' + FN_SP + '(?:or(?![A-Za-z])|\\/\\s*[A-Za-z]))' +
+    '(?:' + FN_SP + '(\\}+|\\]+|(?:&gt;)+|\\|\\*|%+))?', 'gi');
+  seg = seg.replace(code, (m, open, ident, q, quoted, bare, close) => {
+    if (ident === 'FIRSTNAME') return m;                       // the draft's own FIRSTNAME placeholder is handled below
+    const exact = ident === 'sb_first_name' || ident === 'FirstName' || ident === 'FNAME';
+    if (!exact && !open && !close) return m;                   // plain words like "first name" in a sentence
+    if (exact && !open && !close && !(q || bare)) return m;    // a bare code word with no tag around it
+    return fix(m, quoted !== undefined ? quoted : bare);
+  });
+  // 2) placeholders in brackets: [Name], [First Name], [Name/Friend], [Friend]
+  const nameish = /^(?:first[_ ]?name|fname|name|first)$/i, friendish = /^(?:friend|supporter|neighbor|there|team)$/i;
+  seg = seg.replace(/(?<![\[\{])[\[{]([^\[\]{}\n]{1,40})[\]}](?![\]}])/g, (m, inner) => {
+    const parts = inner.split(/\s*(?:\/|\||\bor\b)\s*/i).map(x => x.trim()).filter(Boolean);
+    if (!parts.length || parts.length > 3) return m;
+    const has = parts.some(x => nameish.test(x));
+    if (!has && !(parts.length === 1 && friendish.test(parts[0]))) return m;
+    if (parts.length === 1 && /^FIRSTNAME$/.test(parts[0])) return m;
+    const other = parts.find(x => !nameish.test(x));
+    if (other && !/^[A-Za-z][A-Za-z ]{0,24}$/.test(other)) return m;
+    return fix(m, other);
+  });
+  // anything that still looks like a first-name code but could not be read
+  const rest = seg.replace(/\{\{[^{}]*\}\}|\*\|[^|*]*\|\*/g, x => (firstNameOk(x, form) ? '' : x));
+  if (/(?<![A-Za-z_])(?:sb_first_name|FirstName)(?![A-Za-z_])/.test(rest)) st.warn('A first-name merge tag looks broken and could not be fixed automatically. Check the email text for sb_first_name / FirstName.');
+  return seg;
+}
+
 /* ---------- tokens ---------- */
 function applyTokens(html, st) {
   const c = st.client;
@@ -166,6 +233,7 @@ function applyTokens(html, st) {
       st.note('Switchboard first-name code changed to the NGP one');
       return fb === undefined ? c.merge.firstName : "{{FirstName or '" + fb + "'}}";
     });
+    seg = fixFirstNameTags(seg, st);
     seg = seg.replace(/\[{0,2}FIRSTNAME\]{0,2}/g, () => { st.note('FIRSTNAME merge tag inserted'); return c.merge.firstName; });
     seg = seg.replace(/\$ASK([1-6])\b/g, (m, n) => { st.usesAsks = true; st.askCount = Math.max(st.askCount || 4, +n); if (!c.merge.ask) st.warn('This platform has no personalized ask amounts. $ASK' + n + ' was set to $' + FIXED_ASKS[n - 1] + '.'); st.note('$ASK amount merge inserted'); return '$' + askMerge(st, n); });
     seg = seg.replace(/\[\[([^\]]+)\]\]/g, (m, name) => {
