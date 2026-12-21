@@ -825,7 +825,7 @@ function build(client, root, opts) {
 
   /* header lines: send time, sender, subject, preview text */
   let subject = null, pt = null, sender = '', sendTime = '';
-  const META = /^(Send(?:\s*Date)?(?:\s*\/\s*Time)?|Sender(?:\s*Name)?|From|SLs?|Subject(?:\s*Lines?)?(?:\s*Options?)?|PTs?|Pre-?header(?:\s*Text)?s?|Pre-?view(?:\s*Text)?s?)(?:\s*\([^)]*\))?\s*[:\-\u2013\u2014\uFF1A]\s*(.*)$/i;
+  const META = /^(Send(?:\s*Date)?(?:\s*\/\s*Time)?|Sender(?:\s*Name)?|From|SLs?|Subject(?:\s*Lines?)?(?:\s*Options?)?|PTs?|Pre-?header(?:\s*Text)?s?|Pre-?view(?:\s*(?:Text|Line))?s?|Pre[- ]?text(?:\s*Line)?s?)(?:\s*\([^)]*\))?\s*[:\-\u2013\u2014\uFF1A]\s*(.*)$/i;
   const metaKind = label => (/^sender|^from/i.test(label) ? 'sender' : /^send/i.test(label) ? 'sendTime' : /^(sl|subject)/i.test(label) ? 'subject' : 'pt');
   const linesOf = b => {
     const lines = [''];
@@ -857,16 +857,57 @@ function build(client, root, opts) {
     return { out, pend, under };
   };
   const STRONG = /^(Send(?:\s*Date)?|Sender|Subject)/i;
+  // a paragraph can hold the header lines and the start of the email, joined by line breaks: cut the header lines off the top
+  const splitAtBr = nodes => {
+    const lines = [[]];
+    for (const n of nodes) {
+      if (n.nodeType === 1 && n.tagName === 'BR') { lines.push([]); continue; }
+      if (n.nodeType === 1 && n.querySelector && n.querySelector('br')) {
+        splitAtBr(Array.from(n.childNodes)).forEach((seg, i) => {
+          if (i) lines.push([]);
+          if (!seg.length) return;
+          const wrap = n.cloneNode(false);
+          seg.forEach(x => wrap.appendChild(x.cloneNode(true)));
+          lines[lines.length - 1].push(wrap);
+        });
+      } else lines[lines.length - 1].push(n);
+    }
+    return lines;
+  };
+  const splitHeader = b => {
+    const segs = splitAtBr(b.nodes || []);
+    const text = seg => seg.map(n => n.textContent).join('').replace(/[\u00a0\u200b-\u200d\u2060\ufeff]/g, ' ').replace(/\s+/g, ' ').trim();
+    let cut = 0, pend = false, under = 0, strong = false;
+    for (let i = 0; i < segs.length; i++) {
+      const l = text(segs[i]);
+      if (!l) { if (under) pend = false; continue; }
+      const m = l.match(META);
+      if (m) { pend = !m[2].trim(); under = 0; strong = strong || STRONG.test(l); }
+      else if (pend && under < 6 && l.length <= 160) under++;
+      else break;
+      cut = i + 1;
+    }
+    let from = cut;
+    while (from < segs.length && !text(segs[from]) && !segs[from].some(n => n.nodeType === 1 && (n.tagName === 'IMG' || n.querySelector('img')))) from++;
+    if (!cut || from >= segs.length || !(strong || sawMeta)) return null;
+    const join = list => list.reduce((out, seg, i) => (i ? out.concat(root.ownerDocument.createElement('br'), seg) : out.concat(seg)), []);
+    return {
+      head: Object.assign({}, b, { nodes: join(segs.slice(0, cut)), mb: 0 }),
+      rest: Object.assign({}, b, { nodes: join(segs.slice(from)), mt: 0, gap: from > cut })
+    };
+  };
   const headerAt = (() => {
     for (let k = 0; k < Math.min(items.length, 6); k++) {
       if (items[k].type !== 'p') continue;
       const ls = linesOf(items[k]);
-      if (ls.length && STRONG.test(ls[0]) && parseHeaderLines(ls)) return k;
+      if (ls.length && STRONG.test(ls[0]) && (parseHeaderLines(ls) || splitHeader(items[k]))) return k;
     }
     return -1;
   })();
   if (headerAt > 0) { items.splice(0, headerAt); st.note('Lines above the header were ignored', headerAt); }
   while (items.length && items[0].type === 'p') {
+    const cut = splitHeader(items[0]);
+    if (cut) items.splice(0, 1, cut.head, cut.rest);
     const ls = linesOf(items[0]);
     if (!ls.length) break;
     const parsed = parseHeaderLines(ls);
