@@ -950,7 +950,8 @@ function build(client, root, opts) {
     const prev = parts[parts.length - 1];
     // lines that sit tight together in the draft (no space between, no blank line) stay one block, like a signature
     // a line break at the end of the last paragraph or the start of this one is a blank line in the draft, so they stay apart;
-    // only short lines are joined (signature lines), never body paragraphs
+    // the tight group has to start from a short line (a title, a sign-off), so two body paragraphs are never run together;
+    // what sits tight under it stays with it however long it is, the way the draft shows it
     const SP = '[ \t\u00a0\u200b]*';
     const raw = b ? rawOf(b.nodes || []) : '';
     const leadBreak = new RegExp('^' + SP + '\n').test(raw), trailBreak = new RegExp('\n' + SP + '$').test(raw);
@@ -958,12 +959,12 @@ function build(client, root, opts) {
     // list items (a check mark, emoji or bullet up front) keep the same gap as the rest of the list, never a tight pair
     const marked = s => /^\s*(?:[\u2022\u00b7\u25cf\u25aa\u2013\u2014*-]\s|\p{Extended_Pictographic})/u.test(String(s || ''));
     if (prev && prev.rec && prev.mb === 0 && !prev.trailBreak && b && b.mt === 0 && !b.gap && !leadBreak
-        && short(prev.lastLine) && short(rec.plain) && !marked(prev.lastLine) && !marked(rec.plain) && prev.rec.align === rec.align) {
+        && (short(prev.lastLine) || (prev.joined && String(prev.lastLine).length <= 120)) && !marked(prev.lastLine) && !marked(rec.plain) && prev.rec.align === rec.align) {
       prev.rec.html += '<br />\n' + rec.html;
       prev.rec.plain += '\n' + rec.plain;
       prev.rec.allBold = prev.rec.allBold && rec.allBold;
       prev.rec.hasLink = prev.rec.hasLink || rec.hasLink;
-      prev.mb = b.mb; prev.trailBreak = trailBreak; prev.lastLine = rec.plain;
+      prev.mb = b.mb; prev.trailBreak = trailBreak; prev.lastLine = rec.plain; prev.joined = true;
       prev.s = paraStr(prev.rec);
       if (bodyPlain.length) bodyPlain[bodyPlain.length - 1] += '\n' + rec.plain;
       st.note('Lines that were tight together in the draft were kept together');
