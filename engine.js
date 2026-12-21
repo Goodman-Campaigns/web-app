@@ -133,7 +133,7 @@ function fixPlain(t, st) {
   if (on('spaceAfterPeriod')) t = t.replace(/([a-z]{2,}[.!?])([A-Z][a-z])/g, (m, a, b) => { note('Missing space after period added'); return a + ' ' + b; });
   if (on('spaceAfterComma')) t = t.replace(/([a-z]),([A-Za-z])/g, (m, a, b) => { note('Missing space after comma added'); return a + ', ' + b; });
   if (on('repeatedWord')) {
-    t = t.replace(/\b([A-Za-z]{2,})\s+\1\b/gi, (m, w) => {
+    t = t.replace(/(?<![A-Za-z0-9'\u2019\-])([A-Za-z]{2,})\s+\1(?![A-Za-z0-9'\u2019\-])/gi, (m, w) => {
       if (/^(had|that)$/i.test(w)) return m;
       note('Repeated word removed');
       return w;
