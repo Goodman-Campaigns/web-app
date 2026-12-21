@@ -95,46 +95,43 @@ function run() {
   show(result);
 }
 
-function copyRows(containerId, label, values) {
+/* Sender, subject and preview text each sit in their own box, so one is never pasted as another. */
+function outRows(containerId, label, values, setUp) {
   const box = $(containerId);
   box.innerHTML = '';
   const list = values && values.length ? values : [''];
+  const head = document.createElement('div');
+  head.className = 'head';
+  head.innerHTML = '<label></label>';
+  head.firstChild.textContent = list.length > 1 ? label + ' (' + list.length + ' options)' : label;
+  box.appendChild(head);
   list.forEach((v, i) => {
-    const head = document.createElement('div');
-    head.className = 'head';
-    head.innerHTML = '<label></label>';
-    head.firstChild.textContent = list.length > 1 ? label + ' ' + (i + 1) : label;
     const row = document.createElement('div');
     row.className = 'outrow';
-    row.innerHTML = '<input type="text" readonly /><button type="button">Copy</button>';
+    row.innerHTML = (list.length > 1 ? '<span class="optnum">' + (i + 1) + '</span>' : '') + '<input type="text" readonly />';
     const input = row.querySelector('input');
     input.value = v;
-    row.querySelector('button').addEventListener('click', e => copy(input.value, e.target));
-    box.appendChild(head); box.appendChild(row);
+    input.setAttribute('aria-label', label + (list.length > 1 ? ' option ' + (i + 1) : ''));
+    setUp(row, input, i);
+    box.appendChild(row);
   });
 }
+function addCopy(row, input) {
+  const b = document.createElement('button');
+  b.type = 'button'; b.textContent = 'Copy';
+  b.addEventListener('click', e => copy(input.value, e.target));
+  row.appendChild(b);
+}
+function copyRows(containerId, label, values) { outRows(containerId, label, values, addCopy); }
 
-/* Preview text: no Copy button. On Switchboard it goes into the email's code, so the first one can be edited here. */
+/* Preview text: on Switchboard it goes into the email's code, so there is nothing to copy and the first one can be edited here. */
 function previewRows(values) {
-  const box = $('previews');
-  const editable = !!(current && current.platform === 'sb');
-  const first = box.querySelector('input');
-  if (editable && first && document.activeElement === first) return;   // keep the cursor while typing
-  box.innerHTML = '';
-  const list = values && values.length ? values : [''];
-  list.forEach((v, i) => {
-    const head = document.createElement('div');
-    head.className = 'head';
-    head.innerHTML = '<label></label>';
-    head.firstChild.textContent = list.length > 1 ? 'Preview text ' + (i + 1) : 'Preview text';
-    const row = document.createElement('div');
-    row.className = 'outrow';
-    row.innerHTML = '<input type="text" />';
-    const input = row.querySelector('input');
-    input.value = v;
-    if (editable && i === 0) input.addEventListener('input', () => { ptOverride = input.value; schedule(); });
-    else input.readOnly = true;
-    box.appendChild(head); box.appendChild(row);
+  const sb = !!(current && current.platform === 'sb');
+  const first = $('previews').querySelector('input');
+  if (sb && first && document.activeElement === first) return;   // keep the cursor while typing
+  outRows('previews', 'Preview text', values, (row, input, i) => {
+    if (!sb) { addCopy(row, input); return; }
+    if (i === 0) { input.readOnly = false; input.addEventListener('input', () => { ptOverride = input.value; schedule(); }); }
   });
 }
 

@@ -41,6 +41,10 @@
   #draft:focus { border-color: var(--accent); }
   .outrow { display: flex; gap: 8px; align-items: stretch; margin-bottom: 12px; }
   .outrow input { flex: 1; }
+  .outgroup { border: 1px solid var(--line); border-radius: 8px; padding: 10px 10px 0; margin-bottom: 14px; background: var(--bg); }
+  .outgroup label { color: var(--ink); }
+  .outgroup .outrow { margin-bottom: 10px; }
+  .optnum { align-self: center; min-width: 14px; font-size: 13px; font-weight: 700; color: var(--muted); text-align: center; }
   #notes:empty { display: none; }
   button { padding: 8px 14px; border-radius: 6px; border: 1px solid var(--accent); background: var(--accent); color: var(--accent-ink); font: inherit; font-weight: 700; cursor: pointer; white-space: nowrap; }
   button.ghost { background: transparent; color: var(--accent); }
@@ -133,7 +137,7 @@
 <body>
 <header>
   <h1 aria-label="Email Builder"><img src="favicon.svg" alt="" />Email<b>Builder</b></h1>
-  <span class="ver">v11.20.c</span>
+  <span class="ver">v11.20.d</span>
   <a href="admin.html" id="adminLink">Client settings</a>
   <span id="localNote" class="hidden">Using test settings from this browser. <a href="#" id="localReset">Reset</a></span>
   <div style="flex:1"></div>
@@ -182,9 +186,9 @@
     
     <div class="card">
       <div id="meta" style="font-size:13px;color:var(--muted);margin-bottom:8px;min-height:0"></div>
-      <div id="senders"></div>
-      <div id="subjects"></div>
-      <div id="previews"></div>
+      <div id="senders" class="outgroup"></div>
+      <div id="subjects" class="outgroup"></div>
+      <div id="previews" class="outgroup"></div>
       <div id="notes"></div>
       <div class="head"><label id="htmlLabel">HTML</label><div style="display:flex;gap:8px"><button data-copy="plain" id="plainBtn" class="ghost hidden">Copy plain text</button><button data-copy="html">Copy HTML</button></div></div>
       <textarea id="plain" class="hidden" readonly style="min-height:0;height:0"></textarea>
