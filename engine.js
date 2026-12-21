@@ -837,7 +837,7 @@ function build(client, root, opts) {
     })(b.nodes || []);
     return lines.map(s => s.replace(/[ ​-‍﻿]/g, ' ').replace(/\s+/g, ' ').trim()).filter(Boolean);
   };
-  const meta = { subject: [], pt: [], sender: '', sendTime: '' };
+  const meta = { subject: [], pt: [], sender: [], sendTime: [] };   // every label can have several options under it
   let sawMeta = false;
   const itemText = li => li.textContent.replace(/[ ​-‍﻿]/g, ' ').replace(/\s+/g, ' ').trim();
   const NUMBERED = /^(?:\d+[.)]|[-•*])\s+(.+)$/;
@@ -874,9 +874,7 @@ function build(client, root, opts) {
     items.shift();
     sawMeta = true;
     parsed.out.forEach(({ k, v }) => {
-      if (k === 'sender') { if (!meta.sender) meta.sender = v; }
-      else if (k === 'sendTime') { if (!meta.sendTime) meta.sendTime = v; }
-      else if (v) meta[k].push(v);
+      if (v) meta[k].push(v);
     });
     const pending = parsed.pend;
     if (pending) {
@@ -904,9 +902,9 @@ function build(client, root, opts) {
       }
     }
   }
-  let subjects = [], previews = [];
+  let subjects = [], previews = [], senders = [];
   if (sawMeta) {
-    subjects = meta.subject; previews = meta.pt; sender = meta.sender; sendTime = meta.sendTime;
+    subjects = meta.subject; previews = meta.pt; senders = meta.sender; sender = senders[0] || ''; sendTime = meta.sendTime[0] || '';
   } else if (items.length && items[0].type === 'p') {
     subjects = [plainOf(items.shift())];
   }
@@ -1206,7 +1204,7 @@ function build(client, root, opts) {
   if (/PASTE-IMAGE-URL-HERE/.test(final)) { /* warned above */ }
 
   return {
-    detectedLink, subject, preheader: pt, subjects, previews, sender, sendTime, plainText: plainOut, footer, buttons: st.buttons, amountLinks: st.amountLinks, html: final, bodyHtml: imgSrc(body, 'out'),
+    detectedLink, subject, preheader: pt, subjects, previews, sender, senders, sendTime, plainText: plainOut, footer, buttons: st.buttons, amountLinks: st.amountLinks, html: final, bodyHtml: imgSrc(body, 'out'),
     previewSource: previewHtml, bodyMode, images: st.images, bytes,
     changes: Array.from(st.changes.entries()).map(([k, v]) => (v > 1 ? k + ' (' + v + ')' : k)),
     warnings: st.warnings
