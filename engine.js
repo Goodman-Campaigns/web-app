@@ -823,41 +823,15 @@ function build(client, root, opts) {
   });
   let items = blocks.filter(b => b.type !== 'p' || plainOf(b) !== '' || hasImg(b));
 
-  /* header lines: send time, sender, subject, preview text */
+  /* send date, sender, subject and preview text: picked out line by line at the top of the paste, however the Doc split those lines up */
   let subject = null, pt = null, sender = '', sendTime = '';
   const META = /^(Send(?:\s*Date)?(?:\s*\/\s*Time)?|Sender(?:\s*Name)?|From|SLs?|Subject(?:\s*Lines?)?(?:\s*Options?)?|PTs?|Pre-?header(?:\s*Text)?s?|Pre-?view(?:\s*(?:Text|Line))?s?|Pre[- ]?text(?:\s*Line)?s?)(?:\s*\([^)]*\))?\s*[:\-\u2013\u2014\uFF1A]\s*(.*)$/i;
   const metaKind = label => (/^sender|^from/i.test(label) ? 'sender' : /^send/i.test(label) ? 'sendTime' : /^(sl|subject)/i.test(label) ? 'subject' : 'pt');
-  const linesOf = b => {
-    const lines = [''];
-    (function rec(list) {
-      for (const n of list) {
-        if (n.nodeType === 3) lines[lines.length - 1] += n.nodeValue;
-        else if (n.nodeType === 1) { if (n.tagName === 'BR') lines.push(''); else rec(n.childNodes); }
-      }
-    })(b.nodes || []);
-    return lines.map(s => s.replace(/[ ​-‍﻿]/g, ' ').replace(/\s+/g, ' ').trim()).filter(Boolean);
-  };
+  const NUMBERED = /^(?:\d+[.)]|[-•*])\s+(.+)$/;
   const meta = { subject: [], pt: [], sender: [], sendTime: [] };   // every label can have several options under it
   let sawMeta = false;
-  const itemText = li => li.textContent.replace(/[ ​-‍﻿]/g, ' ').replace(/\s+/g, ' ').trim();
-  const NUMBERED = /^(?:\d+[.)]|[-•*])\s+(.+)$/;
-  // One block of header lines. A label with nothing after its colon takes the lines under it:
-  // numbered or bulleted lines (several versions) or plain lines (one version).
-  const parseHeaderLines = ls => {
-    const out = [];
-    let pend = null, under = 0;
-    for (const l of ls) {
-      const m = l.match(META);
-      if (m) { const k = metaKind(m[1]), v = m[2].trim(); out.push({ k, v }); pend = v ? null : k; under = 0; continue; }
-      if (!pend) return null;
-      const nm = l.match(NUMBERED);
-      out.push({ k: pend, v: nm ? nm[1].trim() : l.trim() });
-      under++;
-    }
-    return { out, pend, under };
-  };
-  const STRONG = /^(Send(?:\s*Date)?|Sender|Subject)/i;
-  // a paragraph can hold the header lines and the start of the email, joined by line breaks: cut the header lines off the top
+  const clean = s => s.replace(/[\u00a0\u200b-\u200d\u2060\ufeff]/g, ' ').replace(/\s+/g, ' ').trim();
+  const segImg = seg => seg.some(n => n.nodeType === 1 && (n.tagName === 'IMG' || n.querySelector('img')));
   const splitAtBr = nodes => {
     const lines = [[]];
     for (const n of nodes) {
@@ -874,74 +848,79 @@ function build(client, root, opts) {
     }
     return lines;
   };
-  const splitHeader = b => {
-    const segs = splitAtBr(b.nodes || []);
-    const text = seg => seg.map(n => n.textContent).join('').replace(/[\u00a0\u200b-\u200d\u2060\ufeff]/g, ' ').replace(/\s+/g, ' ').trim();
-    let cut = 0, pend = false, under = 0, strong = false;
-    for (let i = 0; i < segs.length; i++) {
-      const l = text(segs[i]);
-      if (!l) { if (under) pend = false; continue; }
-      const m = l.match(META);
-      if (m) { pend = !m[2].trim(); under = 0; strong = strong || STRONG.test(l); }
-      else if (pend && under < 6 && l.length <= 160) under++;
-      else break;
-      cut = i + 1;
+  // every line near the top, in order: which block it came from and whether a blank line sits above it
+  const units = [];
+  let blank = false;
+  for (let k = 0, stop = false; k < items.length && !stop && units.length < 40; k++) {
+    const b = items[k];
+    if (b.type === 'list') {
+      b.items.forEach((li, j) => { const text = clean(li.textContent); if (text) { units.push({ k, j, list: true, text, blank }); blank = false; } });
+    } else if (b.type === 'p' || b.type === 'heading') {
+      if (b.gap) blank = true;
+      const segs = splitAtBr(b.nodes || []);
+      for (let j = 0; j < segs.length && !stop; j++) {
+        if (segImg(segs[j])) { stop = true; break; }
+        const text = clean(segs[j].map(n => n.textContent).join(''));
+        if (!text) { blank = true; continue; }
+        units.push({ k, j, text, blank });
+        blank = false;
+      }
+    } else break;
+  }
+  const used = [], found = [];
+  let pend = null, took = 0, from = null, fromBlock = -1, strong = false;
+  for (let i = 0, misses = 0; i < units.length; i++) {
+    const u = units[i];
+    const m = !u.list && u.text.match(META);
+    if (m) {
+      const k = metaKind(m[1]), v = m[2].trim();
+      if (v) found.push({ k, v });
+      pend = v ? null : k; took = 0; from = null; misses = 0;
+      strong = strong || /^(Send(?:\s*Date)?|Sender|Subject)/i.test(u.text);
+      used.push(i);
+      continue;
     }
-    let from = cut;
-    while (from < segs.length && !text(segs[from]) && !segs[from].some(n => n.nodeType === 1 && (n.tagName === 'IMG' || n.querySelector('img')))) from++;
-    if (!cut || from >= segs.length || !(strong || sawMeta)) return null;
-    const join = list => list.reduce((out, seg, i) => (i ? out.concat(root.ownerDocument.createElement('br'), seg) : out.concat(seg)), []);
-    return {
-      head: Object.assign({}, b, { nodes: join(segs.slice(0, cut)), mb: 0 }),
-      rest: Object.assign({}, b, { nodes: join(segs.slice(from)), mt: 0, gap: from > cut })
-    };
-  };
-  const headerAt = (() => {
-    for (let k = 0; k < Math.min(items.length, 6); k++) {
-      if (items[k].type !== 'p') continue;
-      const ls = linesOf(items[k]);
-      if (ls.length && STRONG.test(ls[0]) && (parseHeaderLines(ls) || splitHeader(items[k]))) return k;
+    if (pend) {
+      // under an empty label: a list or numbered lines are several versions; plain lines are its text when nothing blank separates them
+      const nm = u.list ? [u.text, u.text] : u.text.match(NUMBERED);
+      const take = nm
+        ? from !== 'plain' && !(u.list && took && u.k !== fromBlock)
+        : u.text.length <= 160 && !u.blank && (!took || (from === 'plain' && u.k === fromBlock && took < 6));
+      if (take) {
+        if (!took) { from = nm ? 'numbered' : 'plain'; fromBlock = u.k; }
+        found.push({ k: pend, v: nm ? nm[1].trim() : u.text });
+        took++; misses = 0;
+        used.push(i);
+        continue;
+      }
+      pend = null;
     }
-    return -1;
-  })();
-  if (headerAt > 0) { items.splice(0, headerAt); st.note('Lines above the header were ignored', headerAt); }
-  while (items.length && items[0].type === 'p') {
-    const cut = splitHeader(items[0]);
-    if (cut) items.splice(0, 1, cut.head, cut.rest);
-    const ls = linesOf(items[0]);
-    if (!ls.length) break;
-    const parsed = parseHeaderLines(ls);
-    if (!parsed) break;
-    items.shift();
+    // only a stray short line or two (a title, a note) may sit among those lines; a greeting or a real sentence means the email has started
+    const started = u.list || u.text.length > 80 || /,$/.test(u.text) || /^(?:hi|hey|hello|dear|friends?|team|folks)\b|\{\{|\*\||\[(?:first ?)?name/i.test(u.text);
+    if (started || ++misses > 2) break;
+  }
+  if (used.length && (strong || used[0] === 0)) {
     sawMeta = true;
-    parsed.out.forEach(({ k, v }) => {
-      if (v) meta[k].push(v);
-    });
-    const pending = parsed.pend;
-    if (pending) {
-      let took = parsed.under;
-      // a list under the label, or numbered paragraphs, are several versions to test
-      if (items.length && items[0].type === 'list') {
-        items.shift().items.forEach(li => { const t = itemText(li); if (t) { meta[pending].push(t); took++; } });
-      } else {
-        while (items.length && items[0].type === 'p') {
-          const mm = plainOf(items[0]).match(NUMBERED);
-          if (!mm) break;
-          meta[pending].push(mm[1]);
-          took++;
-          items.shift();
-        }
-      }
-      // nothing under the label yet: the next paragraph is its text (a short plain line, or a few lines)
-      // (only when no blank line separates it from the label; with a gap the label stays empty and the paragraph is body)
-      if (!took && items.length && items[0].type === 'p' && !items[0].gap) {
-        const ls2 = linesOf(items[0]);
-        if (ls2.length && ls2.length <= 6 && ls2.every(l => l.length <= 160 && !META.test(l))) {
-          ls2.forEach(l => meta[pending].push(l));
-          items.shift();
-        }
+    found.forEach(({ k, v }) => meta[k].push(v));
+    const end = used[used.length - 1] + 1;
+    const skipped = units.slice(0, end).filter((u, i) => !used.includes(i)).map(u => u.text);
+    if (skipped.length) st.warn('Left out of the email (found among the subject and sender lines): ' + skipped.join(' / '));
+    // everything after the last of those lines is the email, including the rest of the same paragraph or list
+    const last = units[end - 1], b = items[last.k];
+    let rest = [];
+    if (b.type === 'list') {
+      const left = b.items.slice(last.j + 1);
+      if (left.length) rest = [Object.assign({}, b, { items: left })];
+    } else {
+      const segs = splitAtBr(b.nodes || []);
+      let at = last.j + 1;
+      while (at < segs.length && !segImg(segs[at]) && !clean(segs[at].map(n => n.textContent).join(''))) at++;
+      if (at < segs.length) {
+        const nodes = segs.slice(at).reduce((out, seg, i) => (i ? out.concat(root.ownerDocument.createElement('br'), seg) : out.concat(seg)), []);
+        rest = [Object.assign({}, b, { nodes, mt: 0, gap: at > last.j + 1 })];
       }
     }
+    items = rest.concat(items.slice(last.k + 1));
   }
   let subjects = [], previews = [], senders = [];
   if (sawMeta) {
