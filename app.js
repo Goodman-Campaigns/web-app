@@ -149,7 +149,7 @@ function list(items) { return '<ul class="list">' + items.map(i => '<li>' + i.re
 
 function show(r) {
   $('meta').textContent = r.sendTime ? 'Send: ' + r.sendTime : '';
-  copyRows('senders', 'Sender name', r.sender ? [r.sender] : []);
+  copyRows('senders', 'Sender name', r.senders);
   copyRows('subjects', 'Subject line', r.subjects);
   previewRows(r.previews);
   $('html').value = r.html;
