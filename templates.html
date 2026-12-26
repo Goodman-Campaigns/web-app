@@ -58,7 +58,7 @@
       <h2>Client</h2>
       <label for="client">Client</label><select id="client"></select>
       <div class="row" id="newClient">
-        <div><label for="cname">Client name</label><input type="text" id="cname" /></div>
+        <div id="cnameBox"><label for="cname">Client name</label><input type="text" id="cname" /></div>
         <div><label for="platform">Platform</label><select id="platform"><option value="sb">Switchboard</option><option value="ngp">NGP</option><option value="mailchimp">Mailchimp</option></select></div>
       </div>
       <ul id="current"></ul>
@@ -135,7 +135,7 @@
 </main>
 <script>
 (function () {
-  var v = Date.now(), files = ['auth.js', 'engine.js', 'store.js', 'edits.js', 'templates.js'];
+  var v = Date.now(), files = ['auth.js', 'engine.js', 'store.js', 'edits.js', 'roster.js', 'templates.js'];
   (function next(i) {
     if (i >= files.length) return;
     var s = document.createElement('script');

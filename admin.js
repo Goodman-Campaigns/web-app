@@ -334,13 +334,14 @@ async function load(i) {
 
 (async function init() {
   const ids = await (await fetch('clients/index.json', { cache: 'no-store' })).json();
-  for (const i of ids) {
-    const c = await published(i);
-    const o = document.createElement('option'); o.value = i; o.textContent = c.name; $('client').appendChild(o);
-  }
+  const named = [];
+  for (const i of ids) named.push([i, (await published(i)).name]);
+  named.sort((a, b) => a[1].localeCompare(b[1])).forEach(([i, name]) => {
+    const o = document.createElement('option'); o.value = i; o.textContent = name; $('client').appendChild(o);
+  });
   bind();
   const want = new URLSearchParams(location.search).get('client') || lsGet('eb_client');
-  const start = ids.includes(want) ? want : ids[0];
+  const start = ids.includes(want) ? want : named[0][0];
   $('client').value = start;
   lsSet('eb_client', start);
   if (lsGet('eb_gh_token')) $('forget').classList.remove('hidden');

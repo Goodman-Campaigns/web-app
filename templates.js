@@ -14,6 +14,8 @@ const KEEP = ['unsub_text', 'top_unsub', 'amounts', 'monthly'];   // fields with
 
 let layout = 'classic', mode = 'light', editing = null, own = null, timer = null, built = null, builtFor = '';   // own: a built-in template being edited
 let repo = {}, repoIds = [], saved = [], likes = {}, python = null;
+let roster = null, waiting = [];
+const clientKey = n => (window.EBRoster ? EBRoster.norm(n) : String(n || '').toLowerCase());
 
 const say = (text, bad) => { $('status').textContent = text || ''; $('status').classList.toggle('bad', !!bad); };
 const json = async url => (await fetch(url, { cache: 'no-store' })).json();
@@ -44,7 +46,8 @@ function generator() {
 }
 
 /* ---------- the form ---------- */
-const isNew = () => !$('client').value;
+const isTyped = () => !$('client').value;                                // the name is typed in (only without the roster)
+const isNew = () => isTyped() || $('client').value.startsWith('new:');   // no template yet
 const platform = () => (isNew() ? $('platform').value : repo[$('client').value] ? repo[$('client').value].platform : $('platform').value);
 const clientName = () => (isNew() ? $('cname').value.trim() : $('client').selectedOptions[0].textContent);
 function clientId() {
@@ -127,7 +130,7 @@ function showEditor(on) {
   if (!on) own = null;
   document.querySelectorAll('.new-only').forEach(n => n.classList.toggle('hidden', on));
   $('editor').classList.toggle('hidden', !on);
-  $('title').textContent = document.title = on || editing ? 'Edit template' : isNew() ? 'New client' : 'New template';
+  $('title').textContent = document.title = on || editing ? 'Edit template' : isTyped() ? 'New client' : 'New template';
   $('save').textContent = on ? 'Save changes' : 'Save template';
 }
 
@@ -240,9 +243,12 @@ async function chooseClient() {
   showEditor(false);
   built = null; builtFor = '';
   clearFields();
-  backTo($('client').value);
+  backTo(isNew() ? '' : $('client').value);
   $('newClient').classList.toggle('hidden', !isNew());
-  $('title').textContent = document.title = isNew() ? 'New client' : 'New template';
+  $('cnameBox').classList.toggle('hidden', !isTyped());
+  $('title').textContent = document.title = isTyped() ? 'New client' : 'New template';
+  const coming = waiting.find(w => 'new:' + w.name === $('client').value);
+  if (coming) { $('cname').value = coming.name; $('platform').value = coming.platform || 'sb'; }
   $('tname').value = isNew() ? 'Fundraising' : '';
   const cfg = repo[$('client').value];
   if (cfg) {
@@ -281,7 +287,7 @@ function renderCurrent() {
   const rows = [];
   if (repo[id]) rows.push({ name: 'Fundraising', builtIn: '' }, ...(repo[id].templates || []).map(t => ({ name: t.name, builtIn: t.id })));
   saved.filter(r => !isEdit(r) && (r.client_id === id || (editing && r.client_id === editing.client_id))).forEach(r => rows.push({ name: r.name, row: r }));
-  rows.forEach(item => {
+  rows.sort((a, b) => a.name.localeCompare(b.name)).forEach(item => {
     const li = document.createElement('li'), label = document.createElement('span');
     const open = item.row ? editing && item.row.id === editing.id : own && own.templateId === item.builtIn;
     label.textContent = item.name + (open ? ' (editing)' : '');
@@ -317,9 +323,11 @@ function listClients() {
   const sel = $('client'), was = sel.value;
   sel.innerHTML = '';
   const add = (value, label) => { const o = document.createElement('option'); o.value = value; o.textContent = label; sel.appendChild(o); };
-  add('', 'New client');
+  if (!roster) add('', 'New client');   // with tuesday's roster, a new client is added there and shows up here
   const names = repoIds.map(id => [id, repo[id].name]);
   saved.forEach(r => { if (!repo[r.client_id] && !names.some(n => n[0] === r.client_id)) names.push([r.client_id, r.client_name]); });
+  const have = new Set(names.map(n => clientKey(n[1])));
+  waiting.forEach(w => { const k = clientKey(w.name); if (!have.has(k)) { have.add(k); names.push(['new:' + w.name, w.name]); } });
   names.sort((a, b) => a[1].localeCompare(b[1])).forEach(([id, n]) => add(id, n));
   sel.value = names.some(n => n[0] === was) ? was : '';
 }
@@ -475,8 +483,15 @@ async function init() {
   likes = { sb: await text('clients/matt/config.json'), ngp: await text('clients/kdh/config.json') };
   likes.mailchimp = likes.sb;
   saved = await TemplateStore.list();
+  roster = window.EBRoster ? await EBRoster.load() : null;
+  // clients with no template yet: tuesday's, then any listed only in status.json
+  const listed = (await json('clients/status.json').catch(() => ({}))).missing || [];
+  waiting = ((roster && roster.clients) || []).map(c => ({ name: c.name,
+    platform: c.platform || (listed.find(m => clientKey(m.name) === clientKey(c.name)) || {}).platform })).concat(listed);
   listClients();
-  const query = new URLSearchParams(location.search), wanted = query.get('client');
+  const query = new URLSearchParams(location.search), name = query.get('name');
+  const named = name && Array.from($('client').options).find(o => clientKey(o.textContent) === clientKey(name));
+  const wanted = named ? named.value : query.get('client');
   if (wanted && Array.from($('client').options).some(o => o.value === wanted)) $('client').value = wanted;
 
   $('client').addEventListener('change', chooseClient);
