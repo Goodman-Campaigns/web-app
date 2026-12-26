@@ -11,7 +11,7 @@ Live at https://loademail.goodmancampaigns.com (GitHub Pages from `main`; the `C
 - `templates.html`, `templates.js`, `store.js` - the "New template" page (see below).
 - `tplgen/` - a copy of the template generator that page runs in the browser.
 - `admin.html`, `admin.js` - client settings / theme admin.
-- `clients/<id>/` - per-client `config.json` + theme/template HTML; `clients/index.json` lists them. A client folder can also hold a picture its theme links to (`clients/jacobson/headshot.png`).
+- `clients/<id>/` - per-client `config.json` + theme/template HTML; `clients/index.json` lists them. A second template (such as a non-fundraising one) is listed under `templates` in `config.json`; for NGP clients it is a second theme (`clients/dubuclet/theme-nonfundraising.html`). A client folder can also hold a picture its theme links to (`clients/jacobson/headshot.png`).
 - `clients/status.json` - picker badges. `approved` ids get a green check; every other client with a template shows as needs review (greyed, still usable); `missing` lists clients with no template yet (greyed, not clickable; they appear only under the No Template pill, or when you search). A missing client needs just a `name`; `platform` is optional. Edit this file when a client changes category.
 
 ## Editing a client's template
