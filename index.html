@@ -37,7 +37,6 @@
   .checks { display: flex; gap: 18px; flex-wrap: wrap; align-items: center; margin-bottom: 4px; }
   .checks label { display: flex; align-items: center; gap: 6px; margin: 0; font-size: 14px; text-transform: none; letter-spacing: 0; color: var(--ink); font-weight: 400; }
   #draft { min-height: 130px; max-height: 240px; overflow: auto; padding: 12px; border: 1px solid var(--line); border-radius: 6px; background: var(--card); outline: none; font-size: 15px; }
-  #draft:empty:before { content: attr(data-placeholder); color: var(--muted); }
   #draft:focus { border-color: var(--accent); }
   .outrow { display: flex; gap: 8px; align-items: stretch; margin-bottom: 12px; }
   .outrow input { flex: 1; }
@@ -95,7 +94,6 @@
   details.card > summary::before { content: ''; width: 0; height: 0; border-left: 7px solid currentColor; border-top: 5px solid transparent; border-bottom: 5px solid transparent; transition: transform .15s; }
   details.card[open] > summary::before { transform: rotate(90deg); }
   #clientBar { display: flex; align-items: center; gap: 14px; padding: 12px 20px; color: #fff; background: #1C3764; flex-wrap: wrap; }
-  #clientBar .lbl { font-size: 12px; letter-spacing: .06em; text-transform: uppercase; opacity: .85; }
   #cbName { font-size: 22px; font-weight: 700; }
   #tplMenu { position: relative; }
   #tplMenu > summary { list-style: none; cursor: pointer; display: flex; align-items: center; gap: 8px; border: 1px solid currentColor; border-radius: 6px; padding: 6px 12px; font-size: 14px; }
@@ -146,7 +144,7 @@
 <body>
 <header>
   <h1 aria-label="Email Builder"><img src="favicon.svg" alt="" />Email<b>Builder</b></h1>
-  <span class="ver">v11.22.a</span>
+  <span class="ver">v11.22.b</span>
   <a href="admin.html" id="adminLink">Client settings</a>
   <span id="localNote" class="hidden">Using test settings from this browser. <a href="#" id="localReset">Reset</a></span>
   <div style="flex:1"></div>
@@ -154,11 +152,10 @@
   <select id="client" class="hidden"></select>
 </header>
 <div id="clientBar" class="hidden">
-  <span class="lbl">Building for</span>
   <span id="cbName"></span>
   <span id="cbPlat" class="badge"></span>
-  <details id="tplMenu" class="hidden">
-    <summary><span id="tplLabel">Change template</span></summary>
+  <details id="tplMenu">
+    <summary><span id="tplLabel">Fundraising</span></summary>
     <div id="tplList"></div>
   </details>
   <span style="flex:1"></span>
@@ -168,7 +165,7 @@
   <section class="cell-draft">
     <div class="card">
       <label>Draft</label>
-      <div id="draft" contenteditable="true" spellcheck="false" data-placeholder="Paste the draft here, from the subject line down to the sign-off."></div>
+      <div id="draft" contenteditable="true" spellcheck="false" aria-label="Draft"></div>
     </div>
   </section>
   <section class="cell-settings">
