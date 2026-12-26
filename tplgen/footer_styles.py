@@ -266,7 +266,7 @@ amounts = matched
 
 
 # ---------------------------------------------------------------------------------------------------------------
-# medallion (Jacobson). `edge` is the client's second brand color.
+# medallion (Jacobson) and chicagoflag (du Buclet). `edge` is the client's second brand color.
 # ---------------------------------------------------------------------------------------------------------------
 _CELL = 'align="left" bgcolor="#FFFFFF" class="footer-panel-cell"'
 
@@ -328,3 +328,55 @@ def medallion(s, f, pal, ink, edge='#4FB5E6'):
                     ('.fx-rule', f'background-color:{edge} !important;'), ('.fx-tabs td.fx-tab', f'background-color:#1A2533 !important;border-color:{pal["dbtn"]} !important;border-bottom-color:{edge} !important;'),
                     ('.fx-tabs a', 'color:#FFFFFF !important;')]))
     return _place(s, box, css)
+
+
+def chicagoflag(s, f, pal, ink, edge='#F57E9B'):
+    """Two pale blue stripes as on the Chicago flag. Round photo on the left, with four six-pointed stars, the heading and the first
+    paragraph beside it; the rest of the bio and four outlined buttons underneath."""
+    acc, page = pal['acc'], f['page']
+    sky, deep = '#7EC8EE', '#D6476E'   # the stripes, and a deeper pink that keeps white button text readable
+
+    def cell(inner, pad, extra='', cls='footer-panel-cell', align='left'):
+        return f'<td align="{align}" valign="top" bgcolor="#FFFFFF" class="{cls}" style="background-color:#FFFFFF;padding:{pad};text-align:{align};{extra}">{inner}</td>'
+
+    def table(inner, attrs=''):
+        return f'<table border="0" cellpadding="0" cellspacing="0" role="presentation" {attrs} style="border-collapse:separate !important;border-spacing:0;">{inner}</table>'
+
+    def text(para):
+        return f'<span class="fx-ink" style="font-family:{SANS};font-size:16px;line-height:1.65;mso-line-height-rule:exactly;font-weight:400;color:{acc};">{para}</span>'
+
+    photo = (f'<a href="{page}" target="_blank"><img alt="{f.get("signoff") or f["org"]}" class="fx-face" src="{f["headshot"]}" width="140" '
+             'style="display:block;width:140px;height:auto;border:0;outline:none;" /></a>')
+    star = f'<span class="fx-star" style="font-family:{SANS};font-size:20px;line-height:24px;mso-line-height-rule:exactly;color:{edge};">&#10038;</span>'
+    stars = table('<tr>' + ''.join(cell(star, '0 8px 0 0') for _ in range(4)) + '</tr>')
+    head = f'<span class="fx-ink" style="font-family:{SANS};font-size:20px;line-height:1.3;mso-line-height-rule:exactly;font-weight:700;letter-spacing:1px;color:{acc};">{f["head"].upper()}</span>'
+    words = stars + table(f'<tr>{cell(head, "8px 0 6px")}</tr><tr>{cell(text(f["bio"][0]), "0")}</tr>', 'width="100%"')
+    top = table('<tr>' + cell(photo, '6px 22px 0 0', 'width:140px;', 'footer-panel-cell fx-col fx-pic').replace('<td ', '<td width="140" ')
+                + cell(words, '0', cls='footer-panel-cell fx-col') + '</tr>', 'width="100%"')
+    rest = text('<br />\n<br />\n'.join(f['bio'][1:]))
+
+    def button(label, query, solid):
+        bg, fg, line, cls = (deep, '#FFFFFF', deep, 'fx-more') if solid else ('#FFFFFF', acc, acc, 'fx-amt')
+        return table(f'<tr><td align="center" class="{cls}" bgcolor="{bg}" style="background-color:{bg};border:2px solid {line};border-radius:5px;padding:12px 2px;">'
+                     f'<a class="button-link" href="{page}?{query}" target="_blank" style="display:block;font-family:{SANS};font-size:15px;line-height:20px;mso-line-height-rule:exactly;'
+                     f'font-weight:700;letter-spacing:0.6px;text-align:center;color:{fg};text-decoration:none;">{label}</a></td></tr>', 'class="footer-btn-solid fx-btns" width="100%"')
+
+    buttons = (('$25', 'amount=25', '22%'), ('$50', 'amount=50', '22%'), ('$100', 'amount=100', '22%'), ('MONTHLY', 'recurring=1', '34%'))
+    row = table('<tr>' + ''.join(cell(button(label, query, label == 'MONTHLY'), f'0 {0 if label == "MONTHLY" else 8}px 0 0', align='center').replace('<td ', f'<td width="{width}" ')
+                                 for label, query, width in buttons) + '</tr>', 'width="100%"')
+    stripe = _bar(sky, 16, cls='fx-stripe')
+    rows = [_row(stripe, '26px 4px 0'), _row(top, '22px 14px 0' if f['bio'][1:] else '22px 14px 22px', 'left')]
+    if f['bio'][1:]:
+        rows.append(_row(rest, '26px 14px 22px', 'left'))
+    rows += [_row(row, '0 8px 22px'), _row(stripe, '0 4px 14px')]
+    css = ('\t/* chicagoflag footer box */\n'
+           '\t@media screen and (max-width:480px) { .footer-band .fx-col { display:block !important;width:100% !important;box-sizing:border-box; } .footer-band .fx-pic { padding:0 0 14px !important;text-align:left !important; } '
+           '.footer-band .fx-pic .fx-face { width:104px !important; } .footer-band .fx-btns a { font-size:12px !important;letter-spacing:0 !important; } }\n')
+    dark = '#11161D'   # the page behind the footer in dark mode
+    css += _dark([('.footer-panel', f'background-color:{dark} !important;'), ('.footer-panel-cell', f'background-color:{dark} !important;'),
+                  ('.fx-stripe', f'background-color:{sky} !important;'), ('.footer-panel span.fx-star', f'color:{edge} !important;'), ('.fx-ink', 'color:#FFFFFF !important;'),
+                  ('.fx-btns td.fx-amt', f'background-color:#1A2533 !important;border-color:{sky} !important;'),
+                  ('.fx-btns td.fx-more', f'background-color:{deep} !important;border-color:{deep} !important;')])
+    a = '.footer-band .fx-btns a'
+    css += f'\t@media (prefers-color-scheme: dark) {{ {a}, {a}:link, {a}:visited {{ color:#FFFFFF !important; }} }}\n'
+    return _place(s, _panel('', rows), css)
