@@ -17,7 +17,8 @@
     "halpin",
     "sedgwick",
     "kam",
-    "nicole"
+    "nicole",
+    "cassidy"
   ],
   "missing": [
     {
@@ -26,10 +27,6 @@
     },
     {
       "name": "Jenna Jacobson",
-      "platform": "ngp"
-    },
-    {
-      "name": "Kelly Cassidy",
       "platform": "ngp"
     },
     {

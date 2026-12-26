@@ -1,0 +1,98 @@
+{
+  "id": "cassidy",
+  "name": "Kelly Cassidy",
+  "platform": "ngp",
+  "output": {
+    "mode": "body",
+    "theme": "theme.html"
+  },
+  "defaultPage": "https://secure.actblue.com/donate/cassidy-email",
+  "maxContribution": null,
+  "merge": {
+    "firstName": "{{FirstName or 'Friend'}}",
+    "firstNameSubject": "{{FirstName or 'Friend'}}",
+    "ask": "{{get('ask{n}')}}"
+  },
+  "asks": [
+    {
+      "mult": 1,
+      "min": 10,
+      "max": 50
+    },
+    {
+      "mult": 1.2,
+      "min": 25,
+      "max": 100
+    },
+    {
+      "mult": 1.5,
+      "min": 50,
+      "max": 250
+    },
+    {
+      "mult": 2,
+      "min": 100,
+      "max": 500
+    },
+    {
+      "mult": 3,
+      "min": 250,
+      "max": 1000
+    },
+    {
+      "mult": 5,
+      "min": 500,
+      "max": 2500
+    }
+  ],
+  "refcode": {
+    "mode": "strip"
+  },
+  "tokens": {},
+  "typos": {},
+  "rules": [
+    "spaces",
+    "spaceBeforePunct",
+    "spaceAfterPeriod",
+    "spaceAfterComma",
+    "repeatedWord",
+    "doublePeriods",
+    "typos",
+    "smartQuotes",
+    "ctaLink"
+  ],
+  "bodyFontSize": 18,
+  "imageWidth": 600,
+  "buttons": {
+    "single": "DONATE &rarr;",
+    "another": "ANOTHER AMOUNT &rarr;"
+  },
+  "expressDisclaimer": "If you have saved your information with ActBlue Express, your donation will process instantly.",
+  "toggles": [],
+  "style": {
+    "ink": "#1B2733",
+    "bar": "#594288",
+    "btnBg": "#594288",
+    "btnEdge": "#9C86D4",
+    "btnText": "#FFFFFF",
+    "ghostBg": "#FFFFFF",
+    "ghostBorder": "#594288",
+    "ghostText": "#594288",
+    "btnFont": "Arial,Helvetica,sans-serif",
+    "btnSize": 16,
+    "btnWeight": 700,
+    "letterSpacing": "0.6px",
+    "hiBg": "#B9A4EA",
+    "hiEdge": "#9C86D4",
+    "hiText": "#1B1230",
+    "panel": "#F1EDF8",
+    "ghostEdge": "#9C86D4",
+    "rule": "#B8A5E8"
+  },
+  "stack": {
+    "count": 4,
+    "columns": 1,
+    "highlight": 0
+  },
+  "snippets": {}
+}
