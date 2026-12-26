@@ -94,5 +94,13 @@
     "columns": 1,
     "highlight": 0
   },
-  "snippets": {}
+  "snippets": {},
+  "templates": [
+    {
+      "id": "nonfundraising",
+      "name": "Non-fundraising",
+      "template": "theme-nonfundraising.html",
+      "website": "https://jennaforwisconsin.com"
+    }
+  ]
 }
