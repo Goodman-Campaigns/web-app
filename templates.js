@@ -12,7 +12,7 @@ const LAYOUTS = [
 ];
 const KEEP = ['unsub_text', 'top_unsub', 'amounts', 'monthly'];   // fields with a usual value
 
-let layout = 'classic', mode = 'light', editing = null, timer = null, built = null, builtFor = '';
+let layout = 'classic', mode = 'light', editing = null, own = null, timer = null, built = null, builtFor = '';   // own: a built-in template being edited
 let repo = {}, repoIds = [], saved = [], likes = {}, python = null;
 
 const say = (text, bad) => { $('status').textContent = text || ''; $('status').classList.toggle('bad', !!bad); };
@@ -116,10 +116,126 @@ function readTemplate(html, cfg) {
   return { f, c };
 }
 
+const isEdit = r => !!r.form && r.form.replaces !== undefined;   // a row holding changes to a built-in template
+const editRow = (clientKey, templateId) => saved.find(r => r.client_id === clientKey && isEdit(r) && r.form.replaces === templateId);
+
+/* shows either the form for a new template or the fields of the one being edited */
+function showEditor(on) {
+  if (!on) own = null;
+  document.querySelectorAll('.new-only').forEach(n => n.classList.toggle('hidden', on));
+  $('editor').classList.toggle('hidden', !on);
+  $('title').textContent = on || editing ? 'Edit template' : 'New template';
+  $('save').textContent = on ? 'Save changes' : 'Save template';
+}
+
+async function editBuiltIn(templateId) {
+  const cfg = repo[$('client').value];
+  if (!cfg) return;
+  const t = templateId ? (cfg.templates || []).find(x => x.id === templateId) : null;
+  if (templateId && !t) return;
+  try {
+    let html = await text('clients/' + cfg.id + '/' + (t ? t.template : cfg.output.theme || cfg.output.template));
+    let shown = cfg;
+    if (t) {   // another template starts from the file plus whatever has been changed on the default one
+      const main = editRow(cfg.id, ''), ops = main ? main.form.ops || {} : {};
+      html = TemplateEdits.apply(html, ops);
+      shown = TemplateEdits.applyConfig(Object.assign({}, cfg, { defaultPage: t.website, plainFooter: t.plainFooter }), ops);
+    }
+    const row = editRow(cfg.id, templateId || '');
+    editing = null;
+    own = { client: cfg, t, templateId: templateId || '', name: t ? t.name : 'Fundraising', html, row,
+      cfg: shown,
+      ops: row ? JSON.parse(JSON.stringify(row.form.ops || {})) : {} };
+    built = null; builtFor = '';
+    showEditor(true);
+    renderEditor();
+    renderCurrent();
+    schedule();
+  } catch (e) { say(e.message, true); }
+}
+
+/* one field per thing in the template; a field left at its original value is not a change */
+function field(card, label, kind, key, original, type) {
+  const wrap = document.createElement('div');
+  if (label) { const l = document.createElement('label'); l.textContent = label; wrap.appendChild(l); }
+  const input = document.createElement(type === 'long' ? 'textarea' : 'input');
+  if (type !== 'long') input.type = 'text';
+  input.value = own.ops[kind] && key in own.ops[kind] ? own.ops[kind][key] : original;
+  input.setAttribute('aria-label', label || original.slice(0, 60));
+  if (!label) input.style.marginTop = '8px';
+  const changed = () => {
+    const ops = own.ops[kind] = own.ops[kind] || {};
+    if (input.value === original || (kind !== 'text' && !input.value.trim())) delete ops[key]; else ops[key] = input.value;
+    if (!Object.keys(ops).length) delete own.ops[kind];
+    schedule();
+  };
+  input.addEventListener('input', changed);
+  wrap.appendChild(input);
+  if (type === 'color') {
+    const row = document.createElement('div'); row.className = 'color';
+    const swatch = document.createElement('input'); swatch.type = 'color'; swatch.value = input.value.toLowerCase(); swatch.setAttribute('aria-label', (label || original) + ' picker');
+    swatch.addEventListener('input', e => { e.stopPropagation(); input.value = swatch.value.toUpperCase(); changed(); });
+    input.addEventListener('input', () => { if (/^#[0-9a-f]{6}$/i.test(input.value)) swatch.value = input.value.toLowerCase(); });
+    row.appendChild(swatch); row.appendChild(input); wrap.appendChild(row);
+  }
+  card.appendChild(wrap);
+  return wrap;
+}
+
+function renderEditor() {
+  const box = $('editor'), found = TemplateEdits.parse(own.html);
+  box.innerHTML = '';
+  const card = title => {
+    const c = document.createElement('div'); c.className = 'card';
+    const h = document.createElement('h2'); h.textContent = title; c.appendChild(h);
+    box.appendChild(c);
+    return c;
+  };
+  const text1 = card('Wording');
+  found.texts.forEach(t => field(text1, '', 'text', t.key, t.value, t.value.length > 55 ? 'long' : ''));
+  const links = card('Links');
+  const page = (own.cfg.defaultPage || '').split('?')[0];
+  if (page) field(links, own.t ? 'Website' : 'ActBlue page', 'page', page, page);
+  found.links.filter(u => u !== page).forEach(u => field(links, 'Link', 'link', u, u));
+  if (found.images.length) {
+    const pics = card('Pictures');
+    found.images.forEach(i => {
+      const row = document.createElement('div'); row.className = 'row';
+      pics.appendChild(row);
+      field(row, i.alt || i.key.split('/').pop(), 'image', i.key, i.key).style.flex = '3 1 220px';
+      if (i.width) field(row, 'Width', 'width', i.key, i.width).style.flex = '1 1 80px';
+    });
+  }
+  if (found.amounts.length) {
+    const amounts = card('Amounts');
+    const row = document.createElement('div'); row.className = 'row';
+    amounts.appendChild(row);
+    found.amounts.forEach(n => field(row, '$' + n, 'amount', n, n).style.flex = '1 1 80px');
+  }
+  if (found.colors.length) {
+    const colors = card('Colors');
+    const row = document.createElement('div'); row.className = 'row';
+    colors.appendChild(row);
+    found.colors.forEach(c => field(row, c, 'color', c, c, 'color'));
+  }
+}
+
+async function restore(row) {
+  if (!confirm('Put back the original template for everyone?')) return;
+  try {
+    await TemplateStore.remove(row.id);
+    saved = saved.filter(r => r.id !== row.id);
+    await editBuiltIn(row.form.replaces);
+    say('The original is back.');
+  } catch (e) { say(e.message, true); }
+}
+
 function backTo(id) { $('back').href = id ? 'index.html?client=' + encodeURIComponent(id) : 'index.html'; }
 
 async function chooseClient() {
   editing = null;
+  showEditor(false);
+  built = null; builtFor = '';
   clearFields();
   backTo($('client').value);
   $('newClient').classList.toggle('hidden', !isNew());
@@ -132,7 +248,7 @@ async function chooseClient() {
       fill(readTemplate(await text('clients/' + cfg.id + '/' + file), cfg));
     } catch (e) { say(e.message, true); }
   } else {
-    const latest = saved.filter(r => r.client_id === $('client').value).pop();
+    const latest = saved.filter(r => r.client_id === $('client').value && !isEdit(r)).pop();
     if (latest) { $('platform').value = latest.platform; fill(latest.form); $('tname').value = ''; }
   }
   renderCurrent();
@@ -141,6 +257,8 @@ async function chooseClient() {
 
 function editSaved(row) {
   editing = row;
+  showEditor(false);
+  built = null; builtFor = '';
   clearFields();
   const form = row.form || {};
   setLayout(form.structure || 'classic');
@@ -157,20 +275,25 @@ function renderCurrent() {
   const list = $('current'), id = $('client').value;
   list.innerHTML = '';
   const rows = [];
-  if (repo[id]) rows.push({ name: 'Fundraising' }, ...(repo[id].templates || []).map(t => ({ name: t.name })));
-  saved.filter(r => r.client_id === id || (editing && r.client_id === editing.client_id)).forEach(r => rows.push({ name: r.name, row: r }));
+  if (repo[id]) rows.push({ name: 'Fundraising', builtIn: '' }, ...(repo[id].templates || []).map(t => ({ name: t.name, builtIn: t.id })));
+  saved.filter(r => !isEdit(r) && (r.client_id === id || (editing && r.client_id === editing.client_id))).forEach(r => rows.push({ name: r.name, row: r }));
   rows.forEach(item => {
     const li = document.createElement('li'), label = document.createElement('span');
-    label.textContent = item.name + (editing && item.row && item.row.id === editing.id ? ' (editing)' : '');
+    const open = item.row ? editing && item.row.id === editing.id : own && own.templateId === item.builtIn;
+    label.textContent = item.name + (open ? ' (editing)' : '');
     li.appendChild(label);
-    if (item.row) {
-      [['Edit', () => editSaved(item.row)], ['Delete', () => removeSaved(item.row)]].forEach(([t, fn]) => {
-        const b = document.createElement('button');
-        b.type = 'button'; b.className = 'ghost small'; b.textContent = t;
-        b.addEventListener('click', fn);
-        li.appendChild(b);
-      });
+    let actions;
+    if (item.row) actions = [['Edit', () => editSaved(item.row)], ['Delete', () => removeSaved(item.row)]];
+    else {
+      const changed = editRow(id, item.builtIn);
+      actions = [['Edit', () => editBuiltIn(item.builtIn)]].concat(changed ? [['Restore original', () => restore(changed)]] : []);
     }
+    actions.forEach(([t, fn]) => {
+      const b = document.createElement('button');
+      b.type = 'button'; b.className = 'ghost small'; b.textContent = t;
+      b.addEventListener('click', fn);
+      li.appendChild(b);
+    });
     list.appendChild(li);
   });
 }
@@ -200,7 +323,19 @@ function listClients() {
 /* ---------- build and preview ---------- */
 function schedule() { clearTimeout(timer); timer = setTimeout(build, 400); }
 
+function buildOwn() {
+  const key = 'own:' + own.client.id + ':' + own.templateId + ':' + JSON.stringify(own.ops);
+  if (key === builtFor) return;
+  const config = TemplateEdits.applyConfig(own.cfg, own.ops);
+  built = { html: TemplateEdits.apply(own.html, own.ops), config,
+    form: { platform: own.client.platform, nonfundraising: !!own.t, f: { website: config.defaultPage } } };
+  builtFor = key;
+  preview();
+  say('');
+}
+
 async function build() {
+  if (own) return buildOwn();
   const form = readForm(), key = JSON.stringify(form);
   if (key === builtFor) return;
   const need = [['page', 'ActBlue page'], ['logo', 'logo link'], ['bio', 'bio'], ['paid_for', 'paid-for line']].filter(([k]) => !form.f[k].trim()).map(x => x[1]);
@@ -279,14 +414,31 @@ function useColors(src, revoke) {
 }
 
 /* ---------- save ---------- */
+async function saveOwn() {
+  const changed = Object.keys(own.ops).length > 0;
+  if (!changed && !own.row) { say('Nothing has been changed.'); return; }
+  try {
+    $('save').disabled = true;
+    if (!changed) await TemplateStore.remove(own.row.id);
+    else await TemplateStore.save({ client_id: own.client.id, client_name: own.client.name, platform: own.client.platform === 'ngp' ? 'ngp' : 'sb',
+      name: own.name, fundraising: !own.t, form: { replaces: own.templateId, ops: own.ops }, config: built.config, html: built.html }, own.row && own.row.id);
+    saved = await TemplateStore.list();
+    own.row = editRow(own.client.id, own.templateId);
+    renderCurrent();
+    say('Saved.' + (own.client.platform === 'ngp' ? ' Copy the code and update the template in NGP.' : ''));
+  } catch (e) { say(e.message, true); }
+  finally { $('save').disabled = false; }
+}
+
 async function save() {
   clearTimeout(timer);
   await build();
   if (!built) return;
+  if (own) return saveOwn();
   const name = $('tname').value.trim();
   if (!name) { say('Give the template a name.', true); return; }
-  const own = repo[built.form.cid] ? ['Fundraising'].concat((repo[built.form.cid].templates || []).map(t => t.name)) : [];
-  if (own.some(n => n.toLowerCase() === name.toLowerCase())) { say('This client already has a template with that name.', true); return; }
+  const taken = repo[built.form.cid] ? ['Fundraising'].concat((repo[built.form.cid].templates || []).map(t => t.name)) : [];
+  if (taken.some(n => n.toLowerCase() === name.toLowerCase())) { say('This client already has a template with that name.', true); return; }
   const row = { client_id: built.form.cid, client_name: built.form.name, platform: built.form.platform, name,
     fundraising: !built.form.nonfundraising, form: { structure: built.form.structure, f: built.form.f, c: built.form.c },
     config: built.config, html: built.html };
@@ -319,7 +471,7 @@ async function init() {
   likes = { sb: await text('clients/matt/config.json'), ngp: await text('clients/kdh/config.json') };
   saved = await TemplateStore.list();
   listClients();
-  const wanted = new URLSearchParams(location.search).get('client');
+  const query = new URLSearchParams(location.search), wanted = query.get('client');
   if (wanted && Array.from($('client').options).some(o => o.value === wanted)) $('client').value = wanted;
 
   $('client').addEventListener('change', chooseClient);
@@ -328,7 +480,7 @@ async function init() {
     if (/^(non-)?fundraising$/i.test($('tname').value)) $('tname').value = $('kind').value === 'non' ? 'Non-fundraising' : 'Fundraising';
   });
   $('form').addEventListener('input', e => {
-    if (e.target.id === 'client' || e.target.id === 'logoFile') return;
+    if (own || e.target.id === 'client' || e.target.id === 'logoFile') return;   // the editor's fields report their own changes
     if (e.target.type === 'color') $(e.target.dataset.for).value = e.target.value.toUpperCase();
     else syncSwatches();
     schedule();
@@ -349,7 +501,10 @@ async function init() {
   });
   $('save').addEventListener('click', save);
   await chooseClient();
-  generator().catch(e => say(e.message, true));   // start loading early, so the first preview is quick
+  const row = saved.find(r => r.id === query.get('row'));
+  if (row) editSaved(row);
+  else if (query.has('edit')) await editBuiltIn(query.get('edit'));
+  if (!own) generator().catch(e => say(e.message, true));   // start loading early, so the first preview is quick
 }
 
 init().catch(e => say(e.message, true));

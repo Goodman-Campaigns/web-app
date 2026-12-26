@@ -41,7 +41,7 @@ async function loadClient(id) {
 function savedTemplate(base, row) {
   const look = {};
   ['output', 'style', 'toggles', 'plainFooter', 'defaultPage', 'platform'].forEach(k => { if (row.config[k] !== undefined) look[k] = row.config[k]; });
-  const c = Object.assign({}, base || row.config, look, { id: row.client_id, name: base ? base.name : row.client_name, templateId: 'saved-' + row.id, templateName: row.name });
+  const c = Object.assign({}, base || row.config, look, { id: row.client_id, name: base ? base.name : row.client_name, templateId: 'saved-' + row.id, templateName: row.name, _rowId: row.id });
   delete c._template; delete c._theme;
   c[row.platform === 'ngp' ? '_theme' : '_template'] = row.html;
   if (!row.fundraising) Object.assign(c, {
@@ -51,10 +51,35 @@ function savedTemplate(base, row) {
   return c;
 }
 
+const isEdit = r => !!r.form && r.form.replaces !== undefined;   // changes to a template that is in clients/
+
+/* puts staff's changes onto a built-in template; its wording, pictures and colors change, its layout does not.
+ * Changes to the default template carry over to the client's other templates, which share its footer and colors. */
+function applyEdit(base, row) {
+  const ops = row.form.ops || {}, key = base.output.theme ? '_theme' : '_template';
+  const change = t => {
+    const cfg = TemplateEdits.applyConfig(Object.assign({}, base, { defaultPage: t.website, plainFooter: t.plainFooter, style: t.style || base.style }), ops);
+    Object.assign(t, { _html: TemplateEdits.apply(t._html, ops), website: cfg.defaultPage, plainFooter: cfg.plainFooter });
+    return cfg;
+  };
+  if (!row.form.replaces) {
+    (base.templates || []).filter(t => t._html).forEach(change);
+    const cfg = TemplateEdits.applyConfig(base, ops);
+    Object.assign(base, { style: cfg.style, defaultPage: cfg.defaultPage, plainFooter: cfg.plainFooter });
+    base[key] = TemplateEdits.apply(base[key], ops);
+    return;
+  }
+  const t = (base.templates || []).find(x => x.id === row.form.replaces);
+  if (t && t._html) t.style = change(t).style;
+}
+
 /* adds saved templates to their clients; a client that only exists as saved templates is added to the list */
 function addSaved(rows, ids) {
+  // the default's changes first: a change made to one of the other templates is on top of them, and wins
+  rows.filter(isEdit).sort((a, b) => (a.form.replaces ? 1 : 0) - (b.form.replaces ? 1 : 0))
+    .forEach(r => { if (clients[r.client_id]) applyEdit(clients[r.client_id], r); });
   const byClient = {};
-  rows.forEach(r => (byClient[r.client_id] = byClient[r.client_id] || []).push(r));
+  rows.filter(r => !isEdit(r)).forEach(r => (byClient[r.client_id] = byClient[r.client_id] || []).push(r));
   Object.keys(byClient).forEach(id => {
     let list = byClient[id];
     if (!clients[id]) {
@@ -75,7 +100,7 @@ function withTemplate(id, templateId) {
   if (!t) return base;
   if (t.row) return savedTemplate(base, t.row);
   return Object.assign({}, base, {
-    _template: t._html, templateId: t.id, templateName: t.name, fundraising: false,
+    _template: t._html, templateId: t.id, templateName: t.name, fundraising: false, style: t.style || base.style,
     defaultPage: t.website, plainFooter: t.plainFooter, refcode: { mode: 'strip' },
     buttons: Object.assign({}, base.buttons, { single: 'LEARN MORE &rarr;' })
   });
@@ -99,6 +124,11 @@ function renderTemplateMenu() {
     b.addEventListener('click', () => pickTemplate(t.id));
     list.appendChild(b);
   });
+  const change = document.createElement('a');
+  change.href = 'templates.html?client=' + encodeURIComponent(current.id)
+    + (current._rowId ? '&row=' + encodeURIComponent(current._rowId) : '&edit=' + encodeURIComponent(current.templateId || ''));
+  change.textContent = 'Edit template';
+  list.appendChild(change);
   const add = document.createElement('a');
   add.href = 'templates.html?client=' + encodeURIComponent(current.id);
   add.textContent = 'New template';
@@ -627,7 +657,7 @@ async function init() {
   EBAuth.gate().then(() => TemplateStore.list()).then(rows => {
     if (!rows.length) return;
     addSaved(rows, ids);
-    if (current) { current = withTemplate(current.id, current.templateId || ''); renderTemplateMenu(); }
+    if (current) { current = withTemplate(current.id, current.templateId || ''); renderClientControls(); setBanner(current); schedule(); }
     else if (wanted && clients[wanted]) pickClient(wanted);
     if (!$('picker').classList.contains('hidden')) renderPicker(ids);
   });
