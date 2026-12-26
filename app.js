@@ -53,11 +53,9 @@ function renderTemplateMenu() {
   const extra = current.templates || [];
   const menu = $('tplMenu');
   const list = $('tplList');
-  menu.classList.toggle('hidden', !extra.length);
   menu.open = false;
   list.innerHTML = '';
-  if (!extra.length) return;
-  $('tplLabel').textContent = current.templateId ? 'Template: ' + current.templateName : 'Change template';
+  $('tplLabel').textContent = current.templateId ? current.templateName : 'Fundraising';
   [{ id: '', name: 'Fundraising' }].concat(extra).forEach(t => {
     const b = document.createElement('button');
     b.type = 'button';
@@ -428,7 +426,7 @@ function setBanner(c) {
   bar.style.background = (c.style && c.style.bar) || '#1C3764';
   bar.style.color = barColorOf(c);
   $('cbName').textContent = c.name;
-  $('cbPlat').textContent = platLabel(c.platform);
+  $('cbPlat').textContent = c.platform === 'sb' ? 'SB' : c.platform === 'mailchimp' ? 'MC' : platLabel(c.platform);
 }
 let pickPlat = 'all';
 let clientStatus = { approved: [], missing: [] };   // clients/status.json, drives the picker badges
