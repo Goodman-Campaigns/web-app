@@ -64,13 +64,16 @@
       "platform": "mailchimp"
     },
     {
-      "name": "New Voters"
+      "name": "New Voters",
+      "platform": "mailchimp"
     },
     {
-      "name": "Political Integrity PAC"
+      "name": "Political Integrity PAC",
+      "platform": "mailchimp"
     },
     {
-      "name": "Flow Water Advocates"
+      "name": "Flow Water Advocates",
+      "platform": "mailchimp"
     }
   ]
 }

@@ -97,8 +97,17 @@ def cfg_for(form):
     return c
 
 
+def to_mailchimp(html, cfg):
+    """Same whole-email template as Switchboard, with Mailchimp's merge tags. *|UNSUB|* has to stay a real link."""
+    cfg.update(platform='mailchimp', merge={'firstName': '*|FNAME|*', 'firstNameSubject': '*|FNAME|*', 'ask': None})
+    cfg.pop('prevGiftField', None)
+    if cfg.get('plainFooter'):
+        cfg['plainFooter'] = cfg['plainFooter'].replace('{{ sb_unsubscribe }}', '*|UNSUB|*')
+    return html.replace('{{ sb_unsubscribe }}', '*|UNSUB|*')
+
+
 def build(form):
-    """Returns (html, config dict). html is template.html for Switchboard, theme.html (the NGP theme) for NGP."""
+    """Returns (html, config dict). html is template.html for Switchboard and Mailchimp, theme.html (the NGP theme) for NGP."""
     for key in ('page', 'logo', 'bio', 'paid_for'):
         assert str(form['f'].get(key) or '').strip(), 'Fill in: ' + key.replace('_', ' ')
     if form.get('nonfundraising'):
@@ -125,6 +134,8 @@ def build(form):
         cfg['style'].update(btnEdge=c['sky'], ghostEdge=c['sky'], rule=c['pop'])
     if form.get('nonfundraising') and cfg.get('plainFooter'):
         cfg['plainFooter'] = sb_nonfundraising.plain_footer(cfg['plainFooter'])
+    if form['platform'] == 'mailchimp':
+        t = to_mailchimp(t, cfg)
     return t, cfg
 
 
@@ -143,9 +154,9 @@ if __name__ == '__main__':
               'address': 'Friends of Sample\nPO Box 1\nTown, WI 53000', 'paid_for': 'Paid for by Friends of Sample',
               'rally_title': 'SENATOR', 'rally_name': 'SAM\nSAMPLE', 'rally_head': 'Fighting for\nus',
               'rally_points': 'Point one: text\nPoint two: more text'}
-    likes = {p: (web / 'clients' / l / 'config.json').read_text(encoding='utf-8') for p, l in (('sb', 'matt'), ('ngp', 'kdh'))}
+    likes = {p: (web / 'clients' / l / 'config.json').read_text(encoding='utf-8') for p, l in (('sb', 'matt'), ('ngp', 'kdh'), ('mailchimp', 'matt'))}
     failed = 0
-    for platform in ('sb', 'ngp'):
+    for platform in ('sb', 'ngp', 'mailchimp'):
         for name in STRUCTURES:
             for nonfund in (False, True):
                 form = {'cid': 'sample', 'name': 'Sam Sample', 'platform': platform, 'structure': name, 'nonfundraising': nonfund,
@@ -153,6 +164,9 @@ if __name__ == '__main__':
                 try:
                     html, cfg = build(form)
                     assert ('actblue.com' in html) == (not nonfund) or platform == 'sb', 'donation link check'
+                    if platform == 'mailchimp':
+                        assert 'href="*|UNSUB|*"' in html and 'sb_' not in html and '{%' not in html, 'Mailchimp tags'
+                        assert 'sb_' not in json.dumps(cfg['merge']) + cfg.get('plainFooter', ''), 'Mailchimp config'
                     print('ok  ', platform, name, 'nonfundraising' if nonfund else '', len(html))
                 except Exception as e:
                     failed += 1
