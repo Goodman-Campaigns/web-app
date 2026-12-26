@@ -106,5 +106,14 @@
     "highlight": 0
   },
   "snippets": {},
-  "plainFooter": "Voters of Tomorrow PAC\nP.O. Box 33079\nWashington, DC 20033\n\nPAID BY VOTERS OF TOMORROW PAC.\nNOT AUTHORIZED BY ANY CANDIDATE OR CANDIDATE COMMITTEE\n\nIf you believe you received this message in error or wish to no longer receive email from us, please click here: {{ sb_unsubscribe }}."
+  "plainFooter": "Voters of Tomorrow PAC\nP.O. Box 33079\nWashington, DC 20033\n\nPAID BY VOTERS OF TOMORROW PAC.\nNOT AUTHORIZED BY ANY CANDIDATE OR CANDIDATE COMMITTEE\n\nIf you believe you received this message in error or wish to no longer receive email from us, please click here: {{ sb_unsubscribe }}.",
+  "templates": [
+    {
+      "id": "nonfundraising",
+      "name": "Non-fundraising",
+      "template": "template-nonfundraising.html",
+      "website": "https://votersoftomorrow.org",
+      "plainFooter": "Voters of Tomorrow PAC\nP.O. Box 33079\nWashington, DC 20033\n\nPAID BY VOTERS OF TOMORROW PAC.\nNOT AUTHORIZED BY ANY CANDIDATE OR CANDIDATE COMMITTEE\n\nIf you believe you received this message in error or wish to no longer receive email from us, please click here: {{ sb_unsubscribe }}."
+    }
+  ]
 }

@@ -105,5 +105,14 @@
     "highlight": 0
   },
   "snippets": {},
-  "plainFooter": "Prefer to donate via mail? Address a check to\nCavalier for Milwaukee\n5027 W North Ave\nMilwaukee, WI 53208\n\nPAID FOR BY CAVALIER FOR MILWAUKEE\n\nTo unsubscribe from future communications, please click here: {{ sb_unsubscribe }}."
+  "plainFooter": "Prefer to donate via mail? Address a check to\nCavalier for Milwaukee\n5027 W North Ave\nMilwaukee, WI 53208\n\nPAID FOR BY CAVALIER FOR MILWAUKEE\n\nTo unsubscribe from future communications, please click here: {{ sb_unsubscribe }}.",
+  "templates": [
+    {
+      "id": "nonfundraising",
+      "name": "Non-fundraising",
+      "template": "template-nonfundraising.html",
+      "website": "https://www.cavalierjohnson.com",
+      "plainFooter": "Cavalier for Milwaukee\n5027 W North Ave\nMilwaukee, WI 53208\n\nPAID FOR BY CAVALIER FOR MILWAUKEE\n\nTo unsubscribe from future communications, please click here: {{ sb_unsubscribe }}."
+    }
+  ]
 }

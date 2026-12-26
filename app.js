@@ -32,8 +32,43 @@ async function loadClient(id) {
     const t = localStorage.getItem('eb_tpl_' + id);
     if (t) { if (cfg.output.template) cfg._template = t; if (cfg.output.theme) cfg._theme = t; cfg._local = true; }
   } catch (e) { /* ignore */ }
+  for (const t of cfg.templates || []) t._html = await (await fetch(base + t.template, { cache: 'no-store' })).text();
   clients[id] = cfg;
   return cfg;
+}
+
+/* a client can have more than one template; anything but the first is for emails that do not ask for money */
+function withTemplate(id, templateId) {
+  const base = clients[id];
+  const t = (base.templates || []).find(x => x.id === templateId);
+  if (!t) return base;
+  return Object.assign({}, base, {
+    _template: t._html, templateId: t.id, templateName: t.name, fundraising: false,
+    defaultPage: t.website, plainFooter: t.plainFooter, refcode: { mode: 'strip' },
+    buttons: Object.assign({}, base.buttons, { single: 'LEARN MORE &rarr;' })
+  });
+}
+
+function renderTemplateSwitch() {
+  const seg = $('tplSeg');
+  const extra = current.templates || [];
+  seg.classList.toggle('hidden', !extra.length);
+  seg.innerHTML = '';
+  if (!extra.length) return;
+  [{ id: '', name: 'Fundraising' }].concat(extra).forEach(t => {
+    const b = document.createElement('button');
+    b.type = 'button';
+    b.textContent = t.name;
+    const on = (current.templateId || '') === t.id;
+    b.className = on ? 'on' : '';
+    b.setAttribute('aria-pressed', on ? 'true' : 'false');
+    b.addEventListener('click', () => {
+      current = withTemplate(current.id, t.id);
+      pageTyped = false; pageAuto = false; pageDirty = false; footerOverride = false;
+      renderClientControls(); schedule();
+    });
+    seg.appendChild(b);
+  });
 }
 
 function renderClientControls() {
@@ -41,6 +76,8 @@ function renderClientControls() {
   $('plainBtn').classList.toggle('hidden', c.platform !== 'sb');
   $('adminLink').href = 'admin.html?client=' + encodeURIComponent(c.id);
   if (!pageDirty) $('page').value = c.defaultPage;
+  renderTemplateSwitch();
+  $('recurring').closest('label').classList.toggle('hidden', c.fundraising === false);
   $('refWrap').classList.toggle('hidden', (c.refcode || {}).mode !== 'append');
   $('htmlLabel').textContent = c.output.mode === 'body' ? 'Body HTML (paste into the email source)' : 'Full email HTML';
   const checks = $('checks');
@@ -65,7 +102,7 @@ function run() {
   const probe = document.createElement('div');
   probe.innerHTML = draft.innerHTML;
   const opts = {
-    fix: $('fix').checked, recurring: $('recurring').checked, page: $('page').value, refcode: $('refcode').value.trim(), toggles,
+    fix: $('fix').checked, recurring: $('recurring').checked && current.fundraising !== false, page: $('page').value, refcode: $('refcode').value.trim(), toggles,
     footerOverride, previewOverride: ptOverride,
     linkAmountOff: linkAmountOff.slice(),
     buttonOverrides: buttonOv.map(o => Object.assign({}, o)),
