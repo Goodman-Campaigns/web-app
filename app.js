@@ -37,11 +37,43 @@ async function loadClient(id) {
   return cfg;
 }
 
-/* a client can have more than one template; anything but the first is for emails that do not ask for money */
+/* a template staff saved from the "New template" page: it brings its own look, the client keeps its habits */
+function savedTemplate(base, row) {
+  const look = {};
+  ['output', 'style', 'toggles', 'plainFooter', 'defaultPage', 'platform'].forEach(k => { if (row.config[k] !== undefined) look[k] = row.config[k]; });
+  const c = Object.assign({}, base || row.config, look, { id: row.client_id, name: base ? base.name : row.client_name, templateId: 'saved-' + row.id, templateName: row.name });
+  delete c._template; delete c._theme;
+  c[row.platform === 'ngp' ? '_theme' : '_template'] = row.html;
+  if (!row.fundraising) Object.assign(c, {
+    fundraising: false, defaultPage: row.form.f.website, refcode: { mode: 'strip' },
+    buttons: Object.assign({}, c.buttons, { single: 'LEARN MORE &rarr;' })
+  });
+  return c;
+}
+
+/* adds saved templates to their clients; a client that only exists as saved templates is added to the list */
+function addSaved(rows, ids) {
+  const byClient = {};
+  rows.forEach(r => (byClient[r.client_id] = byClient[r.client_id] || []).push(r));
+  Object.keys(byClient).forEach(id => {
+    let list = byClient[id];
+    if (!clients[id]) {
+      const first = list.find(r => r.fundraising) || list[0];
+      clients[id] = Object.assign(savedTemplate(null, first), { templateId: '', baseName: first.name, templates: [], _savedOnly: true });
+      list = list.filter(r => r !== first);
+      ids.push(id);
+      const o = document.createElement('option'); o.value = id; o.textContent = clients[id].name; $('client').appendChild(o);
+    }
+    clients[id].templates = (clients[id].templates || []).concat(list.map(r => ({ id: 'saved-' + r.id, name: r.name, row: r })));
+  });
+}
+
+/* a client can have more than one template */
 function withTemplate(id, templateId) {
   const base = clients[id];
   const t = (base.templates || []).find(x => x.id === templateId);
   if (!t) return base;
+  if (t.row) return savedTemplate(base, t.row);
   return Object.assign({}, base, {
     _template: t._html, templateId: t.id, templateName: t.name, fundraising: false,
     defaultPage: t.website, plainFooter: t.plainFooter, refcode: { mode: 'strip' },
@@ -55,8 +87,9 @@ function renderTemplateMenu() {
   const list = $('tplList');
   menu.open = false;
   list.innerHTML = '';
-  $('tplLabel').textContent = current.templateId ? current.templateName : 'Fundraising';
-  [{ id: '', name: 'Fundraising' }].concat(extra).forEach(t => {
+  const first = current.baseName || 'Fundraising';
+  $('tplLabel').textContent = current.templateId ? current.templateName : first;
+  [{ id: '', name: first }].concat(extra).forEach(t => {
     const b = document.createElement('button');
     b.type = 'button';
     b.textContent = t.name;
@@ -66,6 +99,10 @@ function renderTemplateMenu() {
     b.addEventListener('click', () => pickTemplate(t.id));
     list.appendChild(b);
   });
+  const add = document.createElement('a');
+  add.href = 'templates.html?client=' + encodeURIComponent(current.id);
+  add.textContent = 'New template';
+  list.appendChild(add);
 }
 
 function pickTemplate(templateId) {
@@ -77,7 +114,7 @@ function pickTemplate(templateId) {
 function renderClientControls() {
   const c = current;
   $('plainBtn').classList.toggle('hidden', c.platform !== 'sb');
-  $('adminLink').href = 'admin.html?client=' + encodeURIComponent(c.id);
+  $('adminLink').href = c._savedOnly ? 'admin.html' : 'admin.html?client=' + encodeURIComponent(c.id);
   if (!pageDirty) $('page').value = c.defaultPage;
   renderTemplateMenu();
   $('recurring').closest('label').classList.toggle('hidden', c.fundraising === false);
@@ -586,6 +623,14 @@ async function init() {
     if (last) $('frame').srcdoc = EmailEngine.previewDoc(current, last, previewMode);
   }));
   ImageLibrary.onChange(renderLibrary);
+  // saved templates can only be read once someone is signed in
+  EBAuth.gate().then(() => TemplateStore.list()).then(rows => {
+    if (!rows.length) return;
+    addSaved(rows, ids);
+    if (current) { current = withTemplate(current.id, current.templateId || ''); renderTemplateMenu(); }
+    else if (wanted && clients[wanted]) pickClient(wanted);
+    if (!$('picker').classList.contains('hidden')) renderPicker(ids);
+  });
   window.__eb = { run, get last() { return last; }, clients };
 }
 init();
