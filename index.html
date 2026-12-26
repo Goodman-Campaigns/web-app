@@ -100,10 +100,14 @@
   #tplMenu > summary::-webkit-details-marker { display: none; }
   #tplMenu > summary::after { content: ''; width: 0; height: 0; border-top: 6px solid currentColor; border-left: 5px solid transparent; border-right: 5px solid transparent; }
   #tplMenu[open] > summary::after { transform: rotate(180deg); }
-  #tplList { position: absolute; top: calc(100% + 4px); left: 0; z-index: 20; min-width: 100%; max-height: 320px; overflow: auto; background: var(--card); border: 1px solid var(--line); border-radius: 6px; box-shadow: 0 6px 18px rgba(0,0,0,.25); padding: 4px; }
+  /* two columns: the client's templates, and what you can do with them */
+  #tplList { position: absolute; top: calc(100% + 4px); left: 0; z-index: 20; display: flex; align-items: flex-start; background: var(--card); border: 1px solid var(--line); border-radius: 6px; box-shadow: 0 6px 18px rgba(0,0,0,.25); }
+  .tplcol { min-width: 170px; padding: 4px; }
+  .tplhave { max-height: 320px; overflow: auto; }
+  .tplhave + .tplcol { border-left: 1px solid var(--line); align-self: stretch; }
   #clientBar #tplList button { display: block; width: 100%; text-align: left; white-space: nowrap; border: 0; border-radius: 4px; background: transparent; color: var(--ink); font-weight: 400; padding: 7px 12px; }
   #clientBar #tplList button:hover { background: var(--line); }
-  #tplList a { display: block; white-space: nowrap; padding: 7px 12px; border-top: 1px solid var(--line); color: var(--ink); text-decoration: none; }
+  #tplList a { display: block; white-space: nowrap; border-radius: 4px; padding: 7px 12px; color: var(--ink); text-decoration: none; }
   #tplList a:hover { background: var(--line); }
   #newTemplate { color: var(--ink); border: 1px solid var(--line); border-radius: 6px; padding: 8px 12px; text-decoration: none; white-space: nowrap; }
   #clientBar #tplList button.on { font-weight: 700; }
@@ -146,7 +150,7 @@
 <body>
 <header>
   <h1 aria-label="Email Builder"><img src="favicon.svg" alt="" />Email<b>Builder</b></h1>
-  <span class="ver">v11.25.a</span>
+  <span class="ver">v11.25.b</span>
   <a href="admin.html" id="adminLink">Client settings</a>
   <span id="localNote" class="hidden">Using test settings from this browser. <a href="#" id="localReset">Reset</a></span>
   <div style="flex:1"></div>
