@@ -116,12 +116,20 @@
   .modalbox { background: var(--card); color: var(--ink); border: 1px solid var(--line); border-radius: 12px; padding: 24px; width: min(600px, 100%); max-height: 90vh; overflow: auto; }
   .modalbox h2 { margin: 0 0 16px; font-size: 20px; }
   #picker .modalbox { width: min(820px, 100%); display: flex; flex-direction: column; padding: 20px 22px; }
-  .pickhead { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; margin-bottom: 14px; }
+  .pickhead { display: flex; gap: 10px; align-items: flex-end; flex-wrap: wrap; margin-bottom: 14px; }
   #pickSearch { flex: 1 1 240px; font-size: 15px; padding: 9px 12px; }
   #pickTabs:empty { display: none; }
+  .pickfilter { display: flex; flex-direction: column; align-items: flex-end; gap: 7px; }
+  .pickhead label.switch { position: relative; display: flex; align-items: center; gap: 7px; margin: 0; font-family: inherit !important; font-size: 12px; font-weight: 400; text-transform: none; letter-spacing: 0 !important; color: var(--muted); cursor: pointer; }
+  .switch input { position: absolute; opacity: 0; width: 1px; height: 1px; }
+  .switch i { width: 30px; height: 17px; border-radius: 999px; background: var(--line); position: relative; }
+  .switch i::after { content: ''; position: absolute; top: 2px; left: 2px; width: 13px; height: 13px; border-radius: 50%; background: #fff; box-shadow: 0 1px 2px rgba(0,0,0,.4); transition: left .12s; }
+  .switch input:checked + i { background: var(--accent); }
+  .switch input:checked + i::after { left: 15px; }
+  .switch input:focus-visible + i { outline: 2px solid var(--accent); outline-offset: 2px; }
+  .picksec { font-size: 11px; letter-spacing: .06em; text-transform: uppercase; color: var(--muted); margin: 4px 0 8px; }
+  .pickgrid.recent { padding-bottom: 14px; border-bottom: 1px solid var(--line); margin-bottom: 14px; }
   #pickTabs button { font-size: 13px; padding: 8px 12px; white-space: nowrap; }
-  #pickTabs button[data-tab="all"] { font-size: 11px; padding-left: 7px; padding-right: 7px; }   /* for covering; not the everyday one */
-  #pickTabs button[data-tab="all"]:not(.on) { color: var(--muted); }
   @media (max-width: 480px) { #pickTabs button { font-size: 12px; padding-left: 8px; padding-right: 8px; } }
   #pickerList { overflow-y: auto; overflow-x: hidden; max-height: 62vh; padding-right: 2px; }
   .pickgrid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; margin-bottom: 16px; }
@@ -151,7 +159,7 @@
 <body>
 <header>
   <h1 aria-label="Email Builder"><img src="favicon.svg" alt="" />Email<b>Builder</b></h1>
-  <span class="ver">v11.25.c</span>
+  <span class="ver">v11.26.a</span>
   <a href="admin.html" id="adminLink">Client settings</a>
   <span id="localNote" class="hidden">Using test settings from this browser. <a href="#" id="localReset">Reset</a></span>
   <div style="flex:1"></div>
@@ -228,7 +236,10 @@
     <h2>Which client is this email for?</h2>
     <div class="pickhead">
       <input type="text" id="pickSearch" placeholder="Search clients" autocomplete="off" />
-      <div class="seg" id="pickTabs"></div>
+      <div class="pickfilter">
+        <label class="switch hidden" id="pickHide"><input type="checkbox" id="pickHideBox" checked /><i></i>Hide inactive</label>
+        <div class="seg" id="pickTabs"></div>
+      </div>
     </div>
     <div id="pickerList"></div>
   </div>

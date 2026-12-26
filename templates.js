@@ -46,13 +46,12 @@ function generator() {
 }
 
 /* ---------- the form ---------- */
-const isTyped = () => !$('client').value;                                // the name is typed in (only without the roster)
-const isNew = () => isTyped() || $('client').value.startsWith('new:');   // no template yet
+const isNew = () => $('client').value.startsWith('new:');   // no template yet
 const platform = () => (isNew() ? $('platform').value : repo[$('client').value] ? repo[$('client').value].platform : $('platform').value);
-const clientName = () => (isNew() ? $('cname').value.trim() : $('client').selectedOptions[0].textContent);
+const clientName = () => ($('client').selectedOptions[0] || {}).textContent || '';
 function clientId() {
   if (!isNew()) return $('client').value;
-  const base = slug($('cname').value) || 'client';
+  const base = slug(clientName()) || 'client';
   let id = base, n = 2;
   while (repo[id] || saved.some(r => r.client_id === id && !(editing && editing.id === r.id))) id = base + n++;
   return editing ? editing.client_id : id;
@@ -130,7 +129,7 @@ function showEditor(on) {
   if (!on) own = null;
   document.querySelectorAll('.new-only').forEach(n => n.classList.toggle('hidden', on));
   $('editor').classList.toggle('hidden', !on);
-  $('title').textContent = document.title = on || editing ? 'Edit template' : isTyped() ? 'New client' : 'New template';
+  $('title').textContent = document.title = on || editing ? 'Edit template' : 'New template';
   $('save').textContent = on ? 'Save changes' : 'Save template';
 }
 
@@ -245,10 +244,7 @@ async function chooseClient() {
   clearFields();
   backTo(isNew() ? '' : $('client').value);
   $('newClient').classList.toggle('hidden', !isNew());
-  $('cnameBox').classList.toggle('hidden', !isTyped());
-  $('title').textContent = document.title = isTyped() ? 'New client' : 'New template';
-  const coming = waiting.find(w => 'new:' + w.name === $('client').value);
-  if (coming) { $('cname').value = coming.name; $('platform').value = coming.platform || 'sb'; }
+  $('title').textContent = document.title = 'New template';
   $('tname').value = isNew() ? 'Fundraising' : '';
   const cfg = repo[$('client').value];
   if (cfg) {
@@ -261,6 +257,11 @@ async function chooseClient() {
     const latest = saved.filter(r => r.client_id === $('client').value && !isEdit(r)).pop();
     if (latest) { $('platform').value = platformOf(latest); fill(latest.form); $('tname').value = ''; }
   }
+  // which CRM they are on comes from tuesday; the choice is only open where tuesday has none
+  const known = waiting.find(w => clientKey(w.name) === clientKey(clientName()));
+  if (!cfg && known && known.platform) $('platform').value = known.platform;
+  else if (isNew()) $('platform').value = 'sb';
+  $('platform').disabled = !!(known && known.platform);
   renderCurrent();
   schedule();
 }
@@ -275,7 +276,6 @@ function editSaved(row) {
   $('tname').value = row.name;
   $('kind').value = row.fundraising ? 'fund' : 'non';
   $('platform').value = platformOf(row);
-  if (!repo[row.client_id]) $('cname').value = row.client_name;
   fill(form);
   renderCurrent();
   schedule();
@@ -323,7 +323,6 @@ function listClients() {
   const sel = $('client'), was = sel.value;
   sel.innerHTML = '';
   const add = (value, label) => { const o = document.createElement('option'); o.value = value; o.textContent = label; sel.appendChild(o); };
-  if (!roster) add('', 'New client');   // with tuesday's roster, a new client is added there and shows up here
   const names = repoIds.map(id => [id, repo[id].name]);
   saved.forEach(r => { if (!repo[r.client_id] && !names.some(n => n[0] === r.client_id)) names.push([r.client_id, r.client_name]); });
   const have = new Set(names.map(n => clientKey(n[1])));
@@ -484,10 +483,7 @@ async function init() {
   likes.mailchimp = likes.sb;
   saved = await TemplateStore.list();
   roster = window.EBRoster ? await EBRoster.load() : null;
-  // clients with no template yet: tuesday's, then any listed only in status.json
-  const listed = (await json('clients/status.json').catch(() => ({}))).missing || [];
-  waiting = ((roster && roster.clients) || []).map(c => ({ name: c.name,
-    platform: c.platform || (listed.find(m => clientKey(m.name) === clientKey(c.name)) || {}).platform })).concat(listed);
+  waiting = (roster && roster.clients) || [];   // tuesday's clients, with the CRM each is on
   listClients();
   const query = new URLSearchParams(location.search), name = query.get('name');
   const named = name && Array.from($('client').options).find(o => clientKey(o.textContent) === clientKey(name));

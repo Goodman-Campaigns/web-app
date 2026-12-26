@@ -1,5 +1,5 @@
 {
-  "_note": "Picker badges. 'approved' = green check. Any other client in index.json = needs review (yellow, greyed). 'missing' = no template yet (greyed, red x, not clickable; listed only under the No Template pill, or when someone searches; platform is optional). When a client gets a template, add it to index.json and delete it from 'missing'.",
+  "_note": "Picker badges. 'approved' = green check; any other client in index.json = needs review (yellow, greyed). The client list itself comes from tuesday's board (roster.js): a client with no template shows with a red x. Do not list clients here by hand.",
   "approved": [
     "crowley",
     "kdh",
@@ -21,59 +21,5 @@
     "cassidy",
     "jacobson",
     "dubuclet"
-  ],
-  "missing": [
-    {
-      "name": "Grassroots Democrats HQ",
-      "platform": "sb"
-    },
-    {
-      "name": "Montana Democratic Party",
-      "platform": "ngp"
-    },
-    {
-      "name": "Amaad Rivera-Wagner (Mayor)",
-      "platform": "mailchimp"
-    },
-    {
-      "name": "Chris Larson",
-      "platform": "mailchimp"
-    },
-    {
-      "name": "Dan Rayfield",
-      "platform": "mailchimp"
-    },
-    {
-      "name": "Marcelia Nicholson-Bovell",
-      "platform": "mailchimp"
-    },
-    {
-      "name": "MDLCC",
-      "platform": "mailchimp"
-    },
-    {
-      "name": "Paul Kendrick",
-      "platform": "mailchimp"
-    },
-    {
-      "name": "Pedro Colón",
-      "platform": "mailchimp"
-    },
-    {
-      "name": "Rust Belt Rising",
-      "platform": "mailchimp"
-    },
-    {
-      "name": "New Voters",
-      "platform": "mailchimp"
-    },
-    {
-      "name": "Political Integrity PAC",
-      "platform": "mailchimp"
-    },
-    {
-      "name": "Flow Water Advocates",
-      "platform": "mailchimp"
-    }
   ]
 }
