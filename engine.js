@@ -1137,6 +1137,7 @@ function build(client, root, opts) {
   })();
   let body = parts.map(p => p.s).join('').replace(/\n{3,}/g, '\n\n').trim() + '\n';
   body = inferAmounts(body, st);
+  if (client.fundraising === false) st.warn('Built on the ' + client.templateName + ' template.');
   if (client.fundraising === false && /href="[^"]*actblue\.com/i.test(body)) st.warn('This email links to ActBlue, but the ' + client.templateName + ' template is selected.');
   if (opts.recurring) body = makeRecurring(body, st);
   // bold is pinned to 700: a <strong> inside a link (already 700 from the template) otherwise means "bolder than the parent" = 900, which some email programs draw in a heavier, wider face (Arial Black)

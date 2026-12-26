@@ -49,26 +49,24 @@ function withTemplate(id, templateId) {
   });
 }
 
-function renderTemplateSwitch() {
-  const seg = $('tplSeg');
+function renderTemplatePicker() {
   const extra = current.templates || [];
-  seg.classList.toggle('hidden', !extra.length);
-  seg.innerHTML = '';
-  if (!extra.length) return;
+  const pick = $('tplPick');
+  $('tplCard').classList.toggle('hidden', !extra.length);
+  pick.innerHTML = '';
   [{ id: '', name: 'Fundraising' }].concat(extra).forEach(t => {
-    const b = document.createElement('button');
-    b.type = 'button';
-    b.textContent = t.name;
-    const on = (current.templateId || '') === t.id;
-    b.className = on ? 'on' : '';
-    b.setAttribute('aria-pressed', on ? 'true' : 'false');
-    b.addEventListener('click', () => {
-      current = withTemplate(current.id, t.id);
-      pageTyped = false; pageAuto = false; pageDirty = false; footerOverride = false;
-      renderClientControls(); schedule();
-    });
-    seg.appendChild(b);
+    const o = document.createElement('option');
+    o.value = t.id; o.textContent = t.name;
+    pick.appendChild(o);
   });
+  pick.value = current.templateId || '';
+  $('tplTitle').textContent = current.templateId ? 'Template: ' + current.templateName : 'Template';
+}
+
+function pickTemplate() {
+  current = withTemplate(current.id, $('tplPick').value);
+  pageTyped = false; pageAuto = false; pageDirty = false; footerOverride = false;
+  renderClientControls(); schedule();
 }
 
 function renderClientControls() {
@@ -76,7 +74,7 @@ function renderClientControls() {
   $('plainBtn').classList.toggle('hidden', c.platform !== 'sb');
   $('adminLink').href = 'admin.html?client=' + encodeURIComponent(c.id);
   if (!pageDirty) $('page').value = c.defaultPage;
-  renderTemplateSwitch();
+  renderTemplatePicker();
   $('recurring').closest('label').classList.toggle('hidden', c.fundraising === false);
   $('refWrap').classList.toggle('hidden', (c.refcode || {}).mode !== 'append');
   $('htmlLabel').textContent = c.output.mode === 'body' ? 'Body HTML (paste into the email source)' : 'Full email HTML';
@@ -555,7 +553,7 @@ async function init() {
   sel.addEventListener('change', () => {
     current = clients[sel.value];
     try { localStorage.setItem('eb_client', sel.value); } catch (e) { /* ignore */ }
-    pageDirty = false; pageTyped = false; footerOverride = false; resetImages(); $('imgs').innerHTML = '';
+    pageDirty = false; pageTyped = false; footerOverride = false; resetImages(); $('imgs').innerHTML = ''; $('tplCard').open = false;
     renderClientControls(); setBanner(current); schedule();
   });
   $('cbChange').addEventListener('click', () => openPicker(ids));
@@ -566,6 +564,7 @@ async function init() {
     pageTyped = true; pageAuto = false; footerOverride = false; pageDirty = !!current && $('page').value.trim() !== current.defaultPage; schedule(); });
   ['refcode', 'fix', 'recurring'].forEach(id => $(id).addEventListener('input', schedule));
   $('fix').addEventListener('change', schedule);
+  $('tplPick').addEventListener('change', pickTemplate);
   $('recurring').addEventListener('change', schedule);
   $('draft').addEventListener('input', () => { $('imgs').innerHTML = ''; schedule(); });
   $('draft').addEventListener('paste', () => { pageTyped = false; resetImages(); $('imgs').innerHTML = ''; setTimeout(schedule, 50); });
