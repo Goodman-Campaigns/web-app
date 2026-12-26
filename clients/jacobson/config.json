@@ -1,0 +1,98 @@
+{
+  "id": "jacobson",
+  "name": "Jenna Jacobson",
+  "platform": "ngp",
+  "output": {
+    "mode": "body",
+    "theme": "theme.html"
+  },
+  "defaultPage": "https://secure.actblue.com/donate/jjacobson-email",
+  "maxContribution": null,
+  "merge": {
+    "firstName": "{{FirstName or 'Friend'}}",
+    "firstNameSubject": "{{FirstName or 'Friend'}}",
+    "ask": "{{get('ask{n}')}}"
+  },
+  "asks": [
+    {
+      "mult": 1,
+      "min": 10,
+      "max": 50
+    },
+    {
+      "mult": 1.2,
+      "min": 25,
+      "max": 100
+    },
+    {
+      "mult": 1.5,
+      "min": 50,
+      "max": 250
+    },
+    {
+      "mult": 2,
+      "min": 100,
+      "max": 500
+    },
+    {
+      "mult": 3,
+      "min": 250,
+      "max": 1000
+    },
+    {
+      "mult": 5,
+      "min": 500,
+      "max": 2500
+    }
+  ],
+  "refcode": {
+    "mode": "strip"
+  },
+  "tokens": {},
+  "typos": {},
+  "rules": [
+    "spaces",
+    "spaceBeforePunct",
+    "spaceAfterPeriod",
+    "spaceAfterComma",
+    "repeatedWord",
+    "doublePeriods",
+    "typos",
+    "smartQuotes",
+    "ctaLink"
+  ],
+  "bodyFontSize": 18,
+  "imageWidth": 600,
+  "buttons": {
+    "single": "DONATE &rarr;",
+    "another": "ANOTHER AMOUNT &rarr;"
+  },
+  "expressDisclaimer": "If you have saved your information with ActBlue Express, your donation will process instantly.",
+  "toggles": [],
+  "style": {
+    "ink": "#1B2733",
+    "bar": "#2F5291",
+    "btnBg": "#2F5291",
+    "btnEdge": "#4FB5E6",
+    "btnText": "#FFFFFF",
+    "ghostBg": "#FFFFFF",
+    "ghostBorder": "#2F5291",
+    "ghostText": "#2F5291",
+    "btnFont": "Arial,Helvetica,sans-serif",
+    "btnSize": 16,
+    "btnWeight": 700,
+    "letterSpacing": "0.6px",
+    "hiBg": "#8FB1EA",
+    "hiEdge": "#4FB5E6",
+    "hiText": "#0E1A33",
+    "panel": "#EEF1F6",
+    "ghostEdge": "#4FB5E6",
+    "rule": "#4FB5E6"
+  },
+  "stack": {
+    "count": 4,
+    "columns": 1,
+    "highlight": 0
+  },
+  "snippets": {}
+}
