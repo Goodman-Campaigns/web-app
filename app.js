@@ -112,6 +112,8 @@ function renderTemplateMenu() {
   const list = $('tplList');
   menu.open = false;
   list.innerHTML = '';
+  const column = cls => { const d = document.createElement('div'); d.className = cls; list.appendChild(d); return d; };
+  const have = column('tplcol tplhave'), actions = column('tplcol');
   const first = current.baseName || 'Fundraising';
   $('tplLabel').textContent = current.templateId ? current.templateName : first;
   [{ id: '', name: first }].concat(extra).forEach(t => {
@@ -122,17 +124,17 @@ function renderTemplateMenu() {
     b.className = on ? 'on' : '';
     b.setAttribute('aria-current', on ? 'true' : 'false');
     b.addEventListener('click', () => pickTemplate(t.id));
-    list.appendChild(b);
+    have.appendChild(b);
   });
   const change = document.createElement('a');
   change.href = 'templates.html?client=' + encodeURIComponent(current.id)
     + (current._rowId ? '&row=' + encodeURIComponent(current._rowId) : '&edit=' + encodeURIComponent(current.templateId || ''));
   change.textContent = 'Edit template';
-  list.appendChild(change);
+  actions.appendChild(change);
   const add = document.createElement('a');
   add.href = 'templates.html?client=' + encodeURIComponent(current.id);
   add.textContent = 'New template';
-  list.appendChild(add);
+  actions.appendChild(add);
 }
 
 function pickTemplate(templateId) {
@@ -510,15 +512,16 @@ function pickClient(id) {
   rememberClient(id);
   $('picker').classList.add('hidden');
 }
+const clientKey = n => (window.EBRoster ? EBRoster.norm(n) : String(n || '').toLowerCase());
 /* clients listed in status.json that have no template yet, leaving out any that have since been given one */
 function missingClients(ids) {
-  const have = new Set(ids.map(id => EBRoster.norm(clients[id].name))), out = {};
-  (clientStatus.missing || []).forEach((m, i) => { if (!have.has(EBRoster.norm(m.name))) out['missing-' + i] = m; });
+  const have = new Set(ids.map(id => clientKey(clients[id].name))), out = {};
+  (clientStatus.missing || []).forEach((m, i) => { if (!have.has(clientKey(m.name))) out['missing-' + i] = m; });
   return out;
 }
 /* a client is active while it is on tuesday's board; one made here and not yet added there counts as active too */
 function inTab(id, c, tab) {
-  const n = EBRoster.norm(c.name), active = roster.active.has(n) || !!c._savedOnly;
+  const n = clientKey(c.name), active = roster.active.has(n) || !!c._savedOnly;
   if (tab === 'mine') return roster.mine.has(n);
   if (tab === 'approvals') return roster.approvals.has(n);
   return tab === 'inactive' ? !active : active;
@@ -686,7 +689,7 @@ async function init() {
     else if (wanted && clients[wanted]) pickClient(wanted);
     if (!$('picker').classList.contains('hidden')) { renderTabs(ids); renderPicker(ids); }
   });
-  EBAuth.gate().then(() => EBRoster.load()).then(found => {
+  EBAuth.gate().then(() => window.EBRoster && EBRoster.load()).then(found => {
     if (!found) return;
     roster = found;
     if (!$('picker').classList.contains('hidden')) { renderTabs(ids); renderPicker(ids); }
