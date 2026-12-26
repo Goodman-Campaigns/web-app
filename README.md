@@ -8,24 +8,26 @@ Live at https://loademail.goodmancampaigns.com (GitHub Pages from `main`; the `C
 - `index.html`, `app.js` - the builder UI.
 - `engine.js` - template/theme rendering engine.
 - `auth.js` - the Google sign-in screen shown before the builder, client settings and the template page, and the one Supabase connection they share.
-- `templates.html`, `templates.js`, `store.js` - the "New client" / "New template" page (see below).
+- `templates.html`, `templates.js`, `store.js` - the "New template" page (see below).
 - `roster.js` - who drafts and approves each client, read from tuesday, for the picker tabs.
 - `tplgen/` - a copy of the template generator that page runs in the browser.
 - `admin.html`, `admin.js` - client settings / theme admin.
 - `clients/<id>/` - per-client `config.json` + theme/template HTML; `clients/index.json` lists them. A second template (such as a non-fundraising one) is listed under `templates` in `config.json`; for NGP clients it is a second theme (`clients/dubuclet/theme-nonfundraising.html`). A client folder can also hold a picture its theme links to (`clients/jacobson/headshot.png`).
-- `clients/status.json` - picker badges. `approved` ids get a green check; every other client with a template shows as needs review (greyed, still usable); `missing` lists clients with no template yet (greyed, not clickable). A missing client needs just a `name`; `platform` is optional. Once someone makes a template for a client with that name, the entry is ignored. Edit this file when a client changes category.
+- `clients/status.json` - picker badges. `approved` ids get a green check; every other client with a template shows as needs review (greyed, still usable); `missing` lists clients with no template yet (greyed; clicking one opens the template page). A missing client needs just a `name`; `platform` is optional. Once someone makes a template for a client with that name, the entry is ignored. Edit this file when a client changes category.
 
 ## The client picker's tabs
 **My Clients | My Approvals | All | Inactive** come from tuesday's board (`roster.js` reads the `records` table in the
 shared Supabase project; nothing about staff is stored in this repo). The signed-in Google address is matched to
 tuesday's Staff.
 
-- My Clients: you are the client's drafter or partner. My Approvals: you are its approver (the tab is hidden if you have
-  none). Out-of-office cover is not applied.
-- All: clients on tuesday's board. Inactive: clients here that are not on it (offboarding in tuesday removes them).
+- My Clients (opens first): you are the client's drafter, approver or partner.
+- My Approvals: you are its approver (hidden if you have none). Out-of-office cover is not applied.
+- All: clients on tuesday's board, for covering. Inactive: clients here that are not on it (offboarding in tuesday
+  removes them). Only tuesday's admins see Inactive; for everyone else those clients do not show, even in a search.
 - Names are matched ignoring accents, punctuation and anything in brackets, so keep the builder's client name the same as
-  tuesday's. A client made with "New client" stays in All until tuesday has it.
-- Search looks at every client, whichever tab is open. An account that is not on tuesday's Staff sees one list, no tabs.
+  tuesday's. The list itself is tuesday's roster: a client added there shows up here, greyed until it has a template, and clicking
+  it opens the template page with its name and platform filled in.
+- Every list is A to Z. Search looks at every client, whichever tab is open. An account that is not on tuesday's Staff sees one list, no tabs.
 
 ## Editing a client's template
 Everything the builder uses for a client is in `clients/<id>/`, so anyone with write access to this repo can edit it:
@@ -41,8 +43,8 @@ Rules that apply to every template:
 
 To make a brand-new Switchboard client from scratch (colors, bio, footer layout), use the private repo `Goodman-Campaigns/email-template-generator`; its README walks through it.
 
-## New clients and templates from the builder
-`templates.html` ("New client" in the client picker, "New template" in the template menu) takes a client's links, colors and
+## Templates made in the builder
+`templates.html` (a greyed client in the picker, or "New template" in the template menu) takes a client's links, colors and
 footer wording, shows a live preview in any of the footer layouts, and saves the result. Saved templates appear in that
 client's template menu; a new client appears in the picker as needs review. NGP clients also need the theme code saved in
 NGP ("Copy code"). Mailchimp templates use `*|FNAME|*` and `*|UNSUB|*`; the saved-template table records them as `sb`
