@@ -146,7 +146,7 @@
 <body>
 <header>
   <h1 aria-label="Email Builder"><img src="favicon.svg" alt="" />Email<b>Builder</b></h1>
-  <span class="ver">v11.21.d</span>
+  <span class="ver">v11.22.a</span>
   <a href="admin.html" id="adminLink">Client settings</a>
   <span id="localNote" class="hidden">Using test settings from this browser. <a href="#" id="localReset">Reset</a></span>
   <div style="flex:1"></div>
@@ -215,7 +215,7 @@
       <div class="head" style="margin:12px 0 10px;justify-content:flex-end">
         <div style="display:flex;gap:8px"><div class="seg" id="modeSeg"><button data-m="light" class="on">Light</button><button data-m="dark">Dark</button></div><div class="seg" id="seg"><button data-w="desktop" class="on">Desktop</button><button data-w="phone">Phone</button></div></div>
       </div>
-      <div id="frameWrap" class="desktop"><iframe id="frame" title="Preview"></iframe></div>
+      <div id="frameWrap" class="desktop"><iframe id="frame" title="Preview" sandbox="allow-same-origin allow-popups allow-popups-to-escape-sandbox"></iframe></div>
     </details>
   </section>
 </main>
@@ -231,12 +231,12 @@
 </div>
 <script>
 (function () {
-  var v = Date.now(), files = ['engine.js', 'library.js', 'app.js'];
+  var v = Date.now(), files = ['auth.js', 'engine.js', 'library.js', 'app.js'];
   (function next(i) {
     if (i >= files.length) return;
     var s = document.createElement('script');
     s.src = files[i] + '?v=' + v;
-    s.onload = function () { next(i + 1); };
+    s.onload = function () { if (files[i] === 'auth.js') EBAuth.gate(); next(i + 1); };
     document.head.appendChild(s);
   })(0);
 })();
