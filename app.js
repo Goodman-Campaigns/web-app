@@ -495,7 +495,7 @@ function setBanner(c) {
   $('cbName').textContent = c.name;
   $('cbPlat').textContent = c.platform === 'sb' ? 'SB' : c.platform === 'mailchimp' ? 'MC' : platLabel(c.platform);
 }
-let pickPlat = 'all';
+let roster = null, pickTab = '';
 let clientStatus = { approved: [], missing: [] };   // clients/status.json, drives the picker badges
 const STATUS_MARK = { approved: ['\u2713', 'Approved'], review: ['!', 'Needs review'], missing: ['\u2715', 'No template yet'] };
 function recentClients() {
@@ -510,26 +510,63 @@ function pickClient(id) {
   rememberClient(id);
   $('picker').classList.add('hidden');
 }
+/* clients listed in status.json that have no template yet, leaving out any that have since been given one */
+function missingClients(ids) {
+  const have = new Set(ids.map(id => EBRoster.norm(clients[id].name))), out = {};
+  (clientStatus.missing || []).forEach((m, i) => { if (!have.has(EBRoster.norm(m.name))) out['missing-' + i] = m; });
+  return out;
+}
+/* a client is active while it is on tuesday's board; one made here and not yet added there counts as active too */
+function inTab(id, c, tab) {
+  const n = EBRoster.norm(c.name), active = roster.active.has(n) || !!c._savedOnly;
+  if (tab === 'mine') return roster.mine.has(n);
+  if (tab === 'approvals') return roster.approvals.has(n);
+  return tab === 'inactive' ? !active : active;
+}
+/* My Clients | My Approvals | All | Inactive, once the roster is in. The "my" tabs only show for someone who has some. */
+function renderTabs(ids) {
+  const bar = $('pickTabs');
+  bar.innerHTML = '';
+  if (!roster) return;
+  const missing = missingClients(ids), every = ids.map(id => [id, clients[id]]).concat(Object.entries(missing));
+  const tabs = [['mine', 'My Clients'], ['approvals', 'My Approvals'], ['all', 'All'], ['inactive', 'Inactive']]
+    .filter(([t]) => (t !== 'mine' && t !== 'approvals') || every.some(([id, c]) => inTab(id, c, t)));
+  let want = pickTab;
+  try { want = want || localStorage.getItem('eb_pick_tab'); } catch (e) { /* ignore */ }
+  pickTab = tabs.some(([t]) => t === want) ? want : tabs[0][0];
+  tabs.forEach(([t, label]) => {
+    const b = document.createElement('button');
+    b.type = 'button'; b.textContent = label; b.classList.toggle('on', t === pickTab);
+    b.addEventListener('click', () => {
+      pickTab = t;
+      try { localStorage.setItem('eb_pick_tab', t); } catch (e) { /* ignore */ }
+      bar.querySelectorAll('button').forEach(x => x.classList.toggle('on', x === b));
+      renderPicker(ids);
+    });
+    bar.appendChild(b);
+  });
+}
 function renderPicker(ids) {
   const list = $('pickerList');
   const q = $('pickSearch').value.trim().toLowerCase();
   const words = q.split(/\s+/).filter(Boolean);
-  const missing = {};
-  (clientStatus.missing || []).forEach((m, i) => { missing['missing-' + i] = m; });
+  const missing = missingClients(ids);
   const info = id => clients[id] || missing[id];
   const statusOf = id => missing[id] ? 'missing' : (clientStatus.approved || []).includes(id) ? 'approved' : 'review';
   const hit = id => {
     const c = info(id);
-    if (pickPlat === 'missing') return !!missing[id];   // the No Template pill lists only the clients without a template
-    if (pickPlat !== 'all' && c.platform !== pickPlat) return false;
     // each typed word must start a word of the name, id or platform ("mo house" finds Missouri House, not Democrats)
     const hay = (c.name + ' ' + id + ' ' + platLabel(c.platform)).toLowerCase().split(/[^a-z0-9]+/).filter(Boolean);
     return words.every(w => hay.some(x => x.startsWith(w)));
   };
-  const byName = (x, y) => info(x).name.localeCompare(info(y).name);
-  // no-template clients (red x) are hidden until someone types a search, so the list is only clients that can be built
-  const all = (pickPlat === 'missing' ? Object.keys(missing) : ids.concat(q ? Object.keys(missing) : [])).filter(hit).sort(byName);
-  const recent = (!q && pickPlat === 'all') ? recentClients().filter(id => ids.includes(id)).slice(0, 3) : [];
+  // clients that can be built first, then the ones with no template yet; each A to Z
+  const order = (x, y) => (missing[x] ? 1 : 0) - (missing[y] ? 1 : 0) || info(x).name.localeCompare(info(y).name);
+  const everyone = ids.concat(Object.keys(missing));
+  // a search looks at every client, whichever tab is open. Without the roster there are no tabs, and clients with
+  // no template are left out until someone searches.
+  const shown = q ? everyone : roster ? everyone.filter(id => inTab(id, info(id), pickTab)) : ids;
+  const all = shown.filter(hit).sort(order);
+  const recent = (!q && (!roster || pickTab === 'all')) ? recentClients().filter(id => all.includes(id)).slice(0, 3) : [];
   const card = id => {
     const c = info(id), status = statusOf(id), mark = STATUS_MARK[status];
     const b = document.createElement('button');
@@ -554,7 +591,7 @@ function renderPicker(ids) {
   list.innerHTML = '';
   if (recent.length) section('Recent', recent);
   if (all.length) section(recent.length ? 'All clients' : '', all);
-  else { const n = document.createElement('div'); n.className = 'picknone'; n.textContent = 'No client matches "' + $('pickSearch').value.trim() + '"'; list.appendChild(n); }
+  else { const n = document.createElement('div'); n.className = 'picknone'; n.textContent = q ? 'No client matches "' + $('pickSearch').value.trim() + '"' : 'None'; list.appendChild(n); }
   fitPickNames();
 }
 // a client name always stays on one line: long names shrink to fit the card
@@ -567,19 +604,7 @@ function fitPickNames() {
 }
 window.addEventListener('resize', fitPickNames);
 function openPicker(ids) {
-  const plats = [...new Set(ids.map(id => clients[id].platform))];
-  const chips = $('pickChips');
-  chips.innerHTML = '';
-  const hasMissing = (clientStatus.missing || []).length > 0;
-  if (plats.length > 1 || hasMissing) {
-    ['all'].concat(plats, hasMissing ? ['missing'] : []).forEach(p => {
-      const b = document.createElement('button');
-      b.type = 'button'; b.textContent = p === 'all' ? 'All' : p === 'missing' ? 'No Template' : platLabel(p);
-      b.classList.toggle('on', p === pickPlat);
-      b.addEventListener('click', () => { pickPlat = p; chips.querySelectorAll('button').forEach(x => x.classList.toggle('on', x === b)); renderPicker(ids); });
-      chips.appendChild(b);
-    });
-  }
+  renderTabs(ids);
   $('pickSearch').value = '';
   $('pickSearch').oninput = () => renderPicker(ids);
   $('pickSearch').onkeydown = ev => {
@@ -659,7 +684,12 @@ async function init() {
     addSaved(rows, ids);
     if (current) { current = withTemplate(current.id, current.templateId || ''); renderClientControls(); setBanner(current); schedule(); }
     else if (wanted && clients[wanted]) pickClient(wanted);
-    if (!$('picker').classList.contains('hidden')) renderPicker(ids);
+    if (!$('picker').classList.contains('hidden')) { renderTabs(ids); renderPicker(ids); }
+  });
+  EBAuth.gate().then(() => EBRoster.load()).then(found => {
+    if (!found) return;
+    roster = found;
+    if (!$('picker').classList.contains('hidden')) { renderTabs(ids); renderPicker(ids); }
   });
   window.__eb = { run, get last() { return last; }, clients };
 }

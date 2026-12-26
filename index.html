@@ -115,9 +115,8 @@
   #picker .modalbox { width: min(820px, 100%); display: flex; flex-direction: column; padding: 20px 22px; }
   .pickhead { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; margin-bottom: 14px; }
   #pickSearch { flex: 1 1 240px; font-size: 15px; padding: 9px 12px; }
-  .pickchips { display: flex; gap: 6px; }
-  .pickchips button { padding: 7px 12px; font-size: 13px; border-radius: 999px; background: transparent; color: var(--muted); border: 1px solid var(--line); }
-  .pickchips button.on { background: var(--ink); color: var(--card); border-color: var(--ink); }
+  #pickTabs:empty { display: none; }
+  #pickTabs button { font-size: 13px; padding: 8px 12px; white-space: nowrap; }
   .picksec { font-size: 11px; letter-spacing: .06em; text-transform: uppercase; color: var(--muted); margin: 4px 0 8px; }
   #pickerList { overflow-y: auto; overflow-x: hidden; max-height: 62vh; padding-right: 2px; }
   .pickgrid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; margin-bottom: 16px; }
@@ -147,7 +146,7 @@
 <body>
 <header>
   <h1 aria-label="Email Builder"><img src="favicon.svg" alt="" />Email<b>Builder</b></h1>
-  <span class="ver">v11.24.c</span>
+  <span class="ver">v11.25.a</span>
   <a href="admin.html" id="adminLink">Client settings</a>
   <span id="localNote" class="hidden">Using test settings from this browser. <a href="#" id="localReset">Reset</a></span>
   <div style="flex:1"></div>
@@ -224,15 +223,15 @@
     <h2>Which client is this email for?</h2>
     <div class="pickhead">
       <input type="text" id="pickSearch" placeholder="Search clients" autocomplete="off" />
-      <div class="pickchips" id="pickChips"></div>
-      <a id="newTemplate" href="templates.html">New template</a>
+      <div class="seg" id="pickTabs"></div>
+      <a id="newTemplate" href="templates.html">New client</a>
     </div>
     <div id="pickerList"></div>
   </div>
 </div>
 <script>
 (function () {
-  var v = Date.now(), files = ['auth.js', 'engine.js', 'store.js', 'edits.js', 'library.js', 'app.js'];
+  var v = Date.now(), files = ['auth.js', 'engine.js', 'store.js', 'edits.js', 'roster.js', 'library.js', 'app.js'];
   (function next(i) {
     if (i >= files.length) return;
     var s = document.createElement('script');

@@ -117,6 +117,9 @@ function readTemplate(html, cfg) {
 }
 
 const isEdit = r => !!r.form && r.form.replaces !== undefined;   // a row holding changes to a built-in template
+// the saved-template table only tells whole emails ('sb') from NGP themes; the real platform is in the template's settings
+const platformOf = r => (r.config && r.config.platform) || r.platform;
+const storedPlatform = p => (p === 'ngp' ? 'ngp' : 'sb');
 const editRow = (clientKey, templateId) => saved.find(r => r.client_id === clientKey && isEdit(r) && r.form.replaces === templateId);
 
 /* shows either the form for a new template or the fields of the one being edited */
@@ -124,7 +127,7 @@ function showEditor(on) {
   if (!on) own = null;
   document.querySelectorAll('.new-only').forEach(n => n.classList.toggle('hidden', on));
   $('editor').classList.toggle('hidden', !on);
-  $('title').textContent = on || editing ? 'Edit template' : 'New template';
+  $('title').textContent = document.title = on || editing ? 'Edit template' : isNew() ? 'New client' : 'New template';
   $('save').textContent = on ? 'Save changes' : 'Save template';
 }
 
@@ -239,17 +242,18 @@ async function chooseClient() {
   clearFields();
   backTo($('client').value);
   $('newClient').classList.toggle('hidden', !isNew());
+  $('title').textContent = document.title = isNew() ? 'New client' : 'New template';
   $('tname').value = isNew() ? 'Fundraising' : '';
   const cfg = repo[$('client').value];
   if (cfg) {
-    $('platform').value = cfg.platform === 'ngp' ? 'ngp' : 'sb';
+    $('platform').value = cfg.platform;
     try {
       const file = cfg.output.theme || cfg.output.template;
       fill(readTemplate(await text('clients/' + cfg.id + '/' + file), cfg));
     } catch (e) { say(e.message, true); }
   } else {
     const latest = saved.filter(r => r.client_id === $('client').value && !isEdit(r)).pop();
-    if (latest) { $('platform').value = latest.platform; fill(latest.form); $('tname').value = ''; }
+    if (latest) { $('platform').value = platformOf(latest); fill(latest.form); $('tname').value = ''; }
   }
   renderCurrent();
   schedule();
@@ -264,7 +268,7 @@ function editSaved(row) {
   setLayout(form.structure || 'classic');
   $('tname').value = row.name;
   $('kind').value = row.fundraising ? 'fund' : 'non';
-  $('platform').value = row.platform;
+  $('platform').value = platformOf(row);
   if (!repo[row.client_id]) $('cname').value = row.client_name;
   fill(form);
   renderCurrent();
@@ -420,7 +424,7 @@ async function saveOwn() {
   try {
     $('save').disabled = true;
     if (!changed) await TemplateStore.remove(own.row.id);
-    else await TemplateStore.save({ client_id: own.client.id, client_name: own.client.name, platform: own.client.platform === 'ngp' ? 'ngp' : 'sb',
+    else await TemplateStore.save({ client_id: own.client.id, client_name: own.client.name, platform: storedPlatform(own.client.platform),
       name: own.name, fundraising: !own.t, form: { replaces: own.templateId, ops: own.ops }, config: built.config, html: built.html }, own.row && own.row.id);
     saved = await TemplateStore.list();
     own.row = editRow(own.client.id, own.templateId);
@@ -439,7 +443,7 @@ async function save() {
   if (!name) { say('Give the template a name.', true); return; }
   const taken = repo[built.form.cid] ? ['Fundraising'].concat((repo[built.form.cid].templates || []).map(t => t.name)) : [];
   if (taken.some(n => n.toLowerCase() === name.toLowerCase())) { say('This client already has a template with that name.', true); return; }
-  const row = { client_id: built.form.cid, client_name: built.form.name, platform: built.form.platform, name,
+  const row = { client_id: built.form.cid, client_name: built.form.name, platform: storedPlatform(built.form.platform), name,
     fundraising: !built.form.nonfundraising, form: { structure: built.form.structure, f: built.form.f, c: built.form.c },
     config: built.config, html: built.html };
   try {
@@ -469,6 +473,7 @@ async function init() {
   repoIds = await json('clients/index.json');
   await Promise.all(repoIds.map(async id => { repo[id] = await json('clients/' + id + '/config.json'); }));
   likes = { sb: await text('clients/matt/config.json'), ngp: await text('clients/kdh/config.json') };
+  likes.mailchimp = likes.sb;
   saved = await TemplateStore.list();
   listClients();
   const query = new URLSearchParams(location.search), wanted = query.get('client');

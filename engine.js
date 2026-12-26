@@ -1221,7 +1221,8 @@ function build(client, root, opts) {
   limitCheck(body, st);
   const final = fixMergeQuotes(imgSrc(html, 'out'));
   checkMergeCode([final].concat(subjects, previews, [plainOut]), st);
-  if (client.platform === 'ngp' && /sb_[a-z_]+|\{%/.test([final].concat(subjects, previews).join(' '))) st.warn('Switchboard code is still in the email. NGP will not understand it, so change it before sending.');
+  if (client.platform === 'ngp' && /\bsb_[a-z_]+|\{%/.test([final].concat(subjects, previews).join(' '))) st.warn('Switchboard code is still in the email. NGP will not understand it, so change it before sending.');
+  if (client.platform === 'mailchimp' && /sb_[a-z_]+|\{%|\{\{/.test([final].concat(subjects, previews).join(' '))) st.warn('Switchboard or NGP code is still in the email. Mailchimp will not understand it, so change it before sending.');
   const bodyMode = client.output.mode === 'body' || !client._template;
   const previewHtml = fixMergeQuotes(imgSrc(bodyMode ? html : (header.trim() ? html.replace(header.trim(), '') : html), 'preview'));
   const bytes = new Blob([final]).size;
