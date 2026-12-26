@@ -1,0 +1,148 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>New template</title>
+<link rel="icon" type="image/svg+xml" href="favicon.svg" />
+<script src="theme.js?v=11.16.f"></script>
+<style>
+  :root { --bg: #F5F7FA; --card: #FFFFFF; --ink: #1B2733; --muted: #5A6772; --line: #D9E0E8; --accent: #2E3690; --accent-ink: #FFFFFF; }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--ink); font: 14px/1.45 Arial, Helvetica, sans-serif; }
+  header { display: flex; align-items: center; gap: 16px; padding: 12px 20px; flex-wrap: wrap; }
+  header h1 { font-size: 18px; margin: 0; display: flex; align-items: center; gap: 10px; }
+  header h1 img { width: 30px; height: 30px; }
+  main { display: grid; grid-template-columns: minmax(320px, 520px) 1fr; gap: 16px; padding: 16px 20px; align-items: start; }
+  .card { background: var(--card); border: 1px solid var(--line); border-radius: 10px; padding: 16px; margin-bottom: 14px; }
+  .card h2 { font-size: 12px; letter-spacing: .06em; text-transform: uppercase; color: var(--muted); margin: 0 0 12px; }
+  label { display: block; font-size: 12px; font-weight: 700; margin: 10px 0 4px; }
+  input[type=text], input[type=url], select, textarea { width: 100%; padding: 8px 10px; border: 1px solid var(--line); border-radius: 6px; background: var(--card); color: var(--ink); font: inherit; }
+  textarea { min-height: 70px; resize: vertical; }
+  .row { display: flex; gap: 10px; flex-wrap: wrap; }
+  .row > div { flex: 1 1 150px; }
+  button, .btn { background: var(--accent); color: var(--accent-ink); border: 1px solid var(--accent); border-radius: 6px; padding: 8px 14px; font: inherit; font-weight: 700; cursor: pointer; }
+  button.ghost { background: transparent; color: var(--ink); border-color: var(--line); font-weight: 400; }
+  button.small { padding: 4px 10px; font-size: 12px; }
+  #layouts { display: grid; grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); gap: 8px; }
+  #layouts button { background: transparent; color: var(--ink); border-color: var(--line); text-align: left; font-weight: 700; }
+  #layouts button.on { border: 2px solid var(--accent); }
+  .color { display: flex; gap: 6px; align-items: center; }
+  .color input[type=color] { width: 46px; height: 36px; padding: 0; border: 1px solid var(--line); border-radius: 6px; background: none; flex: none; }
+  #current li { display: flex; gap: 8px; align-items: center; margin: 4px 0; }
+  #current { list-style: none; padding: 0; margin: 8px 0 0; }
+  #current li span { flex: 1; }
+  .preview { position: sticky; top: 10px; }
+  #frame { width: 100%; height: calc(100vh - 210px); min-height: 500px; border: 0; background: #fff; border-radius: 6px; }
+  .seg { display: inline-flex; border: 1px solid var(--line); border-radius: 6px; overflow: hidden; }
+  .seg button { border: 0; border-radius: 0; background: transparent; color: var(--ink); font-weight: 400; padding: 5px 12px; }
+  .seg button.on { background: var(--accent); color: var(--accent-ink); font-weight: 700; }
+  .bar { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; justify-content: space-between; margin-bottom: 10px; }
+  #status { min-height: 1.4em; margin: 8px 0 0; }
+  #status.bad { color: #C2410C; }
+  .hidden { display: none !important; }
+  @media (max-width: 900px) { main { grid-template-columns: 1fr; } .preview { position: static; } #frame { height: 640px; } }
+</style>
+<link rel="stylesheet" href="brand.css" />
+</head>
+<body>
+<header>
+  <h1><img src="favicon.svg" alt="" />New template</h1>
+  <a href="index.html" id="back">Back to builder</a>
+  <span style="flex:1"></span>
+  <div class="themeseg" role="group" aria-label="Color mode"><button type="button" data-themeset="light">Light</button><button type="button" data-themeset="dark">Dark</button></div>
+</header>
+<main>
+  <form id="form" autocomplete="off" onsubmit="return false">
+    <div class="card">
+      <h2>Client</h2>
+      <label for="client">Client</label><select id="client"></select>
+      <div class="row" id="newClient">
+        <div><label for="cname">Client name</label><input type="text" id="cname" /></div>
+        <div><label for="platform">Platform</label><select id="platform"><option value="sb">Switchboard</option><option value="ngp">NGP</option></select></div>
+      </div>
+      <ul id="current"></ul>
+      <div class="row">
+        <div><label for="tname">Template name</label><input type="text" id="tname" maxlength="60" /></div>
+        <div><label for="kind">Type</label><select id="kind"><option value="fund">Fundraising</option><option value="non">Non-fundraising</option></select></div>
+      </div>
+    </div>
+    <div class="card">
+      <h2>Layout</h2>
+      <div id="layouts"></div>
+    </div>
+    <div class="card">
+      <h2>Links and pictures</h2>
+      <label for="page">ActBlue page</label><input type="url" id="page" data-f="page" />
+      <label for="website">Website</label><input type="url" id="website" data-f="website" />
+      <div class="row">
+        <div style="flex:3 1 220px"><label for="logo">Logo link</label><input type="url" id="logo" data-f="logo" /></div>
+        <div style="flex:1 1 90px"><label for="logo_w">Logo width</label><input type="text" id="logo_w" data-c="logo_w" value="260" inputmode="numeric" /></div>
+      </div>
+      <label for="headshot">Photo link</label><input type="url" id="headshot" data-f="headshot" />
+      <label><input type="checkbox" id="wide_photo" data-c="wide_photo" /> Wide photo</label>
+      <div data-only="badge"><label for="badge_icon">Badge icon link</label><input type="url" id="badge_icon" data-f="badge_icon" /></div>
+    </div>
+    <div class="card">
+      <h2>Colors</h2>
+      <div class="row">
+        <div><label for="accent">Main</label><div class="color"><input type="color" data-for="accent" value="#1c3764" aria-label="Main color picker" /><input type="text" id="accent" data-c="accent" value="#1C3764" /></div></div>
+        <div><label for="second">Second</label><div class="color"><input type="color" data-for="second" value="#4fb5e6" aria-label="Second color picker" /><input type="text" id="second" data-c="second" value="#4FB5E6" /></div></div>
+        <div><label for="pop">Pop</label><div class="color"><input type="color" data-for="pop" value="#e86624" aria-label="Pop color picker" /><input type="text" id="pop" data-c="pop" value="#E86624" /></div></div>
+      </div>
+      <div style="margin-top:10px"><button type="button" class="ghost" id="fromLogo">Take colors from the logo</button></div>
+      <div id="logoFileRow" class="hidden"><label for="logoFile">Logo file</label><input type="file" id="logoFile" accept="image/*" /></div>
+    </div>
+    <div class="card">
+      <h2>Footer</h2>
+      <label for="head">Heading</label><input type="text" id="head" data-f="head" />
+      <label for="bio">Bio</label><textarea id="bio" data-f="bio" style="min-height:130px"></textarea>
+      <label for="signoff">Sign-off name</label><input type="text" id="signoff" data-f="signoff" />
+      <label for="mail_intro">Mail-a-check line</label><input type="text" id="mail_intro" data-f="mail_intro" />
+      <label for="address">Mailing address</label><textarea id="address" data-f="address"></textarea>
+      <label for="paid_for">Paid-for line</label><textarea id="paid_for" data-f="paid_for" style="min-height:44px"></textarea>
+      <label for="unsub_text">Unsubscribe sentence</label><input type="text" id="unsub_text" data-f="unsub_text" value="To unsubscribe from future communications, please click" />
+      <label for="top_unsub">Line above the logo</label><input type="text" id="top_unsub" data-f="top_unsub" value="To unsubscribe from future communications, please click" />
+      <div data-only="amounts side">
+        <label for="amounts">Button amounts</label><input type="text" id="amounts" data-f="amounts" value="15, 35, 50" />
+        <label for="monthly">Monthly button</label><input type="text" id="monthly" data-f="monthly" value="Donate monthly" />
+        <label for="emphasis">Highlighted line</label><input type="text" id="emphasis" data-f="emphasis" />
+      </div>
+      <div data-only="rally">
+        <label for="rally_title">Title</label><input type="text" id="rally_title" data-f="rally_title" />
+        <div class="row">
+          <div><label for="rally_name">Name</label><textarea id="rally_name" data-f="rally_name"></textarea></div>
+          <div><label for="rally_head">Headline</label><textarea id="rally_head" data-f="rally_head"></textarea></div>
+        </div>
+        <label for="rally_points">Points (Title: text)</label><textarea id="rally_points" data-f="rally_points"></textarea>
+      </div>
+    </div>
+  </form>
+  <section class="preview">
+    <div class="card">
+      <div class="bar">
+        <div class="seg" id="modeSeg"><button type="button" data-m="light" class="on">Light</button><button type="button" data-m="dark">Dark</button></div>
+        <div class="row" style="gap:8px">
+          <button type="button" class="ghost" id="copy">Copy code</button>
+          <button type="button" id="save">Save template</button>
+        </div>
+      </div>
+      <iframe id="frame" title="Preview" sandbox="allow-same-origin"></iframe>
+      <div id="status" role="status"></div>
+    </div>
+  </section>
+</main>
+<script>
+(function () {
+  var v = Date.now(), files = ['auth.js', 'engine.js', 'store.js', 'templates.js'];
+  (function next(i) {
+    if (i >= files.length) return;
+    var s = document.createElement('script');
+    s.src = files[i] + '?v=' + v;
+    s.onload = function () { if (files[i] === 'auth.js') EBAuth.gate(); next(i + 1); };
+    document.head.appendChild(s);
+  })(0);
+})();
+</script>
+</body>
+</html>

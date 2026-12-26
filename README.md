@@ -7,6 +7,9 @@ Live at https://loademail.goodmancampaigns.com (GitHub Pages from `main`; the `C
 ## What's here
 - `index.html`, `app.js` - the builder UI.
 - `engine.js` - template/theme rendering engine.
+- `auth.js` - the Google sign-in screen shown before the builder, client settings and the template page, and the one Supabase connection they share.
+- `templates.html`, `templates.js`, `store.js` - the "New template" page (see below).
+- `tplgen/` - a copy of the template generator that page runs in the browser.
 - `admin.html`, `admin.js` - client settings / theme admin.
 - `clients/<id>/` - per-client `config.json` + theme/template HTML; `clients/index.json` lists them. A client folder can also hold a picture its theme links to (`clients/jacobson/headshot.png`).
 - `clients/status.json` - picker badges. `approved` ids get a green check; every other client with a template shows as needs review (greyed, still usable); `missing` lists clients with no template yet (greyed, not clickable; they appear only under the No Template pill, or when you search). A missing client needs just a `name`; `platform` is optional. Edit this file when a client changes category.
@@ -25,12 +28,29 @@ Rules that apply to every template:
 
 To make a brand-new Switchboard client from scratch (colors, bio, footer layout), use the private repo `Goodman-Campaigns/email-template-generator`; its README walks through it.
 
+## New templates from the builder
+`templates.html` (the "New template" link in the client picker and in the template menu) takes a client's links, colors and
+footer wording, shows a live preview in any of the footer layouts, and saves the result. Saved templates appear in that
+client's template menu; a new client appears in the picker as needs review. NGP clients also need the theme code saved in
+NGP ("Copy code"). Mailchimp is not supported yet.
+
+- Storage is table `email_templates` in the same Supabase project as the image library. Run `supabase/templates.sql` once
+  (SQL Editor). Until then the page previews and copies code but cannot save. Only goodmancampaigns.com accounts can read or
+  change saved templates.
+- The layouts come from `tplgen/`, copied from `Goodman-Campaigns/email-template-generator`. Change them there, then run
+  `py sync_to_web_app.py <path to this repo>`. This repo is public, so `facts.json` is never copied.
+- The page loads Python (Pyodide) from jsDelivr, so the first preview takes a few seconds.
+
+## Sign-in
+The pages ask for a goodmancampaigns.com Google account first. This keeps casual visitors out; it does not hide the files in
+this public repository. If the sign-in library cannot be loaded, the pages open anyway.
+
 ## Shared image library
 `library.js` keeps picture links per client so they can be reused. Only links are stored, in table `email_images` of the
 `tuesday` Supabase project (ref `actcnjaalhiweabhtsgh`, owned by archive@goodmancampaigns.com). Set up with
 `supabase/images.sql` (SQL Editor, run once), and `https://loademail.goodmancampaigns.com/signin.html` must be listed under
-Supabase Authentication > URL Configuration > Redirect URLs. Anyone using the builder sees saved pictures; adding or
-removing needs a goodmancampaigns.com Google sign-in (the same Google sign-in tuesday uses). The key in `library.js` is the
+Supabase Authentication > URL Configuration > Redirect URLs. Adding or removing pictures needs the goodmancampaigns.com
+Google sign-in (the same one tuesday uses). The key in `library.js` is the
 public one. Without the table the library does not show and the builder works as before.
 
 ## Running it
