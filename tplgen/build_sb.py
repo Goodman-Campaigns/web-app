@@ -53,6 +53,7 @@ CFG = {
     'cassidy': dict(accent='#594288', link='#1F5FBF', look='cool', sky='#9C86D4', pop='#B8A5E8', panel='#F1EDF8', dark_btn='#B9A4EA', dark_ink='#1B1230', strip='Citizens for Cassidy', head='Join Team Cassidy', logo_w=240, portrait=(150, 16), no_top_strip=True, no_once=True, card='banner', dark_band='#4E3880',
                     card_bg='#F6F3FB', card_line='#E2DAF2', dark_card='#241D38', dark_line='#4A3B75', dark_royal='#8268C4', dark_fill='#7457BD'),
     'jacobson': dict(accent='#2F5291', link='#1F5FBF', edge='#4FB5E6', footer='medallion', box_edge='#4FB5E6', dark_btn='#8FB1EA', dark_ink='#0E1A33', strip='Friends of Jenna S Jacobson', head='Support Jenna', logo_w=280, no_top_strip=True),
+    'dubuclet': dict(accent='#023D5B', link='#1F5FBF', edge='#F57E9B', footer='chicagoflag', box_edge='#F57E9B', dark_btn='#F7A1B6', dark_ink='#2A0A17', strip='Friends of Kim du Buclet', head='Join Our Team', logo_w=330, no_top_strip=True),
     'matt': dict(accent='#243E83', strip='Matt for Denver', head='Stand with Matt', logo_w=320, footer='matched'),
     'berman': dict(accent='#1C3764', logo_w=260, dark_btn='#84B1D8', footer='badge'),
     'crowley': dict(accent='#2E3690', logo_w=300, dark_btn='#8AC2E4'),
