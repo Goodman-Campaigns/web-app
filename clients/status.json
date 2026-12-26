@@ -16,7 +16,8 @@
     "votpac",
     "halpin",
     "sedgwick",
-    "kam"
+    "kam",
+    "nicole"
   ],
   "missing": [
     {
@@ -37,10 +38,6 @@
     },
     {
       "name": "Montana Democratic Party",
-      "platform": "ngp"
-    },
-    {
-      "name": "Nicole Cannizzaro",
       "platform": "ngp"
     },
     {
