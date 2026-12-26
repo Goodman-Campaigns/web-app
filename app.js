@@ -534,12 +534,12 @@ function inTab(c, tab) {
   return isActive(c);
 }
 /* My Clients | My Approvals | All, once the roster is in; the "my" tabs only show for someone who has some.
- * "Inactive" means no approved template yet (red x or yellow triangle). The tabs leave those out; above them, tuesday's
- * admins get the switch that brings them in. */
+ * "Inactive" means no approved template yet (red x or yellow triangle). The tabs leave those out; the switch above
+ * them brings them in. */
 function renderTabs(ids) {
   const bar = $('pickTabs');
   bar.innerHTML = '';
-  $('pickHide').classList.toggle('hidden', !(roster && roster.admin));
+  $('pickHide').classList.toggle('hidden', !roster);
   $('pickHideBox').checked = hideInactive;
   $('pickHideBox').onchange = () => { hideInactive = $('pickHideBox').checked; renderPicker(ids); };
   if (!roster) return;
@@ -577,7 +577,7 @@ function renderPicker(ids) {
     return words.every(w => hay.some(x => x.startsWith(w)));
   };
   const order = (x, y) => info(x).name.localeCompare(info(y).name);
-  const showInactive = !!roster && roster.admin && !hideInactive;
+  const showInactive = !!roster && !hideInactive;
   const everyone = ids.concat(Object.keys(missing)).filter(id => isActive(info(id)));   // off tuesday's board = gone
   // the switch tidies the tabs only: a search, and the Recent row, still find every client. Without the roster there are no tabs.
   const shown = q || !roster ? everyone : everyone.filter(id => inTab(info(id), pickTab) && (showInactive || statusOf(id) === 'approved'));

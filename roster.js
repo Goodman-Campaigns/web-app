@@ -12,12 +12,11 @@ window.EBRoster = (function () {
     if (!user) return null;
     try {
       const table = () => EBAuth.client().from('records');
-      const staff = await table().select('id,email:data->>email,admin:data->>admin').eq('coll', 'staff');
+      const staff = await table().select('id,email:data->>email').eq('coll', 'staff');
       const list = await table().select('name:data->>name,platform:data->>emailPlatform,drafter:data->>drafterId,approver:data->>approverId,partner:data->>partnerId').eq('coll', 'clients');
       if (staff.error || list.error || !(list.data || []).length) return null;
       const email = (user.email || '').toLowerCase();
-      const mySelf = (staff.data || []).filter(s => (s.email || '').toLowerCase() === email);
-      const me = mySelf.map(s => s.id), admin = mySelf.some(s => String(s.admin) === 'true');   // tuesday's admins: Jacob and Neil
+      const me = (staff.data || []).filter(s => (s.email || '').toLowerCase() === email).map(s => s.id);
       const active = new Set(), mine = new Set(), approvals = new Set();
       list.data.forEach(c => {
         const n = norm(c.name);
@@ -26,7 +25,7 @@ window.EBRoster = (function () {
         if (me.includes(c.approver)) approvals.add(n);
       });
       const clients = list.data.map(c => ({ name: c.name, platform: PLATFORMS[c.platform] || '' }));
-      return { clients, active, mine, approvals, admin };
+      return { clients, active, mine, approvals };
     } catch (e) { console.warn('Client roster unavailable:', e.message || e); return null; }
   }
 
