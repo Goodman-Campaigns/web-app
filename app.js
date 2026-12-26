@@ -183,6 +183,7 @@ function run() {
   let result;
   try {
     result = EmailEngine.build(current, probe, opts);
+    if (platOf(current) !== current.platform) result.warnings.push('tuesday has this client on ' + platLabel(platOf(current)) + '; this template is for ' + platLabel(current.platform) + '.');
   } catch (e) {
     console.error(e);
     $('notes').innerHTML = '<div class="note warn"><b>Something went wrong</b>' + String(e.message || e) + '</div>';
@@ -495,50 +496,65 @@ function setBanner(c) {
   bar.style.background = (c.style && c.style.bar) || '#1C3764';
   bar.style.color = barColorOf(c);
   $('cbName').textContent = c.name;
-  $('cbPlat').textContent = c.platform === 'sb' ? 'SB' : c.platform === 'mailchimp' ? 'MC' : platLabel(c.platform);
+  const p = platOf(c);
+  $('cbPlat').textContent = p === 'sb' ? 'SB' : p === 'mailchimp' ? 'MC' : platLabel(p);
 }
-let roster = null, pickTab = '';
-let clientStatus = { approved: [], missing: [] };   // clients/status.json, drives the picker badges
+let roster = null, rosterDone = false, pickTab = '', hideInactive = true;
+let clientStatus = { approved: [] };   // clients/status.json, drives the picker badges
 const STATUS_MARK = { approved: ['\u2713', 'Approved'], review: ['!', 'Needs review'], missing: ['\u2715', 'No template yet'] };
 function pickClient(id) {
   const sel = $('client');
   sel.value = id; sel.dispatchEvent(new Event('change'));
+  rememberClient(id);
   $('picker').classList.add('hidden');
 }
+function recentClients() {
+  try { return JSON.parse(localStorage.getItem('eb_recent') || '[]').filter(id => clients[id]); } catch (e) { return []; }
+}
+function rememberClient(id) {
+  try { localStorage.setItem('eb_recent', JSON.stringify([id].concat(recentClients().filter(x => x !== id)).slice(0, 6))); } catch (e) { /* ignore */ }
+}
 const clientKey = n => (window.EBRoster ? EBRoster.norm(n) : String(n || '').toLowerCase());
-/* clients with no template yet: everyone on tuesday's board who has none, plus the ones listed in status.json */
+/* clients with no template yet: everyone on tuesday's board who has none */
 function missingClients(ids) {
   const have = new Set(ids.map(id => clientKey(clients[id].name))), out = {};
-  const listed = new Map((clientStatus.missing || []).map(m => [clientKey(m.name), m]));
-  const add = m => { const k = clientKey(m.name); if (!have.has(k)) { have.add(k); out['missing-' + k] = m; } };
-  ((roster && roster.clients) || []).forEach(c => add({ name: c.name, platform: c.platform || (listed.get(clientKey(c.name)) || {}).platform }));
-  listed.forEach(add);
+  ((roster && roster.clients) || []).forEach(c => { const k = clientKey(c.name); if (!have.has(k)) { have.add(k); out['missing-' + k] = c; } });
   return out;
 }
-/* a client is active while it is on tuesday's board; one made here and not yet added there counts as active too */
-function inTab(id, c, tab) {
-  const n = clientKey(c.name), active = roster.active.has(n) || !!c._savedOnly;
-  if (tab === 'mine') return roster.mine.has(n);
-  if (tab === 'approvals') return roster.approvals.has(n);
-  return tab === 'inactive' ? !active : active;
+/* which CRM a client is on comes from tuesday; a template's own setting only stands in where tuesday has none */
+function platOf(c) {
+  const known = roster && roster.clients.find(r => clientKey(r.name) === clientKey(c.name));
+  return (known && known.platform) || c.platform;
 }
-/* My Clients | My Approvals | All | Inactive, once the roster is in. The "my" tabs only show for someone who has some;
- * Inactive only for tuesday's admins. */
+/* a client is active while it is on tuesday's board */
+const isActive = c => !roster || roster.active.has(clientKey(c.name));
+function inTab(c, tab) {
+  if (tab === 'mine') return roster.mine.has(clientKey(c.name));
+  if (tab === 'approvals') return roster.approvals.has(clientKey(c.name));
+  return isActive(c);
+}
+/* My Clients | My Approvals | All, once the roster is in; the "my" tabs only show for someone who has some.
+ * Above them, tuesday's admins get the switch that brings back clients no longer on the board. */
 function renderTabs(ids) {
   const bar = $('pickTabs');
   bar.innerHTML = '';
+  $('pickHide').classList.toggle('hidden', !(roster && roster.admin));
+  $('pickHideBox').checked = hideInactive;
+  $('pickHideBox').onchange = () => { hideInactive = $('pickHideBox').checked; renderPicker(ids); };
   if (!roster) return;
-  const missing = missingClients(ids), every = ids.map(id => [id, clients[id]]).concat(Object.entries(missing));
-  const tabs = [['mine', 'My Clients'], ['approvals', 'My Approvals'], ['all', 'All'], ['inactive', 'Inactive']]
-    .filter(([t]) => (t !== 'mine' && t !== 'approvals') || every.some(([id, c]) => inTab(id, c, t)))
-    .filter(([t]) => t !== 'inactive' || roster.admin);
-  // a fresh page opens on My Clients; after that it stays on whatever tab was last clicked
-  if (!tabs.some(([t]) => t === pickTab)) pickTab = tabs[0][0];
+  const every = ids.map(id => clients[id]).concat(Object.values(missingClients(ids)));
+  const tabs = [['mine', 'My Clients'], ['approvals', 'My Approvals'], ['all', 'All']]
+    .filter(([t]) => t === 'all' || every.some(c => inTab(c, t)));
+  // the tab used last time; My Clients the first time
+  let want = pickTab;
+  try { want = want || localStorage.getItem('eb_pick_tab'); } catch (e) { /* ignore */ }
+  pickTab = tabs.some(([t]) => t === want) ? want : tabs[0][0];
   tabs.forEach(([t, label]) => {
     const b = document.createElement('button');
     b.type = 'button'; b.textContent = label; b.dataset.tab = t; b.classList.toggle('on', t === pickTab);
     b.addEventListener('click', () => {
       pickTab = t;
+      try { localStorage.setItem('eb_pick_tab', t); } catch (e) { /* ignore */ }
       bar.querySelectorAll('button').forEach(x => x.classList.toggle('on', x === b));
       renderPicker(ids);
     });
@@ -547,6 +563,7 @@ function renderTabs(ids) {
 }
 function renderPicker(ids) {
   const list = $('pickerList');
+  if (!rosterDone) { list.innerHTML = ''; return; }   // a moment, so the list is not drawn twice
   const q = $('pickSearch').value.trim().toLowerCase();
   const words = q.split(/\s+/).filter(Boolean);
   const missing = missingClients(ids);
@@ -555,16 +572,17 @@ function renderPicker(ids) {
   const hit = id => {
     const c = info(id);
     // each typed word must start a word of the name, id or platform ("mo house" finds Missouri House, not Democrats)
-    const hay = (c.name + ' ' + id + ' ' + platLabel(c.platform)).toLowerCase().split(/[^a-z0-9]+/).filter(Boolean);
+    const hay = (c.name + ' ' + id + ' ' + platLabel(platOf(c))).toLowerCase().split(/[^a-z0-9]+/).filter(Boolean);
     return words.every(w => hay.some(x => x.startsWith(w)));
   };
   const order = (x, y) => info(x).name.localeCompare(info(y).name);
-  const everyone = ids.concat(Object.keys(missing))
-    .filter(id => !roster || roster.admin || !inTab(id, info(id), 'inactive'));   // not even a search shows these to others
-  // a search looks at every client, whichever tab is open. Without the roster there are no tabs, and clients with
-  // no template are left out until someone searches.
-  const shown = q ? everyone : roster ? everyone.filter(id => inTab(id, info(id), pickTab)) : ids;
+  const showInactive = !!roster && roster.admin && !hideInactive;
+  const everyone = ids.concat(Object.keys(missing)).filter(id => showInactive || isActive(info(id)));
+  // a search looks at every client, whichever tab is open. Without the roster there are no tabs.
+  const shown = q || !roster ? everyone : everyone.filter(id => inTab(info(id), pickTab));
   const all = shown.filter(hit).sort(order);
+  const recent = q ? [] : recentClients().filter(id => everyone.includes(id)).slice(0, 3);   // newest first
+  const inactive = !q && showInactive ? everyone.filter(id => !isActive(info(id))).sort(order) : null;
   const card = id => {
     const c = info(id), status = statusOf(id), mark = STATUS_MARK[status];
     const b = document.createElement('button');
@@ -572,7 +590,8 @@ function renderPicker(ids) {
     if (status !== 'missing') b.style.borderLeftColor = (c.style && (c.style.hiBg || c.style.btnBg || c.style.bar)) || '#1C3764';
     b.innerHTML = '<span></span><small></small><i class="mark"></i>';
     b.firstChild.textContent = c.name; b.title = c.name + ': ' + mark[1];
-    b.children[1].textContent = c.platform ? platLabel(c.platform) : '';
+    const p = platOf(c);
+    b.children[1].textContent = p ? platLabel(p) : '';
     // an approved client needs no badge: only the ones that need review or have no template are marked
     if (status === 'approved') b.lastChild.remove();
     else { b.lastChild.textContent = mark[0]; b.lastChild.setAttribute('aria-label', mark[1]); }
@@ -581,14 +600,17 @@ function renderPicker(ids) {
     else b.addEventListener('click', () => pickClient(id));
     return b;
   };
-  const section = arr => {
-    const g = document.createElement('div'); g.className = 'pickgrid';
+  const section = (arr, label, cls) => {
+    if (label) { const h = document.createElement('div'); h.className = 'picksec'; h.textContent = label; list.appendChild(h); }
+    if (!arr.length) { const n = document.createElement('div'); n.className = 'picknone'; n.textContent = q ? 'No client matches "' + $('pickSearch').value.trim() + '"' : 'None'; list.appendChild(n); return; }
+    const g = document.createElement('div'); g.className = 'pickgrid' + (cls ? ' ' + cls : '');
     arr.forEach(id => g.appendChild(card(id)));
     list.appendChild(g);
   };
   list.innerHTML = '';
-  if (all.length) section(all);
-  else { const n = document.createElement('div'); n.className = 'picknone'; n.textContent = q ? 'No client matches "' + $('pickSearch').value.trim() + '"' : 'None'; list.appendChild(n); }
+  if (recent.length) section(recent, 'Recent', 'recent');
+  section(all);
+  if (inactive) section(inactive, 'Inactive');
   fitPickNames();
 }
 // a client name always stays on one line: long names shrink to fit the card
@@ -683,11 +705,16 @@ async function init() {
     else if (wanted && clients[wanted]) pickClient(wanted);
     if (!$('picker').classList.contains('hidden')) { renderTabs(ids); renderPicker(ids); }
   });
-  EBAuth.gate().then(() => window.EBRoster && EBRoster.load()).then(found => {
-    if (!found) return;
-    roster = found;
+  const settle = found => {
+    if (found) roster = found;
+    rosterDone = true;
+    if (current) { setBanner(current); schedule(); }
     if (!$('picker').classList.contains('hidden')) { renderTabs(ids); renderPicker(ids); }
-  });
+  };
+  EBAuth.gate().then(() => {
+    setTimeout(() => { if (!rosterDone) settle(null); }, 4000);   // show the built clients if tuesday is slow to answer
+    return window.EBRoster && EBRoster.load();
+  }).then(settle);
   window.__eb = { run, get last() { return last; }, clients };
 }
 init();

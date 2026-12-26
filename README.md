@@ -13,21 +13,25 @@ Live at https://loademail.goodmancampaigns.com (GitHub Pages from `main`; the `C
 - `tplgen/` - a copy of the template generator that page runs in the browser.
 - `admin.html`, `admin.js` - client settings / theme admin.
 - `clients/<id>/` - per-client `config.json` + theme/template HTML; `clients/index.json` lists them. A second template (such as a non-fundraising one) is listed under `templates` in `config.json`; for NGP clients it is a second theme (`clients/dubuclet/theme-nonfundraising.html`). A client folder can also hold a picture its theme links to (`clients/jacobson/headshot.png`).
-- `clients/status.json` - picker badges. `approved` ids get a green check; every other client with a template shows as needs review (greyed, still usable); `missing` lists clients with no template yet (greyed; clicking one opens the template page). A missing client needs just a `name`; `platform` is optional. Once someone makes a template for a client with that name, the entry is ignored. Edit this file when a client changes category.
+- `clients/status.json` - picker badges: `approved` ids get a green check; every other client with a template shows as needs review (greyed, still usable). Clients with no template come from tuesday and show with a red x; don't list them here.
 
-## The client picker's tabs
-**My Clients | My Approvals | All | Inactive** come from tuesday's board (`roster.js` reads the `records` table in the
-shared Supabase project; nothing about staff is stored in this repo). The signed-in Google address is matched to
-tuesday's Staff.
+## The client picker
+The list is tuesday's board (`roster.js` reads the `records` table in the shared Supabase project; nothing about staff or
+clients is kept in this repo for it). The signed-in Google address is matched to tuesday's Staff. It is read each time the
+page opens (a few KB, well under a second).
 
-- My Clients (opens first): you are the client's drafter, approver or partner.
-- My Approvals: you are its approver (hidden if you have none). Out-of-office cover is not applied.
-- All: clients on tuesday's board, for covering. Inactive: clients here that are not on it (offboarding in tuesday
-  removes them). Only tuesday's admins see Inactive; for everyone else those clients do not show, even in a search.
+- Which CRM a client is on (Switchboard, NGP, Mailchimp) is tuesday's setting. If it differs from the template's, the
+  builder warns.
+- A client added in tuesday shows up greyed until it has a template; clicking it opens the template page.
+- **My Clients | My Approvals | All.** My Clients: you are drafter, approver or partner. My Approvals: you are approver.
+  Each is hidden for someone who has none. The page opens on the tab used last time (My Clients the first time).
+- **Recent** shows the last three clients picked in this browser, newest first; everything else is A to Z.
+- **Hide inactive** (tuesday's admins only, on by default) covers clients with a template here that are no longer on
+  tuesday. Nobody else sees those, even in a search.
 - Names are matched ignoring accents, punctuation and anything in brackets, so keep the builder's client name the same as
-  tuesday's. The list itself is tuesday's roster: a client added there shows up here, greyed until it has a template, and clicking
-  it opens the template page with its name and platform filled in.
-- Every list is A to Z. Search looks at every client, whichever tab is open. An account that is not on tuesday's Staff sees one list, no tabs.
+  tuesday's.
+- Search looks at every client, whichever tab is open. An account that is not on tuesday's Staff sees the built clients
+  in one list.
 
 ## Editing a client's template
 Everything the builder uses for a client is in `clients/<id>/`, so anyone with write access to this repo can edit it:
