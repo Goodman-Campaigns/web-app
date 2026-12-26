@@ -183,12 +183,12 @@
 </main>
 <script>
 (function () {
-  var v = Date.now(), files = ['engine.js', 'admin.js'];
+  var v = Date.now(), files = ['auth.js', 'engine.js', 'admin.js'];
   (function next(i) {
     if (i >= files.length) return;
     var s = document.createElement('script');
     s.src = files[i] + '?v=' + v;
-    s.onload = function () { next(i + 1); };
+    s.onload = function () { if (files[i] === 'auth.js') EBAuth.gate(); next(i + 1); };
     document.head.appendChild(s);
   })(0);
 })();

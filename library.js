@@ -25,6 +25,11 @@ function loadLib() {
 }
 
 function start() {
+  // inside the builder the sign-in screen (auth.js) has already made the connection, so share it
+  if (!starting && window.EBAuth) starting = EBAuth.start().then(() => {
+    sb = EBAuth.client(); user = EBAuth.user();
+    EBAuth.onChange(u => refreshUser(u && { user: u }));
+  });
   if (!starting) starting = loadLib().then(async () => {
     sb = window.supabase.createClient(SB_URL, SB_KEY, { auth: { persistSession: true, autoRefreshToken: true, detectSessionInUrl: true } });
     const got = await sb.auth.getSession();
