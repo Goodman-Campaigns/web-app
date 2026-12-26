@@ -100,7 +100,7 @@ function withTemplate(id, templateId) {
   if (!t) return base;
   if (t.row) return savedTemplate(base, t.row);
   return Object.assign({}, base, {
-    _template: t._html, templateId: t.id, templateName: t.name, fundraising: false, style: t.style || base.style,
+    [base.output.theme ? '_theme' : '_template']: t._html, templateId: t.id, templateName: t.name, fundraising: false, style: t.style || base.style,
     defaultPage: t.website, plainFooter: t.plainFooter, refcode: { mode: 'strip' },
     buttons: Object.assign({}, base.buttons, { single: 'LEARN MORE &rarr;' })
   });
