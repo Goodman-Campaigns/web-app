@@ -105,5 +105,14 @@
     "highlight": 0
   },
   "snippets": {},
-  "plainFooter": "Prefer to donate via mail? Address a check to:\nRegistration Nation Action Fund\n5883 Caribbean Blvd\nWest Palm Beach, FL 33407\n\nPAID FOR BY REGISTRATION NATION ACTION FUND 501(C)4\n\nTo unsubscribe from future communications, please click here: {{ sb_unsubscribe }}."
+  "plainFooter": "Prefer to donate via mail? Address a check to:\nRegistration Nation Action Fund\n5883 Caribbean Blvd\nWest Palm Beach, FL 33407\n\nPAID FOR BY REGISTRATION NATION ACTION FUND 501(C)4\n\nTo unsubscribe from future communications, please click here: {{ sb_unsubscribe }}.",
+  "templates": [
+    {
+      "id": "nonfundraising",
+      "name": "Non-fundraising",
+      "template": "template-nonfundraising.html",
+      "website": "https://www.outvotehq.org",
+      "plainFooter": "Registration Nation Action Fund\n5883 Caribbean Blvd\nWest Palm Beach, FL 33407\n\nPAID FOR BY REGISTRATION NATION ACTION FUND 501(C)4\n\nTo unsubscribe from future communications, please click here: {{ sb_unsubscribe }}."
+    }
+  ]
 }

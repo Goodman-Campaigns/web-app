@@ -105,5 +105,14 @@
     "highlight": 0
   },
   "snippets": {},
-  "plainFooter": "Matt for Denver\nP.O. Box 100762\nDenver, CO 80250\n\nPAID FOR BY MATT FOR DENVER\n\nIf you believe you received this message in error or wish to no longer receive email from us, please click here: {{ sb_unsubscribe }}."
+  "plainFooter": "Matt for Denver\nP.O. Box 100762\nDenver, CO 80250\n\nPAID FOR BY MATT FOR DENVER\n\nIf you believe you received this message in error or wish to no longer receive email from us, please click here: {{ sb_unsubscribe }}.",
+  "templates": [
+    {
+      "id": "nonfundraising",
+      "name": "Non-fundraising",
+      "template": "template-nonfundraising.html",
+      "website": "https://www.mattfordenver.com",
+      "plainFooter": "Matt for Denver\nP.O. Box 100762\nDenver, CO 80250\n\nPAID FOR BY MATT FOR DENVER\n\nIf you believe you received this message in error or wish to no longer receive email from us, please click here: {{ sb_unsubscribe }}."
+    }
+  ]
 }

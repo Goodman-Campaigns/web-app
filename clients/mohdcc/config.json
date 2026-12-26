@@ -106,5 +106,14 @@
     "highlight": 0
   },
   "snippets": {},
-  "plainFooter": "Prefer to donate via mail? Address a check to\nMissouri House Democrats Action Fund\nPO Box 414803\nKansas City, MO 64141\n\nPAID FOR AND AUTHORIZED BY THE MISSOURI HOUSE DEMOCRATS ACTION FUND, MARK OSMACK, TREASURER\n\nActBlue will retain 3.95% of the contribution for processing fees. Missouri House Democrats Action Fund will retain the remaining 96.05%.\n\nTo unsubscribe from future communications, please click here: {{ sb_unsubscribe }}."
+  "plainFooter": "Prefer to donate via mail? Address a check to\nMissouri House Democrats Action Fund\nPO Box 414803\nKansas City, MO 64141\n\nPAID FOR AND AUTHORIZED BY THE MISSOURI HOUSE DEMOCRATS ACTION FUND, MARK OSMACK, TREASURER\n\nActBlue will retain 3.95% of the contribution for processing fees. Missouri House Democrats Action Fund will retain the remaining 96.05%.\n\nTo unsubscribe from future communications, please click here: {{ sb_unsubscribe }}.",
+  "templates": [
+    {
+      "id": "nonfundraising",
+      "name": "Non-fundraising",
+      "template": "template-nonfundraising.html",
+      "website": "https://www.mohousedems.com",
+      "plainFooter": "Missouri House Democrats Action Fund\nPO Box 414803\nKansas City, MO 64141\n\nPAID FOR AND AUTHORIZED BY THE MISSOURI HOUSE DEMOCRATS ACTION FUND, MARK OSMACK, TREASURER\n\nTo unsubscribe from future communications, please click here: {{ sb_unsubscribe }}."
+    }
+  ]
 }

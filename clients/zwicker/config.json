@@ -105,5 +105,14 @@
     "highlight": 0
   },
   "snippets": {},
-  "plainFooter": "Prefer to donate via mail? Address a check to\nZwicker for Senate\nP.O. Box 16\nKingston, NJ 08528\n\nPAID FOR BY ZWICKER FOR SENATE\n\nTo unsubscribe from future communications, please click here: {{ sb_unsubscribe }}."
+  "plainFooter": "Prefer to donate via mail? Address a check to\nZwicker for Senate\nP.O. Box 16\nKingston, NJ 08528\n\nPAID FOR BY ZWICKER FOR SENATE\n\nTo unsubscribe from future communications, please click here: {{ sb_unsubscribe }}.",
+  "templates": [
+    {
+      "id": "nonfundraising",
+      "name": "Non-fundraising",
+      "template": "template-nonfundraising.html",
+      "website": "https://www.zwickerforsenate.org",
+      "plainFooter": "Zwicker for Senate\nP.O. Box 16\nKingston, NJ 08528\n\nPAID FOR BY ZWICKER FOR SENATE\n\nTo unsubscribe from future communications, please click here: {{ sb_unsubscribe }}."
+    }
+  ]
 }

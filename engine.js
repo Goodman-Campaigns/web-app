@@ -540,6 +540,7 @@ function stackSettings(st, ov) {
 }
 function expressStack(st) {
   const c = st.client;
+  if (c.fundraising === false) { st.warn('No amount buttons were added: the ' + c.templateName + ' template is selected.'); return ''; }
   const idx = st.buttons.length;
   const ov = st.btnOv[idx] || {};
   if (ov.kind === 'button') return makeSingle(st, { label: String(st.client.buttons.single || 'DONATE').replace(/\s*&rarr;\s*$/i, ''), link: pageWith(st, ''), amount: null });   // switched to a single button in the Buttons panel
@@ -712,6 +713,7 @@ function limitCheck(body, st) {
   pickAmounts(text, false).asks.forEach(a => checkLimit(st, a, 'The draft'));
 }
 function buttonAmount(rawLabel, st) {
+  if (st.client.fundraising === false) return null;   // the button goes to a website, which takes no amount
   const am = rawLabel.match(/\$ASK([1-6])\b/);
   if (am) st.askCount = Math.max(st.askCount || 4, +am[1]);
   if (am) return askMerge(st, am[1]);
@@ -1114,7 +1116,7 @@ function build(client, root, opts) {
     rec.html = rec.html.replace(/\uE000IMG(\d+)\uE001/g, (x, n) => inlineImg(st, +n));
     pushPara(rec, b);
   }
-  const detectedLink = (() => {
+  const detectedLink = client.fundraising === false ? '' : (() => {
     const hostOf = u => ((String(u).match(/^https?:\/\/([^\/?#]+)/i) || [])[1] || '').toLowerCase();
     const noQ = u => String(u).split('#')[0].split('?')[0].replace(/\/+$/, '').toLowerCase();
     const defHost = hostOf(client.defaultPage || '');
@@ -1135,6 +1137,7 @@ function build(client, root, opts) {
   })();
   let body = parts.map(p => p.s).join('').replace(/\n{3,}/g, '\n\n').trim() + '\n';
   body = inferAmounts(body, st);
+  if (client.fundraising === false && /href="[^"]*actblue\.com/i.test(body)) st.warn('This email links to ActBlue, but the ' + client.templateName + ' template is selected.');
   if (opts.recurring) body = makeRecurring(body, st);
   // bold is pinned to 700: a <strong> inside a link (already 700 from the template) otherwise means "bolder than the parent" = 900, which some email programs draw in a heavier, wider face (Arial Black)
   body = body.replace(/<strong>/g, '<strong style="font-weight:700;">');
@@ -1172,7 +1175,7 @@ function build(client, root, opts) {
     const baseOf = u => String(u || '').split('#')[0].split('?')[0].replace(/\/+$/, '').toLowerCase();
     const eventPage = st.page, regularPage = client.defaultPage;
     const footerPage = opts.footerOverride ? eventPage : regularPage;
-    if (tg.footerbox !== false && baseOf(eventPage) !== baseOf(regularPage)) footer = { state: opts.footerOverride ? 'override' : 'default', regular: regularPage, event: eventPage };
+    if (client.fundraising !== false && tg.footerbox !== false && baseOf(eventPage) !== baseOf(regularPage)) footer = { state: opts.footerOverride ? 'override' : 'default', regular: regularPage, event: eventPage };
     if (tg.logo === false) doc = doc.replace(/<!--\{HEADER\}-->[\s\S]*?<!--\{\/HEADER\}-->/, '');
     if (tg.footerbox === false) doc = doc.replace(/<!--\{FOOTERBOX\}-->[\s\S]*?<!--\{\/FOOTERBOX\}-->/, '');
     doc = doc.replace(/<!--\{\/?(HEADER|FOOTERBOX)\}-->/g, '');
