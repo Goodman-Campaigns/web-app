@@ -49,22 +49,29 @@ function withTemplate(id, templateId) {
   });
 }
 
-function renderTemplatePicker() {
+function renderTemplateMenu() {
   const extra = current.templates || [];
-  const pick = $('tplPick');
-  $('tplCard').classList.toggle('hidden', !extra.length);
-  pick.innerHTML = '';
+  const menu = $('tplMenu');
+  const list = $('tplList');
+  menu.classList.toggle('hidden', !extra.length);
+  menu.open = false;
+  list.innerHTML = '';
+  if (!extra.length) return;
+  $('tplLabel').textContent = current.templateId ? 'Template: ' + current.templateName : 'Change template';
   [{ id: '', name: 'Fundraising' }].concat(extra).forEach(t => {
-    const o = document.createElement('option');
-    o.value = t.id; o.textContent = t.name;
-    pick.appendChild(o);
+    const b = document.createElement('button');
+    b.type = 'button';
+    b.textContent = t.name;
+    const on = (current.templateId || '') === t.id;
+    b.className = on ? 'on' : '';
+    b.setAttribute('aria-current', on ? 'true' : 'false');
+    b.addEventListener('click', () => pickTemplate(t.id));
+    list.appendChild(b);
   });
-  pick.value = current.templateId || '';
-  $('tplTitle').textContent = current.templateId ? 'Template: ' + current.templateName : 'Template';
 }
 
-function pickTemplate() {
-  current = withTemplate(current.id, $('tplPick').value);
+function pickTemplate(templateId) {
+  current = withTemplate(current.id, templateId);
   pageTyped = false; pageAuto = false; pageDirty = false; footerOverride = false;
   renderClientControls(); schedule();
 }
@@ -74,7 +81,7 @@ function renderClientControls() {
   $('plainBtn').classList.toggle('hidden', c.platform !== 'sb');
   $('adminLink').href = 'admin.html?client=' + encodeURIComponent(c.id);
   if (!pageDirty) $('page').value = c.defaultPage;
-  renderTemplatePicker();
+  renderTemplateMenu();
   $('recurring').closest('label').classList.toggle('hidden', c.fundraising === false);
   $('refWrap').classList.toggle('hidden', (c.refcode || {}).mode !== 'append');
   $('htmlLabel').textContent = c.output.mode === 'body' ? 'Body HTML (paste into the email source)' : 'Full email HTML';
@@ -553,7 +560,7 @@ async function init() {
   sel.addEventListener('change', () => {
     current = clients[sel.value];
     try { localStorage.setItem('eb_client', sel.value); } catch (e) { /* ignore */ }
-    pageDirty = false; pageTyped = false; footerOverride = false; resetImages(); $('imgs').innerHTML = ''; $('tplCard').open = false;
+    pageDirty = false; pageTyped = false; footerOverride = false; resetImages(); $('imgs').innerHTML = '';
     renderClientControls(); setBanner(current); schedule();
   });
   $('cbChange').addEventListener('click', () => openPicker(ids));
@@ -564,7 +571,9 @@ async function init() {
     pageTyped = true; pageAuto = false; footerOverride = false; pageDirty = !!current && $('page').value.trim() !== current.defaultPage; schedule(); });
   ['refcode', 'fix', 'recurring'].forEach(id => $(id).addEventListener('input', schedule));
   $('fix').addEventListener('change', schedule);
-  $('tplPick').addEventListener('change', pickTemplate);
+  // the template menu closes on a click anywhere else, or Escape
+  document.addEventListener('click', e => { if (!$('tplMenu').contains(e.target)) $('tplMenu').open = false; });
+  document.addEventListener('keydown', e => { if (e.key === 'Escape') $('tplMenu').open = false; });
   $('recurring').addEventListener('change', schedule);
   $('draft').addEventListener('input', () => { $('imgs').innerHTML = ''; schedule(); });
   $('draft').addEventListener('paste', () => { pageTyped = false; resetImages(); $('imgs').innerHTML = ''; setTimeout(schedule, 50); });
