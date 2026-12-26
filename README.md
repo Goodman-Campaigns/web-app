@@ -26,8 +26,9 @@ page opens (a few KB, well under a second).
 - **My Clients | My Approvals | All.** My Clients: you are drafter, approver or partner. My Approvals: you are approver.
   Each is hidden for someone who has none. The page opens on the tab used last time (My Clients the first time).
 - **Recent** shows the last three clients picked in this browser, newest first; everything else is A to Z.
-- **Hide inactive** (tuesday's admins only, on by default) covers clients with a template here that are no longer on
-  tuesday. Nobody else sees those, even in a search.
+- **Hide inactive** (on by default): inactive means no approved template, so a red x or a yellow triangle. The tabs
+  show only green clients; tuesday's admins have the switch to show the rest. Search and Recent still find any client.
+- A client that is not on tuesday does not show at all.
 - Names are matched ignoring accents, punctuation and anything in brackets, so keep the builder's client name the same as
   tuesday's.
 - Search looks at every client, whichever tab is open. An account that is not on tuesday's Staff sees the built clients

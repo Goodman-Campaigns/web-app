@@ -534,7 +534,8 @@ function inTab(c, tab) {
   return isActive(c);
 }
 /* My Clients | My Approvals | All, once the roster is in; the "my" tabs only show for someone who has some.
- * Above them, tuesday's admins get the switch that brings back clients no longer on the board. */
+ * "Inactive" means no approved template yet (red x or yellow triangle). The tabs leave those out; above them, tuesday's
+ * admins get the switch that brings them in. */
 function renderTabs(ids) {
   const bar = $('pickTabs');
   bar.innerHTML = '';
@@ -577,12 +578,11 @@ function renderPicker(ids) {
   };
   const order = (x, y) => info(x).name.localeCompare(info(y).name);
   const showInactive = !!roster && roster.admin && !hideInactive;
-  const everyone = ids.concat(Object.keys(missing)).filter(id => showInactive || isActive(info(id)));
-  // a search looks at every client, whichever tab is open. Without the roster there are no tabs.
-  const shown = q || !roster ? everyone : everyone.filter(id => inTab(info(id), pickTab));
+  const everyone = ids.concat(Object.keys(missing)).filter(id => isActive(info(id)));   // off tuesday's board = gone
+  // the switch tidies the tabs only: a search, and the Recent row, still find every client. Without the roster there are no tabs.
+  const shown = q || !roster ? everyone : everyone.filter(id => inTab(info(id), pickTab) && (showInactive || statusOf(id) === 'approved'));
   const all = shown.filter(hit).sort(order);
   const recent = q ? [] : recentClients().filter(id => everyone.includes(id)).slice(0, 3);   // newest first
-  const inactive = !q && showInactive ? everyone.filter(id => !isActive(info(id))).sort(order) : null;
   const card = id => {
     const c = info(id), status = statusOf(id), mark = STATUS_MARK[status];
     const b = document.createElement('button');
@@ -610,7 +610,6 @@ function renderPicker(ids) {
   list.innerHTML = '';
   if (recent.length) section(recent, 'Recent', 'recent');
   section(all);
-  if (inactive) section(inactive, 'Inactive');
   fitPickNames();
 }
 // a client name always stays on one line: long names shrink to fit the card
