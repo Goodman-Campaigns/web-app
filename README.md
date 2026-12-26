@@ -41,6 +41,13 @@ NGP ("Copy code"). Mailchimp is not supported yet.
   `py sync_to_web_app.py <path to this repo>`. This repo is public, so `facts.json` is never copied.
 - The page loads Python (Pyodide) from jsDelivr, so the first preview takes a few seconds.
 
+## Editing existing templates
+"Edit template" (template menu) or "Edit" on the template page changes a template's wording, links, pictures, amounts and
+colors in place; the layout stays. The files in `clients/<id>/` are not rewritten: the changes are saved in
+`email_templates` and `edits.js` re-applies them on top of the current file each time the builder loads. Changes to a
+client's default template carry over to its other templates. "Restore original" removes them. A text change is matched on
+the original wording, so if someone rewords that line in the file, the saved change stops applying.
+
 ## Sign-in
 The pages ask for a goodmancampaigns.com Google account first. This keeps casual visitors out; it does not hide the files in
 this public repository. If the sign-in library cannot be loaded, the pages open anyway.

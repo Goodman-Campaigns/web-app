@@ -47,7 +47,7 @@
 </head>
 <body>
 <header>
-  <h1><img src="favicon.svg" alt="" />New template</h1>
+  <h1><img src="favicon.svg" alt="" /><span id="title">New template</span></h1>
   <a href="index.html" id="back">Back to builder</a>
   <span style="flex:1"></span>
   <div class="themeseg" role="group" aria-label="Color mode"><button type="button" data-themeset="light">Light</button><button type="button" data-themeset="dark">Dark</button></div>
@@ -62,16 +62,17 @@
         <div><label for="platform">Platform</label><select id="platform"><option value="sb">Switchboard</option><option value="ngp">NGP</option></select></div>
       </div>
       <ul id="current"></ul>
-      <div class="row">
+      <div class="row new-only">
         <div><label for="tname">Template name</label><input type="text" id="tname" maxlength="60" /></div>
         <div><label for="kind">Type</label><select id="kind"><option value="fund">Fundraising</option><option value="non">Non-fundraising</option></select></div>
       </div>
     </div>
-    <div class="card">
+    <div id="editor" class="hidden"></div>
+    <div class="card new-only">
       <h2>Layout</h2>
       <div id="layouts"></div>
     </div>
-    <div class="card">
+    <div class="card new-only">
       <h2>Links and pictures</h2>
       <label for="page">ActBlue page</label><input type="url" id="page" data-f="page" />
       <label for="website">Website</label><input type="url" id="website" data-f="website" />
@@ -83,7 +84,7 @@
       <label><input type="checkbox" id="wide_photo" data-c="wide_photo" /> Wide photo</label>
       <div data-only="badge"><label for="badge_icon">Badge icon link</label><input type="url" id="badge_icon" data-f="badge_icon" /></div>
     </div>
-    <div class="card">
+    <div class="card new-only">
       <h2>Colors</h2>
       <div class="row">
         <div><label for="accent">Main</label><div class="color"><input type="color" data-for="accent" value="#1c3764" aria-label="Main color picker" /><input type="text" id="accent" data-c="accent" value="#1C3764" /></div></div>
@@ -93,7 +94,7 @@
       <div style="margin-top:10px"><button type="button" class="ghost" id="fromLogo">Take colors from the logo</button></div>
       <div id="logoFileRow" class="hidden"><label for="logoFile">Logo file</label><input type="file" id="logoFile" accept="image/*" /></div>
     </div>
-    <div class="card">
+    <div class="card new-only">
       <h2>Footer</h2>
       <label for="head">Heading</label><input type="text" id="head" data-f="head" />
       <label for="bio">Bio</label><textarea id="bio" data-f="bio" style="min-height:130px"></textarea>
@@ -134,7 +135,7 @@
 </main>
 <script>
 (function () {
-  var v = Date.now(), files = ['auth.js', 'engine.js', 'store.js', 'templates.js'];
+  var v = Date.now(), files = ['auth.js', 'engine.js', 'store.js', 'edits.js', 'templates.js'];
   (function next(i) {
     if (i >= files.length) return;
     var s = document.createElement('script');
