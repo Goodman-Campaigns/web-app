@@ -51,7 +51,8 @@ To make a brand-new Switchboard client from scratch (colors, bio, footer layout)
 ## Templates made in the builder
 `templates.html` (a greyed client in the picker, or "New template" in the template menu) takes a client's links, colors and
 footer wording, shows a live preview in any of the footer layouts, and saves the result. Saved templates appear in that
-client's template menu; a new client appears in the picker as needs review. NGP clients also need the theme code saved in
+client's template menu; a new client appears in the picker as needs review. Until the required fields are filled, the
+preview shows "This is the heading", "This is the bio" and stand-in pictures (`img/stand-in-*.svg`) where content goes. NGP clients also need the theme code saved in
 NGP ("Copy code"). Mailchimp templates use `*|FNAME|*` and `*|UNSUB|*`; the saved-template table records them as `sb`
 (whole email) and keeps `mailchimp` in the template's own settings.
 
