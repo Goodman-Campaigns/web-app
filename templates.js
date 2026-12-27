@@ -16,8 +16,7 @@ const KEEP = ['unsub_text', 'top_unsub'];   // fields with a usual value
 
 let layout = 'classic', mode = 'light', editing = null, own = null, timer = null, built = null, builtFor = '';   // own: a built-in template being edited
 let repo = {}, repoIds = [], saved = [], likes = {}, python = null, builds = 0;
-const STAND_INS = { page: 'https://secure.actblue.com/donate/x', logo: 'https://example.org/logo.png', headshot: 'https://example.org/photo.png',
-  website: 'https://example.org', bio: 'Bio', paid_for: 'Paid for by' };
+let shown = null;   // what the preview is showing, finished or not
 let roster = null, waiting = [];
 const clientKey = n => (window.EBRoster ? EBRoster.norm(n) : String(n || '').toLowerCase());
 
@@ -148,37 +147,7 @@ function paintSketches() {
   [['--sk-a', main], ['--sk-b', second], ['--sk-p', hex('pop') || second]].forEach(([k, v]) => $('layoutCard').style.setProperty(k, v));
 }
 
-/* ---------- what is what ---------- */
-/* the picked layout drawn large, with each part named after the field that fills it.
- * A label is [name, x, y on the drawing, height of its leader if not y]. */
-const WIDE_PHOTO = ['postcard', 'bluewave'];                // a group photo across the top, not a headshot
-const PARTS = {
-  classic: [['photo', 59, 16], ['HEADING', 66, 30.7], ['BIO', 82, 38], ['BUTTONS', 88, 62]],
-  side: [['HEADING', 28, 16, 11], ['photo', 88, 22], ['BIO', 59, 30, 35], ['BUTTONS', 88, 53]],
-  framed: [['photo', 24, 9, 6], ['HEADING', 73, 17.7], ['BIO', 87, 38], ['BUTTONS', 87, 66]],
-  amounts: [['photo', 59, 21], ['HEADING', 66, 35.7], ['BIO', 82, 43], ['BUTTONS', 88, 62]],
-  badge: [['HEADING', 41, 11.7], ['NAME', 73, 27], ['BIO', 86, 36], ['photo', 30, 45, 46], ['BUTTONS', 88, 65]],
-  medallion: [['photo', 63, 16], ['HEADING', 68, 40.5], ['BIO', 86, 50], ['BUTTONS', 90, 71]],
-  calm: [['photo', 24, 9, 6], ['HEADING', 67, 18.8, 17], ['BIO', 86, 36], ['BUTTONS', 88, 62]],
-  banner: [['HEADING', 30, 13, 6], ['photo', 87, 18], ['BIO', 86, 43], ['BUTTONS', 88, 62]],
-  rally: [['photo', 28, 7, 4], ['TITLE', 68, 20.2], ['NAME', 84, 28.5], ['HEADLINE', 55, 47], ['POINTS', 48, 60], ['BUTTONS', 87, 81]],
-  sticker: [['photo', 60, 17], ['HEADING', 67, 38.7], ['BIO', 82, 46], ['BUTTONS', 87, 68]],
-  postcard: [['photo', 92, 21], ['HEADING', 68, 45.5], ['BIO', 86, 54], ['BUTTONS', 88, 75]],
-  bluewave: [['photo', 93, 18], ['HEADING', 68, 40], ['BIO', 86, 54], ['BUTTONS', 88, 75]],
-  chicagoflag: [['photo', 23, 17, 13], ['HEADING', 74, 26], ['BIO', 88, 33], ['BUTTONS', 89, 60]]
-};
-function labelMap(id) {
-  const tag = (name, x, y, at = y) => `<polyline points="${x},${y} ${x},${at} 104,${at}" style="fill:none;stroke:#E8590C;stroke-width:.6"/>` +
-    dot(x, y, 1.1, '#E8590C') + `<text x="106" y="${at + 1.7}" style="fill:var(--ink);font:700 4.8px Arial">${name}</text>`;
-  const top = 24;                                           // the box sits under the header
-  const photoName = WIDE_PHOTO.includes(id) ? 'GROUP PHOTO' : 'HEADSHOT';
-  return `<svg viewBox="0 0 156 143" role="img" aria-label="What goes where">` +
-    box(0, 0, 100, 143, '#FFFFFF', 2) + bar(22, 3, 56) + box(30, 8, 40, 11, '#D3DAE5', 2) +
-    `<g transform="translate(0 ${top})">${SKETCHES[id]()}</g>` +
-    bar(30, 119, 40, INK, 2) + bar(36, 123.5, 28) + bar(40, 127, 20) + box(30, 131, 40, 6, '#FFFFFF', .5, '#8A94A6', .5) + bar(36, 133, 28) + bar(24, 139.5, 52, LINE, 1.6) +
-    tag('LINE ABOVE LOGO', 78, 4) + tag('LOGO', 70, 13.5) + PARTS[id].map(([n, x, y, at]) => tag(n === 'photo' ? photoName : n, x, y + top, (at === undefined ? y : at) + top)).join('') +
-    tag('MAIL-A-CHECK', 70, 120) + tag('ADDRESS', 64, 126) + tag('PAID-FOR LINE', 70, 134) + tag('UNSUBSCRIBE', 76, 140.3) + '</svg>';
-}
+const WIDE_PHOTO = ['postcard', 'bluewave'];   // a group photo across the top, not a headshot
 
 /* ---------- buttons ---------- */
 /* The footer's donate buttons are read out of the finished template, so every layout gets the same editor.
@@ -255,7 +224,6 @@ function setLayout(id) {
   layout = id;
   document.querySelectorAll('#layouts button').forEach(b => { b.classList.toggle('on', b.dataset.id === id); b.setAttribute('aria-pressed', b.dataset.id === id ? 'true' : 'false'); });
   document.querySelectorAll('[data-only]').forEach(n => n.classList.toggle('hidden', !n.dataset.only.split(' ').includes(id)));
-  $('map').innerHTML = labelMap(id);
   $('photoLabel').textContent = WIDE_PHOTO.includes(id) ? 'Group photo link' : 'Headshot link';
   $('headshot').placeholder = NEEDS_PHOTO.includes(id) ? '' : 'Left blank, the logo goes here';
 }
@@ -502,6 +470,18 @@ function listClients() {
 }
 
 /* ---------- build and preview ---------- */
+/* Until the required fields are in, each blank shows what belongs there. Nothing with a stand-in is saved or copied. */
+function standIns(form) {
+  const picture = name => new URL('img/stand-in-' + name + '.svg', location.href).href;
+  return {
+    page: 'https://secure.actblue.com/donate/x', website: 'https://example.org',
+    logo: picture('logo'), headshot: picture(WIDE_PHOTO.includes(form.structure) || form.c.wide_photo ? 'photo' : 'headshot'),
+    head: 'This is the heading', bio: 'This is the bio. It says who you are and why you are asking, in two or three sentences.',
+    mail_intro: 'This is the mail-a-check line', address: 'This is the mailing address', paid_for: 'This is the paid-for line',
+    rally_title: 'This is the title', rally_head: 'This is the headline', rally_points: 'Point one: this is the first point\nPoint two: this is the second point'
+  };
+}
+
 function schedule() { clearTimeout(timer); timer = setTimeout(build, 400); }
 
 function buildOwn() {
@@ -511,7 +491,7 @@ function buildOwn() {
   built = { html: TemplateEdits.apply(own.html, own.ops), config,
     form: { platform: own.client.platform, nonfundraising: !!own.t, f: { website: config.defaultPage } } };
   builtFor = key;
-  preview();
+  preview(built);
   say('');
 }
 
@@ -524,35 +504,38 @@ async function build() {
   if (form.nonfundraising && !form.f.website.trim()) need.push('website');
   if (NEEDS_PHOTO.includes(form.structure) && !form.f.headshot.trim()) need.push('photo link');
   if (!form.name) need.unshift('client name');
-  if (need.length) { built = null; builtFor = ''; $('frame').srcdoc = ''; say('Still needed: ' + need.join(', ') + '.'); }
+  if (need.length) { built = null; builtFor = ''; say('Still needed: ' + need.join(', ') + '.'); }
   try {
     if (!need.length) say('Building…');
     const web = await generator();
     if (turn !== builds) return;                               // the form moved on while Python was loading
     const facts = Object.assign({}, form.f);
-    Object.entries(STAND_INS).forEach(([k, v]) => { if (need.length && !facts[k].trim()) facts[k] = v; });
+    if (need.length) Object.entries(standIns(form)).forEach(([k, v]) => { if (!(facts[k] || '').trim()) facts[k] = v; });
     const out = JSON.parse(web.build_json(JSON.stringify(Object.assign({}, form, { name: form.name || 'Client', f: facts, likeConfig: likes[form.platform] }))));
     const page = facts.page.trim().split('?')[0];
     renderButtons(buttonsIn(out.html, page));
+    const result = { form: Object.assign({}, form, { f: facts }), html: applyButtons(out.html, page, buttonEdits[layout]), config: out.config };
+    preview(result);
     if (need.length) return;
-    built = { form, html: applyButtons(out.html, page, buttonEdits[layout]), config: out.config };
+    built = result;
     builtFor = key;
-    preview();
     say('');
   } catch (e) {
-    built = null; builtFor = '';
+    built = shown = null; builtFor = '';
+    $('frame').srcdoc = '';
     const lines = String(e.message || e).trim().split('\n');
     say(lines[lines.length - 1].replace(/^\w*(Error|Exception):\s*/, ''), true);
   }
 }
 
-function preview() {
-  if (!built) return;
-  const client = Object.assign({}, built.config, built.form.platform === 'ngp' ? { _theme: built.html } : { _template: built.html });
-  if (built.form.nonfundraising) Object.assign(client, { fundraising: false, templateName: 'Non-fundraising', defaultPage: built.form.f.website });
+function preview(next) {
+  if (next) shown = next;
+  if (!shown) return;
+  const client = Object.assign({}, shown.config, shown.form.platform === 'ngp' ? { _theme: shown.html } : { _template: shown.html });
+  if (shown.form.nonfundraising) Object.assign(client, { fundraising: false, templateName: 'Non-fundraising', defaultPage: shown.form.f.website });
   const draft = document.createElement('div');
   draft.innerHTML = '<p>Hi ' + client.merge.firstName + ',</p><p>This is where the email goes. <a href="' + encodeURI(client.defaultPage) + '">Links look like this.</a></p>' +
-    '<p>' + (built.form.nonfundraising ? '[READ MORE]' : '[DONATE]') + '</p><p>Thank you</p>';
+    '<p>' + (shown.form.nonfundraising ? '[READ MORE]' : '[DONATE]') + '</p><p>Thank you</p>';
   const result = EmailEngine.build(client, draft, { page: client.defaultPage, fix: false, toggles: {}, imageUrls: [], imageAlts: [], imageLinks: [], imageWidths: [], imageAligns: [], imageBoxes: [], buttonOverrides: [], linkAmountOff: [] });
   $('frame').srcdoc = EmailEngine.previewDoc(client, result, mode);
 }
