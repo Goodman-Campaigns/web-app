@@ -82,6 +82,7 @@ def make_config(cid, name, like_cfg, facts, cfg):
     c = json.loads(like_cfg)
     pal = build_sb.palette(cfg)
     c['id'], c['name'], c['defaultPage'], c['maxContribution'] = cid, name, facts['page'], None
+    c.pop('templates', None)   # the --like client's non-fundraising version carries its website and address
     ngp = facts.get('platform') == 'ngp'
     if ngp:   # copied from an NGP client: theme.html output, gold (CFG edge) button edges and highlight
         c['platform'], c['output'] = 'ngp', {'mode': 'body', 'theme': 'theme.html'}

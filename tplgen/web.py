@@ -163,7 +163,11 @@ if __name__ == '__main__':
                         'f': sample, 'c': {'accent': '#1C3764', 'second': '#4FB5E6', 'pop': '#E86624'}, 'likeConfig': likes[platform]}
                 try:
                     html, cfg = build(form)
-                    assert ('actblue.com' in html) == (not nonfund) or platform == 'sb', 'donation link check'
+                    # sb and mailchimp templates keep %%PAGE%% tokens, which the builder fills; an NGP theme carries the real link
+                    if platform == 'ngp':
+                        assert ('actblue.com' in html) == (not nonfund), 'donation link check'
+                    else:
+                        assert ('%%PAGE' in html or '%%FPAGE' in html) == (not nonfund), 'donation link tokens'
                     if platform == 'mailchimp':
                         assert 'href="*|UNSUB|*"' in html and 'sb_' not in html and '{%' not in html, 'Mailchimp tags'
                         assert 'sb_' not in json.dumps(cfg['merge']) + cfg.get('plainFooter', ''), 'Mailchimp config'

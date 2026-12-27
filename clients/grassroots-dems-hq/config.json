@@ -1,0 +1,119 @@
+{
+  "id": "grassroots-dems-hq",
+  "name": "Grassroots Democrats HQ",
+  "platform": "sb",
+  "output": {
+    "mode": "document",
+    "template": "template.html"
+  },
+  "defaultPage": "https://secure.actblue.com/donate/gdhq-email",
+  "maxContribution": null,
+  "merge": {
+    "firstName": "{{ sb_first_name or 'Friend' }}",
+    "firstNameSubject": "{{ sb_first_name or 'Friend' }}",
+    "ask": "{{ ask{n} }}"
+  },
+  "prevGiftField": "sb_max_amount_donated",
+  "asks": [
+    {
+      "mult": 1,
+      "min": 10,
+      "max": 50
+    },
+    {
+      "mult": 1.2,
+      "min": 25,
+      "max": 100
+    },
+    {
+      "mult": 1.5,
+      "min": 50,
+      "max": 250
+    },
+    {
+      "mult": 2,
+      "min": 100,
+      "max": 500
+    },
+    {
+      "mult": 3,
+      "min": 250,
+      "max": 1000
+    },
+    {
+      "mult": 5,
+      "min": 500,
+      "max": 2500
+    }
+  ],
+  "refcode": {
+    "mode": "append"
+  },
+  "tokens": {},
+  "typos": {},
+  "rules": [
+    "spaces",
+    "spaceBeforePunct",
+    "spaceAfterPeriod",
+    "spaceAfterComma",
+    "repeatedWord",
+    "doublePeriods",
+    "typos",
+    "smartQuotes",
+    "ctaLink"
+  ],
+  "bodyFontSize": 18,
+  "imageWidth": 600,
+  "buttons": {
+    "single": "DONATE &rarr;",
+    "another": "ANOTHER AMOUNT &rarr;"
+  },
+  "expressDisclaimer": "If you have saved your information with ActBlue Express, your donation will process instantly.",
+  "toggles": [
+    {
+      "id": "logo",
+      "label": "Top logo",
+      "default": true
+    },
+    {
+      "id": "footerbox",
+      "label": "Footer box",
+      "default": true
+    }
+  ],
+  "style": {
+    "ink": "#1B2733",
+    "bar": "#0067A5",
+    "panel": "#EBF3F8",
+    "btnBg": "#0067A5",
+    "btnEdge": "#2F9E55",
+    "btnText": "#FFFFFF",
+    "ghostBg": "#FFFFFF",
+    "ghostBorder": "#0067A5",
+    "ghostText": "#0067A5",
+    "btnFont": "Arial,Helvetica,sans-serif",
+    "btnSize": 16,
+    "btnWeight": 700,
+    "letterSpacing": "0.6px",
+    "hiBg": "#8FD3A6",
+    "hiEdge": "#2F9E55",
+    "hiText": "#1B2733",
+    "ghostEdge": "#2F9E55"
+  },
+  "stack": {
+    "count": 4,
+    "columns": 1,
+    "highlight": 0
+  },
+  "snippets": {},
+  "plainFooter": "Prefer to donate via mail? Address a check to:\nGrassroots Democrats HQ\nc/o Deane &amp; Company\n1700 Tribute Road, Suite 201\nSacramento, CA 95815\n\nPAID FOR BY THE GRASSROOTS DEMOCRATS HQ. CONTRIBUTIONS ARE NOT TAX DEDUCTIBLE. NOT AUTHORIZED BY ANY CANDIDATE OR CANDIDATE-ENDORSED COMMITTEE. FEDERAL ID C00707091.\n\nIf you believe you received this message in error or wish to no longer receive email from us, please click here: {{ sb_unsubscribe }}.",
+  "templates": [
+    {
+      "id": "nonfundraising",
+      "name": "Non-fundraising",
+      "template": "template-nonfundraising.html",
+      "website": "https://grassrootsdems.org",
+      "plainFooter": "Grassroots Democrats HQ\nc/o Deane &amp; Company\n1700 Tribute Road, Suite 201\nSacramento, CA 95815\n\nPAID FOR BY THE GRASSROOTS DEMOCRATS HQ. CONTRIBUTIONS ARE NOT TAX DEDUCTIBLE. NOT AUTHORIZED BY ANY CANDIDATE OR CANDIDATE-ENDORSED COMMITTEE. FEDERAL ID C00707091.\n\nIf you believe you received this message in error or wish to no longer receive email from us, please click here: {{ sb_unsubscribe }}."
+    }
+  ]
+}

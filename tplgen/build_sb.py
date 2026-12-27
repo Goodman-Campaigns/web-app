@@ -55,6 +55,7 @@ CFG = {
     'montana': dict(accent='#0C3471', link='#0C3471', edge='#5B9BD5', footer='postcard', box_edge='#5B9BD5', dark_btn='#BDE5FD', dark_ink='#06183A', strip='the Montana Democratic Party', head='Support Montana Democrats', logo_w=280, no_top_strip=True),
     'jacobson': dict(accent='#2F5291', link='#1F5FBF', edge='#4FB5E6', footer='medallion', box_edge='#4FB5E6', dark_btn='#8FB1EA', dark_ink='#0E1A33', strip='Friends of Jenna S Jacobson', head='Support Jenna', logo_w=280, no_top_strip=True),
     'dubuclet': dict(accent='#023D5B', link='#1F5FBF', edge='#F57E9B', footer='chicagoflag', box_edge='#F57E9B', dark_btn='#F7A1B6', dark_ink='#2A0A17', strip='Friends of Kim du Buclet', head='Join Our Team', logo_w=330, no_top_strip=True),
+    'grassroots-dems-hq': dict(accent='#0067A5', link='#0067A5', edge='#2F9E55', footer='bluewave', box_edge='#2F9E55', dark_btn='#8FB8DE', dark_ink='#061A2E', strip='Grassroots Democrats HQ', head='Powering the Blue Wave', logo_w=150, no_top_strip=False),
     'matt': dict(accent='#243E83', strip='Matt for Denver', head='Stand with Matt', logo_w=320, footer='matched'),
     'berman': dict(accent='#1C3764', logo_w=260, dark_btn='#84B1D8', footer='badge'),
     'crowley': dict(accent='#2E3690', logo_w=300, dark_btn='#8AC2E4'),
