@@ -29,7 +29,7 @@ STRUCTURES = {
     'chicagoflag': {'footer': 'chicagoflag'},
 }
 PHOTO_ON_TOP = ('postcard', 'bluewave')     # a wide photo across the top of the box (`footer_image`)
-NEEDS_PHOTO = PHOTO_ON_TOP + ('chicagoflag',)
+NEEDS_PHOTO = PHOTO_ON_TOP + ('medallion', 'chicagoflag')
 # build() skips its "no Berman text left over" check for this id; a real client in Racine would trip it
 BUILD_ID = 'berman'
 

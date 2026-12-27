@@ -11,11 +11,13 @@ const LAYOUTS = [
   ['medallion', 'Medallion'], ['calm', 'Calm card'], ['rally', 'Rally card'], ['banner', 'Banner'], ['sticker', 'Sticker'],
   ['postcard', 'Postcard'], ['bluewave', 'Photo and slogan'], ['chicagoflag', 'Chicago flag']
 ];
-const NEEDS_PHOTO = ['postcard', 'bluewave', 'chicagoflag'];
-const KEEP = ['unsub_text', 'top_unsub', 'amounts', 'monthly'];   // fields with a usual value
+const NEEDS_PHOTO = ['medallion', 'postcard', 'bluewave', 'chicagoflag'];
+const KEEP = ['unsub_text', 'top_unsub'];   // fields with a usual value
 
 let layout = 'classic', mode = 'light', editing = null, own = null, timer = null, built = null, builtFor = '';   // own: a built-in template being edited
-let repo = {}, repoIds = [], saved = [], likes = {}, python = null;
+let repo = {}, repoIds = [], saved = [], likes = {}, python = null, builds = 0;
+const STAND_INS = { page: 'https://secure.actblue.com/donate/x', logo: 'https://example.org/logo.png', headshot: 'https://example.org/photo.png',
+  website: 'https://example.org', bio: 'Bio', paid_for: 'Paid for by' };
 let roster = null, waiting = [];
 const clientKey = n => (window.EBRoster ? EBRoster.norm(n) : String(n || '').toLowerCase());
 
@@ -80,6 +82,7 @@ function clearFields() {
   document.querySelectorAll('[data-f]').forEach(i => { if (!KEEP.includes(i.dataset.f)) i.value = ''; });
   $('wide_photo').checked = false;
   $('logo_w').value = 260;
+  buttonEdits = {}; buttonShape = '';
 }
 
 function syncSwatches() {
@@ -142,13 +145,119 @@ const sketch = id => `<svg viewBox="0 0 100 92" aria-hidden="true">${SKETCHES[id
 function paintSketches() {
   const hex = id => (/^#[0-9a-f]{6}$/i.test($(id).value.trim()) ? $(id).value.trim() : '');
   const main = hex('accent') || '#1C3764', second = hex('second') || main;
-  [['--sk-a', main], ['--sk-b', second], ['--sk-p', hex('pop') || second]].forEach(([k, v]) => $('layouts').style.setProperty(k, v));
+  [['--sk-a', main], ['--sk-b', second], ['--sk-p', hex('pop') || second]].forEach(([k, v]) => $('layoutCard').style.setProperty(k, v));
+}
+
+/* ---------- what is what ---------- */
+/* the picked layout drawn large, with each part named after the field that fills it.
+ * A label is [name, x, y on the drawing, height of its leader if not y]. */
+const WIDE_PHOTO = ['postcard', 'bluewave'];                // a group photo across the top, not a headshot
+const PARTS = {
+  classic: [['photo', 59, 16], ['HEADING', 66, 30.7], ['BIO', 82, 38], ['BUTTONS', 88, 62]],
+  side: [['HEADING', 28, 16, 11], ['photo', 88, 22], ['BIO', 59, 30, 35], ['BUTTONS', 88, 53]],
+  framed: [['photo', 24, 9, 6], ['HEADING', 73, 17.7], ['BIO', 87, 38], ['BUTTONS', 87, 66]],
+  amounts: [['photo', 59, 21], ['HEADING', 66, 35.7], ['BIO', 82, 43], ['BUTTONS', 88, 62]],
+  badge: [['HEADING', 41, 11.7], ['NAME', 73, 27], ['BIO', 86, 36], ['photo', 30, 45, 46], ['BUTTONS', 88, 65]],
+  medallion: [['photo', 63, 16], ['HEADING', 68, 40.5], ['BIO', 86, 50], ['BUTTONS', 90, 71]],
+  calm: [['photo', 24, 9, 6], ['HEADING', 67, 18.8, 17], ['BIO', 86, 36], ['BUTTONS', 88, 62]],
+  banner: [['HEADING', 30, 13, 6], ['photo', 87, 18], ['BIO', 86, 43], ['BUTTONS', 88, 62]],
+  rally: [['photo', 28, 7, 4], ['TITLE', 68, 20.2], ['NAME', 84, 28.5], ['HEADLINE', 55, 47], ['POINTS', 48, 60], ['BUTTONS', 87, 81]],
+  sticker: [['photo', 60, 17], ['HEADING', 67, 38.7], ['BIO', 82, 46], ['BUTTONS', 87, 68]],
+  postcard: [['photo', 92, 21], ['HEADING', 68, 45.5], ['BIO', 86, 54], ['BUTTONS', 88, 75]],
+  bluewave: [['photo', 93, 18], ['HEADING', 68, 40], ['BIO', 86, 54], ['BUTTONS', 88, 75]],
+  chicagoflag: [['photo', 23, 17, 13], ['HEADING', 74, 26], ['BIO', 88, 33], ['BUTTONS', 89, 60]]
+};
+function labelMap(id) {
+  const tag = (name, x, y, at = y) => `<polyline points="${x},${y} ${x},${at} 104,${at}" style="fill:none;stroke:#E8590C;stroke-width:.6"/>` +
+    dot(x, y, 1.1, '#E8590C') + `<text x="106" y="${at + 1.7}" style="fill:var(--ink);font:700 4.8px Arial">${name}</text>`;
+  const top = 24;                                           // the box sits under the header
+  const photoName = WIDE_PHOTO.includes(id) ? 'GROUP PHOTO' : 'HEADSHOT';
+  return `<svg viewBox="0 0 156 143" role="img" aria-label="What goes where">` +
+    box(0, 0, 100, 143, '#FFFFFF', 2) + bar(22, 3, 56) + box(30, 8, 40, 11, '#D3DAE5', 2) +
+    `<g transform="translate(0 ${top})">${SKETCHES[id]()}</g>` +
+    bar(30, 119, 40, INK, 2) + bar(36, 123.5, 28) + bar(40, 127, 20) + box(30, 131, 40, 6, '#FFFFFF', .5, '#8A94A6', .5) + bar(36, 133, 28) + bar(24, 139.5, 52, LINE, 1.6) +
+    tag('LINE ABOVE LOGO', 78, 4) + tag('LOGO', 70, 13.5) + PARTS[id].map(([n, x, y, at]) => tag(n === 'photo' ? photoName : n, x, y + top, (at === undefined ? y : at) + top)).join('') +
+    tag('MAIL-A-CHECK', 70, 120) + tag('ADDRESS', 64, 126) + tag('PAID-FOR LINE', 70, 134) + tag('UNSUBSCRIBE', 76, 140.3) + '</svg>';
+}
+
+/* ---------- buttons ---------- */
+/* The footer's donate buttons are read out of the finished template, so every layout gets the same editor.
+ * buttonEdits[layout][n] = { text, amount, monthly } for the nth button, only where something was changed. */
+let buttonEdits = {}, buttonShape = '';
+const LINK = /(<a\b[^>]*?\shref=")([^"]*)("[^>]*>)([\s\S]*?)(<\/a>)/g;
+const unescapeHtml = s => { const t = document.createElement('textarea'); t.innerHTML = s; return t.value; };
+const escapeHtml = s => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/[^\x00-\x7F]/gu, c => '&#' + c.codePointAt(0) + ';');
+
+function readButton(href, inner, page) {
+  const token = href.match(/^%%(F?PAGE)(?:\|([^%]*))?%%$/);
+  if (!token && href.split('?')[0] !== page) return null;
+  const label = inner.match(/^((?:\s*<[^>]+>)*\s*)([^<]*)/);   // the words, past any opening tags
+  const tail = label[2].match(/(?:\s|&nbsp;|&rarr;|\u2192)*$/)[0];       // the arrow stays where it is
+  const words = label[2].slice(0, label[2].length - tail.length);
+  if (!words) return null;                                     // a linked picture, not a button
+  const params = token ? token[2] || '' : href.split('?')[1] || '';
+  return { token: token && token[1], lead: label[1], words, rest: inner.slice(label[1].length + words.length), params,
+    text: unescapeHtml(words), amount: (params.match(/amount=(\d+)/) || [])[1] || '', monthly: /recurring=1/.test(params) };
+}
+
+function buttonsIn(html, page) {
+  return Array.from(html.matchAll(LINK)).map(m => readButton(m[2], m[4], page)).filter(Boolean);
+}
+
+function applyButtons(html, page, edits) {
+  let n = 0;
+  return html.replace(LINK, (all, open, href, mid, inner, close) => {
+    const b = readButton(href, inner, page);
+    if (!b) return all;
+    const e = edits[n++];
+    if (!e) return all;
+    const sep = b.params.includes('&amp;') ? '&amp;' : '&';
+    const query = [e.amount ? 'amount=' + e.amount : '', e.monthly ? 'recurring=1' : ''].concat(b.params.split(/&amp;|&/).filter(p => p && !/^(amount|recurring)=/.test(p))).filter(Boolean).join(sep);
+    const to = b.token ? '%%' + b.token + (query ? '|' + query : '') + '%%' : href.split('?')[0] + (query ? '?' + query : '');
+    const words = e.text.trim() && e.text !== b.text ? escapeHtml(e.text.trim()) : b.words;
+    return open + to + mid + b.lead + words + b.rest + close;
+  });
+}
+
+function renderButtons(list) {
+  const edits = buttonEdits[layout] = buttonEdits[layout] || {};
+  const shape = layout + JSON.stringify(list.map(b => [b.text, b.amount, b.monthly]));
+  if (shape === buttonShape) return;                           // leave the fields alone while someone is typing in them
+  buttonShape = shape;
+  const box_ = $('buttons');
+  box_.innerHTML = '';
+  list.forEach((b, i) => {
+    const now = Object.assign({ text: b.text, amount: b.amount, monthly: b.monthly }, edits[i]);
+    const row = document.createElement('div'); row.className = 'row btnrow';
+    row.innerHTML = `<div class="words"><label for="btn${i}">Button ${i + 1}</label><input type="text" id="btn${i}" /></div>` +
+      `<div class="amt"><label for="amt${i}">Amount</label><input type="text" id="amt${i}" inputmode="numeric" /></div>` +
+      `<label class="mo"><input type="checkbox" /> Monthly</label>`;
+    const [words, amount, monthly] = row.querySelectorAll('input');
+    words.value = now.text; amount.value = now.amount; monthly.checked = now.monthly;
+    let was = now.amount;
+    const changed = () => {
+      const e = { text: words.value, amount: amount.value.replace(/\D/g, ''), monthly: monthly.checked };
+      if (e.text === b.text && e.amount === b.amount && e.monthly === b.monthly) delete edits[i]; else edits[i] = e;
+      schedule();
+    };
+    amount.addEventListener('input', () => {                    // "$25" in the wording follows the amount
+      const to = amount.value.replace(/\D/g, '');
+      if (was && to) { words.value = words.value.replace(new RegExp('\\$' + was + '(?!\\d)'), '$' + to); was = to; }
+      changed();
+    });
+    words.addEventListener('input', changed);
+    monthly.addEventListener('change', changed);
+    box_.appendChild(row);
+  });
 }
 
 function setLayout(id) {
   layout = id;
   document.querySelectorAll('#layouts button').forEach(b => { b.classList.toggle('on', b.dataset.id === id); b.setAttribute('aria-pressed', b.dataset.id === id ? 'true' : 'false'); });
   document.querySelectorAll('[data-only]').forEach(n => n.classList.toggle('hidden', !n.dataset.only.split(' ').includes(id)));
+  $('map').innerHTML = labelMap(id);
+  $('photoLabel').textContent = WIDE_PHOTO.includes(id) ? 'Group photo link' : 'Headshot link';
+  $('headshot').placeholder = NEEDS_PHOTO.includes(id) ? '' : 'Left blank, the logo goes here';
 }
 
 /* what can be read back out of a client's current template, so a new one does not start blank */
@@ -337,6 +446,7 @@ function editSaved(row) {
   $('kind').value = row.fundraising ? 'fund' : 'non';
   $('platform').value = platformOf(row);
   fill(form);
+  buttonEdits[layout] = JSON.parse(JSON.stringify(form.buttons || {}));
   renderCurrent();
   schedule();
 }
@@ -407,20 +517,25 @@ function buildOwn() {
 
 async function build() {
   if (own) return buildOwn();
-  const form = readForm(), key = JSON.stringify(form);
+  const form = readForm(), key = JSON.stringify([form, buttonEdits[layout]]);
   if (key === builtFor) return;
+  const turn = ++builds;
   const need = [['page', 'ActBlue page'], ['logo', 'logo link'], ['bio', 'bio'], ['paid_for', 'paid-for line']].filter(([k]) => !form.f[k].trim()).map(x => x[1]);
   if (form.nonfundraising && !form.f.website.trim()) need.push('website');
   if (NEEDS_PHOTO.includes(form.structure) && !form.f.headshot.trim()) need.push('photo link');
   if (!form.name) need.unshift('client name');
-  if (need.length) { built = null; builtFor = ''; $('frame').srcdoc = ''; say('Still needed: ' + need.join(', ') + '.'); return; }
+  if (need.length) { built = null; builtFor = ''; $('frame').srcdoc = ''; say('Still needed: ' + need.join(', ') + '.'); }
   try {
-    say('Building…');
+    if (!need.length) say('Building…');
     const web = await generator();
-    form.likeConfig = likes[form.platform];
-    const out = JSON.parse(web.build_json(JSON.stringify(form)));
-    delete form.likeConfig;
-    built = { form, html: out.html, config: out.config };
+    if (turn !== builds) return;                               // the form moved on while Python was loading
+    const facts = Object.assign({}, form.f);
+    Object.entries(STAND_INS).forEach(([k, v]) => { if (need.length && !facts[k].trim()) facts[k] = v; });
+    const out = JSON.parse(web.build_json(JSON.stringify(Object.assign({}, form, { name: form.name || 'Client', f: facts, likeConfig: likes[form.platform] }))));
+    const page = facts.page.trim().split('?')[0];
+    renderButtons(buttonsIn(out.html, page));
+    if (need.length) return;
+    built = { form, html: applyButtons(out.html, page, buttonEdits[layout]), config: out.config };
     builtFor = key;
     preview();
     say('');
@@ -512,7 +627,7 @@ async function save() {
   const taken = repo[built.form.cid] ? ['Fundraising'].concat((repo[built.form.cid].templates || []).map(t => t.name)) : [];
   if (taken.some(n => n.toLowerCase() === name.toLowerCase())) { say('This client already has a template with that name.', true); return; }
   const row = { client_id: built.form.cid, client_name: built.form.name, platform: storedPlatform(built.form.platform), name,
-    fundraising: !built.form.nonfundraising, form: { structure: built.form.structure, f: built.form.f, c: built.form.c },
+    fundraising: !built.form.nonfundraising, form: { structure: built.form.structure, f: built.form.f, c: built.form.c, buttons: buttonEdits[built.form.structure] || {} },
     config: built.config, html: built.html };
   try {
     $('save').disabled = true;
