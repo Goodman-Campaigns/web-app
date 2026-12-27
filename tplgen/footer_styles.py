@@ -344,6 +344,50 @@ def postcard(s, f, pal, ink, edge='#5B9BD5'):
     return _place(s, box, css)
 
 
+def bluewave(s, f, pal, ink, edge='#2F9E55'):
+    """The client's group photo (`footer_image`), their slogan on a solid brand-color band with a thin `edge` stripe under it,
+    then the bio on a pale tint and two buttons ($35 once, and a $15 monthly filled in a darker shade of `edge`)."""
+    acc, page = pal['acc'], f['page']
+    tint, go, dark = '#EDF5FB', '#1F7A43', '#0F1D2C'   # panel behind the bio, the monthly button, and the panel in dark mode
+
+    def cell(inner, pad, cls, bg, extra=''):
+        return f'<tr><td class="{cls}" align="center" bgcolor="{bg}" style="background-color:{bg};padding:{pad};text-align:center;{extra}">{inner}</td></tr>'
+
+    def button(label, query, bg, fg, line, cls):
+        return (f'<table border="0" cellpadding="0" cellspacing="0" role="presentation" width="100%" class="footer-btn-solid bw-btns" style="border-collapse:separate !important;border-spacing:0;">'
+                f'<tr><td align="center" class="{cls}" bgcolor="{bg}" style="background-color:{bg};border:2px solid {line};border-radius:6px;padding:13px 2px;">'
+                f'<a class="button-link" href="{page}?{query}" target="_blank" style="display:block;font-family:{SANS};font-size:15px;line-height:20px;mso-line-height-rule:exactly;'
+                f'font-weight:700;letter-spacing:0.6px;text-align:center;color:{fg};text-decoration:none;">{label}</a></td></tr></table>')
+
+    photo = (f'<a href="{page}" target="_blank"><img alt="{f["org"]} volunteers" src="{f["footer_image"]}" width="592" '
+             'style="display:block;width:100%;max-width:100%;height:auto;border:0;outline:none;border-radius:10px 10px 0 0;" /></a>')
+    head = (f'<span class="bw-head" style="font-family:{SANS};font-size:21px;line-height:1.3;mso-line-height-rule:exactly;font-weight:700;letter-spacing:2px;color:#FFFFFF;">{f["head"].upper()}</span>')
+    bio = (f'<span class="bw-ink" style="font-family:{SANS};font-size:16px;line-height:1.6;mso-line-height-rule:exactly;color:{ink};">' + '<br />\n<br />\n'.join(f['bio']) + '</span>')
+    pair = ('<table border="0" cellpadding="0" cellspacing="0" role="presentation" width="100%"><tr>'
+            f'<td width="50%" valign="top" style="padding:0 6px 0 0;">{button("DONATE $35 ONCE", "amount=35", "#FFFFFF", acc, acc, "bw-once")}</td>'
+            f'<td width="50%" valign="top" style="padding:0 0 0 6px;">{button("DONATE $15 MONTHLY", "amount=15&recurring=1", go, "#FFFFFF", go, "bw-month")}</td>'
+            '</tr></table>')
+    # nonfundraising.py removes the row marked "button-row"
+    card = ('<table border="0" cellpadding="0" cellspacing="0" role="presentation" width="100%" style="border-collapse:separate !important;border-spacing:0;">'
+            + cell(photo, '0', 'footer-panel-cell', '#FFFFFF', 'font-size:0;line-height:0;')
+            + cell(head, '15px 16px', 'bw-band', acc)
+            + f'<tr><td class="bw-stripe" height="5" bgcolor="{edge}" style="height:5px;font-size:5px;line-height:5px;mso-line-height-rule:exactly;background-color:{edge};">&nbsp;</td></tr>'
+            + cell(bio, '22px 28px 20px', 'bw-tint', tint)
+            + f'<tr class="button-row"><td class="bw-tint" bgcolor="{tint}" style="background-color:{tint};padding:0 22px 6px;">{pair}</td></tr>'
+            + cell('&nbsp;', '0', 'bw-tint', tint, 'height:18px;font-size:18px;line-height:18px;border-radius:0 0 10px 10px;')
+            + '</table>')
+    box = ('<table border="0" cellpadding="0" cellspacing="0" class="footer-panel" role="presentation" width="100%" style="border-collapse:separate !important;border-spacing:0;background-color:#FFFFFF;">'
+           f'<tbody><tr><td class="footer-panel-cell" bgcolor="#FFFFFF" style="background-color:#FFFFFF;padding:24px 4px 14px;">{card}</td></tr></tbody></table>')
+    css = ('\t/* bluewave footer box */\n'
+           '\t@media screen and (max-width:420px) { .footer-band .bw-head { font-size:17px !important;letter-spacing:1px !important; } .footer-band .bw-btns a { font-size:12px !important;letter-spacing:0 !important; } }\n'
+           + _dark([('.footer-panel, .footer-band .footer-panel-cell', 'background-color:#11161D !important;'), ('.bw-tint', f'background-color:{dark} !important;'),
+                    ('.bw-band', f'background-color:{acc} !important;'), ('.bw-stripe', f'background-color:{edge} !important;'), ('.bw-ink', 'color:#FFFFFF !important;'),
+                    ('.bw-btns td.bw-once', 'background-color:#16283B !important;border-color:#8FB8DE !important;'),
+                    ('.bw-btns td.bw-month', f'background-color:{go} !important;border-color:{go} !important;'),
+                    ('.bw-btns td.bw-once a', 'color:#FFFFFF !important;'), ('.bw-btns td.bw-month a', 'color:#FFFFFF !important;')]))
+    return _place(s, box, css)
+
+
 def medallion(s, f, pal, ink, edge='#4FB5E6'):
     """No box: round headshot between two thin lines, spaced caps heading, the bio and four outlined buttons."""
     acc, page = pal['acc'], f['page']
