@@ -25,7 +25,8 @@
   button.ghost { background: transparent; color: var(--ink); border-color: var(--line); font-weight: 400; }
   button.small { padding: 4px 10px; font-size: 12px; }
   #layouts { display: grid; grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); gap: 8px; }
-  #layouts button { background: transparent; color: var(--ink); border-color: var(--line); text-align: left; font-weight: 700; }
+  #layouts button { display: flex; flex-direction: column; justify-content: flex-start; gap: 6px; padding: 6px; background: transparent; color: var(--ink); border-color: var(--line); text-align: center; font-weight: 700; }
+  #layouts svg { display: block; width: 100%; height: auto; background: #fff; border: 1px solid var(--line); border-radius: 4px; }
   #layouts button.on { border: 2px solid var(--accent); }
   .color { display: flex; gap: 6px; align-items: center; }
   .color input[type=color] { width: 46px; height: 36px; padding: 0; border: 1px solid var(--line); border-radius: 6px; background: none; flex: none; }
