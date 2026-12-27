@@ -68,10 +68,6 @@
     </div>
     <div id="editor" class="hidden"></div>
     <div class="card new-only">
-      <h2>Layout</h2>
-      <div id="layouts"></div>
-    </div>
-    <div class="card new-only">
       <h2>Links and pictures</h2>
       <label for="page">ActBlue page</label><input type="url" id="page" data-f="page" />
       <label for="website">Website</label><input type="url" id="website" data-f="website" />
@@ -81,7 +77,16 @@
       </div>
       <label for="headshot">Photo link</label><input type="url" id="headshot" data-f="headshot" />
       <label><input type="checkbox" id="wide_photo" data-c="wide_photo" /> Wide photo</label>
-      <div data-only="badge"><label for="badge_icon">Badge icon link</label><input type="url" id="badge_icon" data-f="badge_icon" /></div>
+    </div>
+    <div class="card new-only">
+      <h2>Footer</h2>
+      <label for="head">Heading</label><input type="text" id="head" data-f="head" />
+      <label for="bio">Bio</label><textarea id="bio" data-f="bio" style="min-height:130px"></textarea>
+      <label for="mail_intro">Mail-a-check line</label><input type="text" id="mail_intro" data-f="mail_intro" />
+      <label for="address">Mailing address</label><textarea id="address" data-f="address"></textarea>
+      <label for="paid_for">Paid-for line</label><textarea id="paid_for" data-f="paid_for" style="min-height:44px"></textarea>
+      <label for="unsub_text">Unsubscribe sentence</label><input type="text" id="unsub_text" data-f="unsub_text" value="To unsubscribe from future communications, please click" />
+      <label for="top_unsub">Line above the logo</label><input type="text" id="top_unsub" data-f="top_unsub" value="To unsubscribe from future communications, please click" />
     </div>
     <div class="card new-only">
       <h2>Colors</h2>
@@ -94,15 +99,9 @@
       <div id="logoFileRow" class="hidden"><label for="logoFile">Logo file</label><input type="file" id="logoFile" accept="image/*" /></div>
     </div>
     <div class="card new-only">
-      <h2>Footer</h2>
-      <label for="head">Heading</label><input type="text" id="head" data-f="head" />
-      <label for="bio">Bio</label><textarea id="bio" data-f="bio" style="min-height:130px"></textarea>
-      <label for="signoff">Sign-off name</label><input type="text" id="signoff" data-f="signoff" />
-      <label for="mail_intro">Mail-a-check line</label><input type="text" id="mail_intro" data-f="mail_intro" />
-      <label for="address">Mailing address</label><textarea id="address" data-f="address"></textarea>
-      <label for="paid_for">Paid-for line</label><textarea id="paid_for" data-f="paid_for" style="min-height:44px"></textarea>
-      <label for="unsub_text">Unsubscribe sentence</label><input type="text" id="unsub_text" data-f="unsub_text" value="To unsubscribe from future communications, please click" />
-      <label for="top_unsub">Line above the logo</label><input type="text" id="top_unsub" data-f="top_unsub" value="To unsubscribe from future communications, please click" />
+      <h2>Layout</h2>
+      <div id="layouts"></div>
+      <div data-only="badge"><label for="signoff">Name on the badge</label><input type="text" id="signoff" data-f="signoff" /><label for="badge_icon">Badge icon link</label><input type="url" id="badge_icon" data-f="badge_icon" /></div>
       <div data-only="amounts side">
         <label for="amounts">Button amounts</label><input type="text" id="amounts" data-f="amounts" value="15, 35, 50" />
         <label for="monthly">Monthly button</label><input type="text" id="monthly" data-f="monthly" value="Donate monthly" />

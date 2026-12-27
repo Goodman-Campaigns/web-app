@@ -8,8 +8,10 @@ const PYODIDE = 'https://cdn.jsdelivr.net/pyodide/v0.27.7/full/';
 const GEN_FILES = ['build_sb.py', 'footer_styles.py', 'looks.py', 'caps.py', 'add_client.py', 'sb_nonfundraising.py', 'web.py'];
 const LAYOUTS = [
   ['classic', 'Centered'], ['side', 'Side photo'], ['framed', 'Framed'], ['amounts', 'Amount buttons'], ['badge', 'ID badge'],
-  ['medallion', 'Medallion'], ['calm', 'Calm card'], ['rally', 'Rally card'], ['banner', 'Banner'], ['sticker', 'Sticker']
+  ['medallion', 'Medallion'], ['calm', 'Calm card'], ['rally', 'Rally card'], ['banner', 'Banner'], ['sticker', 'Sticker'],
+  ['postcard', 'Postcard'], ['bluewave', 'Photo and slogan'], ['chicagoflag', 'Chicago flag']
 ];
+const NEEDS_PHOTO = ['postcard', 'bluewave', 'chicagoflag'];
 const KEEP = ['unsub_text', 'top_unsub', 'amounts', 'monthly'];   // fields with a usual value
 
 let layout = 'classic', mode = 'light', editing = null, own = null, timer = null, built = null, builtFor = '';   // own: a built-in template being edited
@@ -351,6 +353,7 @@ async function build() {
   if (key === builtFor) return;
   const need = [['page', 'ActBlue page'], ['logo', 'logo link'], ['bio', 'bio'], ['paid_for', 'paid-for line']].filter(([k]) => !form.f[k].trim()).map(x => x[1]);
   if (form.nonfundraising && !form.f.website.trim()) need.push('website');
+  if (NEEDS_PHOTO.includes(form.structure) && !form.f.headshot.trim()) need.push('photo link');
   if (!form.name) need.unshift('client name');
   if (need.length) { built = null; builtFor = ''; $('frame').srcdoc = ''; say('Still needed: ' + need.join(', ') + '.'); return; }
   try {

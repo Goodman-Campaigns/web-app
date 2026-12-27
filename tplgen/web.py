@@ -24,7 +24,12 @@ STRUCTURES = {
     'banner': {'look': 'cool', 'card': 'banner'},
     'rally': {'look': 'cool', 'card': 'rally'},
     'sticker': {'look': 'sticker'},
+    'postcard': {'footer': 'postcard'},
+    'bluewave': {'footer': 'bluewave'},
+    'chicagoflag': {'footer': 'chicagoflag'},
 }
+PHOTO_ON_TOP = ('postcard', 'bluewave')     # a wide photo across the top of the box (`footer_image`)
+NEEDS_PHOTO = PHOTO_ON_TOP + ('chicagoflag',)
 # build() skips its "no Berman text left over" check for this id; a real client in Racine would trip it
 BUILD_ID = 'berman'
 
@@ -57,6 +62,8 @@ def facts_for(form, safe):
     }
     if ngp:
         f['platform'] = 'ngp'
+    if form['structure'] in PHOTO_ON_TOP:
+        f['footer_image'] = f['headshot']
     f['amounts'] = [int(a) for a in re.findall(r'\d+', v.get('amounts') or '')] or [15, 35, 50]
     f['monthly'] = safe(v.get('monthly') or 'Donate monthly') + ' &rarr;'
     if v.get('emphasis') and not form.get('nonfundraising'):
@@ -79,7 +86,7 @@ def cfg_for(form):
         c['edge'] = second
         if form['structure'] != 'badge':   # the badge box has a header band, not a thin rule
             c['footer_rule'] = second
-        if form['structure'] in ('framed', 'medallion'):   # only these layouts take a box edge color
+        if form['structure'] in ('framed', 'medallion', 'postcard', 'bluewave', 'chicagoflag'):   # only these layouts take a box edge color
             c['box_edge'] = second
         if form['structure'] == 'side':
             c['stripe'] = second
@@ -112,6 +119,8 @@ def build(form):
         assert str(form['f'].get(key) or '').strip(), 'Fill in: ' + key.replace('_', ' ')
     if form.get('nonfundraising'):
         assert (form['f'].get('website') or '').strip(), 'Fill in: website'
+    if form['structure'] in NEEDS_PHOTO:
+        assert (form['f'].get('headshot') or '').strip(), 'Fill in: photo link'
     f, c = facts_for(form, esc), cfg_for(form)
     build_sb.FACTS[BUILD_ID], build_sb.CFG[BUILD_ID] = f, c
     build_sb.ART['steth'] = (form['f'].get('badge_icon') or '').strip()
