@@ -73,6 +73,7 @@ function fill(values) {
     if (i.type === 'checkbox') i.checked = !!values.c[i.dataset.c]; else i.value = values.c[i.dataset.c];
   });
   syncSwatches();
+  paintSketches();
 }
 
 function clearFields() {
@@ -86,6 +87,62 @@ function syncSwatches() {
     const v = $(sw.dataset.for).value.trim();
     if (/^#[0-9a-f]{6}$/i.test(v)) sw.value = v.toLowerCase();
   });
+}
+
+/* ---------- layout sketches ---------- */
+/* a small drawing of each footer box, in the client's colors: what goes where, not the real thing */
+const INK = '#1B2733', LINE = '#AEB7C4', A = 'var(--sk-a)', B = 'var(--sk-b)', P = 'var(--sk-p)';
+const box = (x, y, w, h, fill, rx = 1.5, stroke = 'none', width = 0) =>
+  `<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="${rx}" style="fill:${fill};stroke:${stroke};stroke-width:${width}"/>`;
+const bar = (x, y, w, fill = LINE, h = 2.2) => box(x, y, w, h, fill, h / 3);
+const dot = (x, y, r, fill, stroke = 'none') => `<circle cx="${x}" cy="${y}" r="${r}" style="fill:${fill};stroke:${stroke};stroke-width:1.2"/>`;
+const person = (x, y, w, h) => dot(x + w / 2, y + h * .38, Math.min(w, h) * .18, '#8A94A6') +
+  `<ellipse cx="${x + w / 2}" cy="${y + h * .8}" rx="${Math.min(w, h) * .32}" ry="${h * .17}" style="fill:#8A94A6"/>`;
+const photo = (x, y, w, h, rx = 1.5, stroke = 'none') => box(x, y, w, h, '#D3DAE5', rx, stroke, 1.2) + person(x, y, w, h);
+const face = (x, y, r, ring = 'none') => dot(x, y, r, '#D3DAE5', ring) + person(x - r, y - r, r * 2, r * 2);
+const solid = (x, y, w, fill = A) => box(x, y, w, 7, fill);
+const ghost = (x, y, w, edge = B) => box(x, y, w, 7, '#FFFFFF', 1.5, A, .7) + bar(x + .4, y + 6, w - .8, edge, 1.1);
+const row = (n, x, y, w, draw) => Array.from({ length: n }, (_, i) => draw(x + i * (w / n + (n > 1 ? 2 / (n - 1) : 0)), y, w / n - 2 * (n > 1 ? 1 : 0), i)).join('');
+const stars = (x, y, n, fill) => Array.from({ length: n }, (_, i) => `<text x="${x + i * 6}" y="${y}" style="fill:${fill};font:700 6px Arial">&#9733;</text>`).join('');
+const spaced = (x, y, fill) => Array.from({ length: 6 }, (_, i) => bar(x + i * 6, y, 4, fill, 3)).join('');
+
+const SKETCHES = {
+  classic: () => box(6, 3, 88, 85, '#EDEFF3') + bar(6, 3, 88, B, 1.6) + face(50, 16, 9) + bar(34, 29, 32, INK, 3.4) + bar(18, 36, 64) + bar(28, 41, 44) +
+    row(3, 12, 48, 76, ghost) + solid(12, 59, 76) + ghost(12, 70, 76),
+  side: () => box(6, 8, 88, 66, '#FFFFFF', 2, '#D9E0E8', .8) + box(6, 8, 2.5, 66, B, 0) + bar(13, 15, 30, INK, 3.4) + bar(13, 23, 46) + bar(13, 28, 46) + bar(13, 33, 30) +
+    photo(64, 14, 24, 24) + row(3, 13, 46, 75, (x, y, w, i) => (i === 1 ? solid(x, y, w) : ghost(x, y, w))) + solid(13, 58, 75),
+  framed: () => box(7, 3, 86, 85, '#FFFFFF', 1, A, 1.4) + photo(13, 9, 22, 22) + bar(40, 16, 34, INK, 3.4) + bar(40, 23, 12, B, 1.4) + bar(13, 37, 74) + bar(13, 42, 44) +
+    row(2, 13, 49, 74, ghost) + row(2, 13, 60, 74, ghost) + solid(13, 71, 74),
+  amounts: () => box(6, 8, 88, 70, '#EDEFF3') + bar(6, 8, 88, B, 1.6) + face(50, 21, 9) + bar(34, 34, 32, INK, 3.4) + bar(18, 41, 64) + bar(28, 46, 44) +
+    row(3, 12, 54, 76, ghost) + solid(12, 65, 76),
+  badge: () => box(6, 6, 88, 78, '#E2E6EB', 4) + box(6, 6, 88, 11, A, 3) + bar(11, 10.5, 30, '#FFFFFF', 2.4) +
+    `<path d="M13 46V31a10 10 0 0 1 20 0v15z" style="fill:#D3DAE5;stroke:#FFFFFF;stroke-width:1.6"/>` + person(13, 24, 20, 22) +
+    bar(39, 25, 34, INK, 4.5) + bar(39, 34, 47) + bar(39, 39, 40) + bar(12, 51, 40) + row(2, 12, 57, 76, (x, y, w) => solid(x, y, w)) + ghost(12, 69, 76, A),
+  medallion: () => bar(8, 19, 26, B, 1) + bar(66, 19, 26, B, 1) + face(50, 19, 13) + spaced(33, 39, INK) + bar(14, 49, 72) + bar(14, 54, 72) + bar(14, 59, 30) +
+    row(4, 10, 68, 80, ghost),
+  calm: () => box(6, 3, 88, 85, 'color-mix(in srgb, var(--sk-b) 9%, white)', 4) + photo(12, 9, 20, 20, 5) + bar(37, 17, 30, A, 3.6) + stars(70, 21.5, 1, P) +
+    bar(12, 35, 74) + bar(12, 40, 40) + row(3, 12, 47, 76, (x, y, w) => solid(x, y, w)) + solid(12, 58, 76) + ghost(12, 69, 76),
+  banner: () => box(7, 3, 86, 30, A, 0) + bar(13, 13, 36, '#FFFFFF', 4) + bar(13, 21, 14, P, 1.6) + photo(66, 7, 21, 21, 1) + bar(12, 40, 74) + bar(12, 45, 40) +
+    row(2, 12, 53, 76, ghost) + ghost(12, 64, 37) + solid(51, 64, 37) + bar(7, 77, 86, B, 2),
+  rally: () => box(7, 2, 86, 88, A, 0) + photo(13, 7, 30, 28, 0, P) + bar(48, 14, 20, P, 2.4) + bar(48, 19, 28, '#FFFFFF', 5) + bar(48, 26, 36, '#FFFFFF', 5) +
+    bar(7, 40, 86, P, 1.2) + bar(13, 45, 42, '#FFFFFF', 4) + box(13, 53, 1.6, 9, P, 0) + bar(18, 54, 22, '#FFFFFF', 2.6) + bar(18, 59, 30) +
+    box(13, 65, 1.6, 6, P, 0) + bar(18, 66.5, 26, '#FFFFFF', 2.6) + solid(13, 73, 74, '#FFFFFF') + solid(13, 82, 74, P),
+  sticker: () => box(7, 3, 86, 85, 'color-mix(in srgb, var(--sk-b) 13%, white)', 6, B, 2.6) + face(50, 17, 10, B) + stars(42, 34, 3, B) + bar(33, 37, 34, A, 3.4) +
+    bar(18, 45, 64) + bar(28, 50, 44) + row(3, 13, 58, 74, (x, y, w) => solid(x, y, w)) + solid(13, 70, 74),
+  postcard: () => box(7, 3, 86, 82, '#FFFFFF', 2, A, 1.4) + photo(8, 4, 84, 34, 1) + spaced(33, 44, A) + bar(14, 53, 72) + bar(20, 58, 60) + bar(34, 63, 32) +
+    ghost(12, 72, 37, A) + solid(51, 72, 37, '#2F6B48'),
+  bluewave: () => box(7, 40, 86, 46, '#EDF5FB', 2) + photo(7, 3, 86, 34, 2) + box(7, 35, 86, 10, A, 0) + bar(32, 38.5, 36, '#FFFFFF', 3.2) + bar(7, 45, 86, B, 1.6) +
+    bar(14, 53, 72) + bar(20, 58, 60) + bar(34, 63, 32) + ghost(12, 72, 37, A) + solid(51, 72, 37, '#1F7A43'),
+  chicagoflag: () => bar(7, 5, 86, '#7EC8EE', 4) + face(23, 28, 12) + stars(40, 20, 4, '#4FA8D8') + bar(40, 24, 34, INK, 3.6) + bar(40, 32, 48) + bar(40, 37, 40) +
+    bar(11, 48, 40) + row(4, 11, 57, 78, (x, y, w, i) => (i === 3 ? solid(x, y, w, '#D6476E') : ghost(x, y, w, A))) + bar(7, 73, 86, '#7EC8EE', 4)
+};
+const sketch = id => `<svg viewBox="0 0 100 92" aria-hidden="true">${SKETCHES[id]()}</svg>`;
+
+/* the sketches follow whatever is in the color boxes */
+function paintSketches() {
+  const hex = id => (/^#[0-9a-f]{6}$/i.test($(id).value.trim()) ? $(id).value.trim() : '');
+  const main = hex('accent') || '#1C3764', second = hex('second') || main;
+  [['--sk-a', main], ['--sk-b', second], ['--sk-p', hex('pop') || second]].forEach(([k, v]) => $('layouts').style.setProperty(k, v));
 }
 
 function setLayout(id) {
@@ -264,6 +321,7 @@ async function chooseClient() {
   if (!cfg && known && known.platform) $('platform').value = known.platform;
   else if (isNew()) $('platform').value = 'sb';
   $('platform').disabled = !!(known && known.platform);
+  if (!$('signoff').value) $('signoff').value = clientName();   // the ID badge prints it, so show what it will say
   renderCurrent();
   schedule();
 }
@@ -474,11 +532,14 @@ async function save() {
 async function init() {
   LAYOUTS.forEach(([id, name]) => {
     const b = document.createElement('button');
-    b.type = 'button'; b.dataset.id = id; b.textContent = name;
+    b.type = 'button'; b.dataset.id = id;
+    b.innerHTML = sketch(id) + '<span></span>';
+    b.lastChild.textContent = name;
     b.addEventListener('click', () => { setLayout(id); schedule(); });
     $('layouts').appendChild(b);
   });
   setLayout(layout);
+  paintSketches();
   await EBAuth.gate();
   repoIds = await json('clients/index.json');
   await Promise.all(repoIds.map(async id => { repo[id] = await json('clients/' + id + '/config.json'); }));
@@ -502,6 +563,7 @@ async function init() {
     if (own || e.target.id === 'client' || e.target.id === 'logoFile') return;   // the editor's fields report their own changes
     if (e.target.type === 'color') $(e.target.dataset.for).value = e.target.value.toUpperCase();
     else syncSwatches();
+    paintSketches();
     schedule();
   });
   $('fromLogo').addEventListener('click', () => { const u = $('logo').value.trim(); if (u) useColors(u + (u.includes('?') ? '&' : '?') + 'colors=1'); else $('logoFileRow').classList.remove('hidden'); });

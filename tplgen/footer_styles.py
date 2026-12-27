@@ -393,7 +393,7 @@ def medallion(s, f, pal, ink, edge='#4FB5E6'):
     acc, page = pal['acc'], f['page']
     navy = '#1F2C52'
     face = (f'<a href="{page}" target="_blank"><img alt="{f.get("signoff") or f["org"]}" class="footer-portrait" src="{f["headshot"]}" width="132" '
-            'style="display:block;margin:0 auto;width:132px;height:auto;border:0;outline:none;" /></a>')
+            'style="display:block;margin:0 auto;width:132px;height:auto;border:0;outline:none;border-radius:50%;" /></a>')
     rule = f'<td class="fx-line" valign="middle" width="50%" style="width:50%;padding:0;">{_bar(edge, 2, cls="fx-rule")}</td>'
     top = ('<table border="0" cellpadding="0" cellspacing="0" role="presentation" width="100%"><tr>'
            f'{rule}<td class="footer-panel-cell" align="center" width="160" style="width:160px;padding:0 14px;">{face}</td>{rule}</tr></table>')
@@ -437,7 +437,7 @@ def chicagoflag(s, f, pal, ink, edge='#F57E9B'):
         return f'<span class="fx-ink" style="font-family:{SANS};font-size:16px;line-height:1.65;mso-line-height-rule:exactly;font-weight:400;color:{acc};">{para}</span>'
 
     photo = (f'<a href="{page}" target="_blank"><img alt="{f.get("signoff") or f["org"]}" class="fx-face" src="{f["headshot"]}" width="140" '
-             'style="display:block;width:140px;height:auto;border:0;outline:none;" /></a>')
+             'style="display:block;width:140px;height:auto;border:0;outline:none;border-radius:50%;" /></a>')
     star = f'<span class="fx-star" style="font-family:{SANS};font-size:20px;line-height:24px;mso-line-height-rule:exactly;color:{edge};">&#10038;</span>'
     stars = table('<tr>' + ''.join(cell(star, '0 8px 0 0') for _ in range(4)) + '</tr>')
     head = f'<span class="fx-ink" style="font-family:{SANS};font-size:20px;line-height:1.3;mso-line-height-rule:exactly;font-weight:700;letter-spacing:1px;color:{acc};">{f["head"].upper()}</span>'
