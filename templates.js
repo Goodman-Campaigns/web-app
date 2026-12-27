@@ -16,7 +16,7 @@ const KEEP = ['unsub_text', 'top_unsub'];   // fields with a usual value
 
 let layout = 'classic', mode = 'light', editing = null, own = null, timer = null, built = null, builtFor = '';   // own: a built-in template being edited
 let repo = {}, repoIds = [], saved = [], likes = {}, python = null, builds = 0;
-let shown = null;   // what the preview is showing, finished or not
+let shown = null, ready = false;   // what the preview is showing, finished or not; whether Python has loaded
 let roster = null, waiting = [];
 const clientKey = n => (window.EBRoster ? EBRoster.norm(n) : String(n || '').toLowerCase());
 
@@ -475,14 +475,32 @@ function standIns(form) {
   const picture = name => new URL('img/stand-in-' + name + '.svg', location.href).href;
   return {
     page: 'https://secure.actblue.com/donate/x', website: 'https://example.org',
-    logo: picture('logo'), headshot: picture(WIDE_PHOTO.includes(form.structure) || form.c.wide_photo ? 'photo' : 'headshot'),
+    logo: picture('logo'), headshot: NEEDS_PHOTO.includes(form.structure) ? picture(WIDE_PHOTO.includes(form.structure) ? 'photo' : 'headshot') : '',
     head: 'This is the heading', bio: 'This is the bio. It says who you are and why you are asking, in two or three sentences.',
     mail_intro: 'This is the mail-a-check line', address: 'This is the mailing address', paid_for: 'This is the paid-for line',
     rally_title: 'This is the title', rally_head: 'This is the headline', rally_points: 'Point one: this is the first point\nPoint two: this is the second point'
   };
 }
 
-function schedule() { clearTimeout(timer); timer = setTimeout(build, 400); }
+function schedule() { clearTimeout(timer); timer = setTimeout(build, 150); }
+
+/* what Save and Copy wait for */
+function needed(form) {
+  const need = [['page', 'ActBlue page'], ['logo', 'logo link'], ['bio', 'bio'], ['paid_for', 'paid-for line']].filter(([k]) => !form.f[k].trim());
+  if (form.nonfundraising && !form.f.website.trim()) need.push(['website', 'website']);
+  if (NEEDS_PHOTO.includes(form.structure) && !form.f.headshot.trim()) need.push(['headshot', 'photo link']);
+  if (!form.name) need.unshift(['client', 'client']);
+  return need;
+}
+/* marks the empty fields and takes you to the first one */
+function pointOut(need, verb) {
+  document.querySelectorAll('.missing').forEach(n => n.classList.remove('missing'));
+  need.forEach(([id]) => $(id).classList.add('missing'));
+  $(need[0][0]).scrollIntoView({ block: 'center', behavior: 'smooth' });
+  $(need[0][0]).focus({ preventScroll: true });
+  const names = need.map(n => 'the ' + n[1]), last = names.pop();
+  say('Add ' + (names.length ? names.join(', ') + ' and ' : '') + last + ' to ' + verb + '.', true);
+}
 
 function buildOwn() {
   const key = 'own:' + own.client.id + ':' + own.templateId + ':' + JSON.stringify(own.ops);
@@ -500,14 +518,12 @@ async function build() {
   const form = readForm(), key = JSON.stringify([form, buttonEdits[layout]]);
   if (key === builtFor) return;
   const turn = ++builds;
-  const need = [['page', 'ActBlue page'], ['logo', 'logo link'], ['bio', 'bio'], ['paid_for', 'paid-for line']].filter(([k]) => !form.f[k].trim()).map(x => x[1]);
-  if (form.nonfundraising && !form.f.website.trim()) need.push('website');
-  if (NEEDS_PHOTO.includes(form.structure) && !form.f.headshot.trim()) need.push('photo link');
-  if (!form.name) need.unshift('client name');
-  if (need.length) { built = null; builtFor = ''; say('Still needed: ' + need.join(', ') + '.'); }
+  const need = needed(form);
+  if (need.length) { built = null; builtFor = ''; }
   try {
-    if (!need.length) say('Building…');
+    if (!ready) say('Loading the preview…');
     const web = await generator();
+    ready = true;
     if (turn !== builds) return;                               // the form moved on while Python was loading
     const facts = Object.assign({}, form.f);
     if (need.length) Object.entries(standIns(form)).forEach(([k, v]) => { if (!(facts[k] || '').trim()) facts[k] = v; });
@@ -515,14 +531,16 @@ async function build() {
     const page = facts.page.trim().split('?')[0];
     renderButtons(buttonsIn(out.html, page));
     const result = { form: Object.assign({}, form, { f: facts }), html: applyButtons(out.html, page, buttonEdits[layout]), config: out.config };
+    const bare = !NEEDS_PHOTO.includes(form.structure) && !form.f.headshot.trim();
+    result.spot = bare ? facts.logo.trim() : '';              // the preview marks where a headshot would go
     preview(result);
+    say('');
     if (need.length) return;
     built = result;
     builtFor = key;
-    say('');
   } catch (e) {
     built = shown = null; builtFor = '';
-    $('frame').srcdoc = '';
+    blankFrame();
     const lines = String(e.message || e).trim().split('\n');
     say(lines[lines.length - 1].replace(/^\w*(Error|Exception):\s*/, ''), true);
   }
@@ -537,7 +555,42 @@ function preview(next) {
   draft.innerHTML = '<p>Hi ' + client.merge.firstName + ',</p><p>This is where the email goes. <a href="' + encodeURI(client.defaultPage) + '">Links look like this.</a></p>' +
     '<p>' + (shown.form.nonfundraising ? '[READ MORE]' : '[DONATE]') + '</p><p>Thank you</p>';
   const result = EmailEngine.build(client, draft, { page: client.defaultPage, fix: false, toggles: {}, imageUrls: [], imageAlts: [], imageLinks: [], imageWidths: [], imageAligns: [], imageBoxes: [], buttonOverrides: [], linkAmountOff: [] });
-  $('frame').srcdoc = EmailEngine.previewDoc(client, result, mode);
+  paint(EmailEngine.previewDoc(client, result, mode));
+}
+
+/* Changes are swapped into the page already in the frame: a reload would jump to the top and flash the pictures. */
+function paint(source) {
+  const frame = $('frame');
+  if (!frame.dataset.loaded) {
+    frame.onload = () => { if (frame.srcdoc) { frame.dataset.loaded = '1'; markSpot(); } };
+    frame.srcdoc = source;
+    return;
+  }
+  const doc = frame.contentDocument, next = new DOMParser().parseFromString(source, 'text/html'), root = doc.documentElement;
+  Array.from(root.attributes).forEach(a => root.removeAttribute(a.name));
+  Array.from(next.documentElement.attributes).forEach(a => root.setAttribute(a.name, a.value));
+  doc.head.innerHTML = next.head.innerHTML;
+  doc.body.replaceWith(doc.adoptNode(next.body));
+  markSpot();
+}
+function blankFrame() {
+  delete $('frame').dataset.loaded;
+  $('frame').srcdoc = '';
+}
+
+/* With no headshot the logo sits in the footer. In the preview only, that spot says what else can go there. */
+function markSpot() {
+  if (!shown || !shown.spot) return;
+  const doc = $('frame').contentDocument;
+  const logos = Array.from(doc.images).filter(i => i.getAttribute('src') === shown.spot);
+  if (logos.length < 2) return;                                // the first is the header
+  const img = logos[logos.length - 1], tag = doc.createElement('span'), side = img.style.cssFloat;
+  img.style.outline = '2px dashed #E8590C';
+  img.style.outlineOffset = '4px';
+  tag.textContent = 'Logo until you add a headshot';
+  tag.setAttribute('style', 'display:block;margin:10px auto 6px;font:700 12px/1.3 Arial,sans-serif;letter-spacing:0;color:#E8590C;text-align:center;' +
+    (side ? 'float:' + side + ';clear:' + side + ';width:' + img.getAttribute('width') + 'px;' : ''));
+  (img.closest('a') || img).after(tag);                   // outside the link, or it is underlined
 }
 
 /* ---------- colors from the logo ---------- */
@@ -603,7 +656,7 @@ async function saveOwn() {
 async function save() {
   clearTimeout(timer);
   await build();
-  if (!built) return;
+  if (!built) { if (!own && needed(readForm()).length) pointOut(needed(readForm()), 'save'); return; }
   if (own) return saveOwn();
   const name = $('tname').value.trim();
   if (!name) { say('Give the template a name.', true); return; }
@@ -638,13 +691,15 @@ async function init() {
   });
   setLayout(layout);
   paintSketches();
+  generator().catch(() => {});                                 // start Python now, so the first preview is quick
   await EBAuth.gate();
   repoIds = await json('clients/index.json');
-  await Promise.all(repoIds.map(async id => { repo[id] = await json('clients/' + id + '/config.json'); }));
-  likes = { sb: await text('clients/matt/config.json'), ngp: await text('clients/kdh/config.json') };
-  likes.mailchimp = likes.sb;
-  saved = await TemplateStore.list();
-  roster = window.EBRoster ? await EBRoster.load() : null;
+  const [, sb, ngp, list, board] = await Promise.all([
+    Promise.all(repoIds.map(async id => { repo[id] = await json('clients/' + id + '/config.json'); })),
+    text('clients/matt/config.json'), text('clients/kdh/config.json'),
+    TemplateStore.list(), window.EBRoster ? EBRoster.load() : null]);
+  likes = { sb, ngp, mailchimp: sb };
+  saved = list; roster = board;
   waiting = (roster && roster.clients) || [];   // tuesday's clients, with the CRM each is on
   listClients();
   const query = new URLSearchParams(location.search), name = query.get('name');
@@ -658,6 +713,7 @@ async function init() {
     if (/^(non-)?fundraising$/i.test($('tname').value)) $('tname').value = $('kind').value === 'non' ? 'Non-fundraising' : 'Fundraising';
   });
   $('form').addEventListener('input', e => {
+    e.target.classList.remove('missing');
     if (own || e.target.id === 'client' || e.target.id === 'logoFile') return;   // the editor's fields report their own changes
     if (e.target.type === 'color') $(e.target.dataset.for).value = e.target.value.toUpperCase();
     else syncSwatches();
@@ -675,7 +731,7 @@ async function init() {
   $('copy').addEventListener('click', async () => {
     clearTimeout(timer);
     await build();
-    if (!built) return;
+    if (!built) { if (!own && needed(readForm()).length) pointOut(needed(readForm()), 'copy'); return; }
     try { await navigator.clipboard.writeText(built.html); say('Copied.'); } catch (e) { say('Could not copy: ' + e.message, true); }
   });
   $('save').addEventListener('click', save);

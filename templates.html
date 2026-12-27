@@ -46,6 +46,7 @@
   .bar { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; justify-content: space-between; margin-bottom: 10px; }
   #status { min-height: 1.4em; margin: 8px 0 0; }
   #status.bad { color: #C2410C; }
+  input.missing, textarea.missing, select.missing { border: 2px solid #C2410C !important; }
   .hidden { display: none !important; }
   @media (max-width: 900px) { main { grid-template-columns: 1fr; } .preview { position: static; } #frame { height: 640px; } }
 </style>
@@ -107,7 +108,7 @@
       <label for="paid_for">Paid-for line</label><textarea id="paid_for" data-f="paid_for" style="min-height:44px"></textarea>
       <label for="unsub_text">Unsubscribe sentence</label><input type="text" id="unsub_text" data-f="unsub_text" value="To unsubscribe from future communications, please click" />
       <label for="top_unsub">Line above the logo</label><input type="text" id="top_unsub" data-f="top_unsub" value="To unsubscribe from future communications, please click" />
-      <div data-only="amounts side"><label for="emphasis">Highlighted line</label><input type="text" id="emphasis" data-f="emphasis" /></div>
+      <div data-only="amounts"><label for="emphasis">Bold line above the buttons</label><input type="text" id="emphasis" data-f="emphasis" /></div>
     </div>
     <div class="card new-only" id="btnCard">
       <h2>Buttons</h2>
@@ -118,7 +119,7 @@
       <div class="row">
         <div><label for="accent">Main</label><div class="color"><input type="color" data-for="accent" value="#1c3764" aria-label="Main color picker" /><input type="text" id="accent" data-c="accent" value="#1C3764" /></div></div>
         <div><label for="second">Second</label><div class="color"><input type="color" data-for="second" value="#4fb5e6" aria-label="Second color picker" /><input type="text" id="second" data-c="second" value="#4FB5E6" /></div></div>
-        <div><label for="pop">Pop</label><div class="color"><input type="color" data-for="pop" value="#e86624" aria-label="Pop color picker" /><input type="text" id="pop" data-c="pop" value="#E86624" /></div></div>
+        <div data-only="calm banner rally"><label for="pop">Pop</label><div class="color"><input type="color" data-for="pop" value="#e86624" aria-label="Pop color picker" /><input type="text" id="pop" data-c="pop" value="#E86624" /></div></div>
       </div>
       <div style="margin-top:10px"><button type="button" class="ghost" id="fromLogo">Take colors from the logo</button></div>
       <div id="logoFileRow" class="hidden"><label for="logoFile">Logo file</label><input type="file" id="logoFile" accept="image/*" /></div>
