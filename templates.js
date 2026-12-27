@@ -553,7 +553,7 @@ function preview(next) {
   if (shown.form.nonfundraising) Object.assign(client, { fundraising: false, templateName: 'Non-fundraising', defaultPage: shown.form.f.website });
   const draft = document.createElement('div');
   draft.innerHTML = '<p>Hi ' + client.merge.firstName + ',</p><p>This is where the email goes. <a href="' + encodeURI(client.defaultPage) + '">Links look like this.</a></p>' +
-    '<p>' + (shown.form.nonfundraising ? '[READ MORE]' : '[DONATE]') + '</p><p>Thank you</p>';
+    (shown.form.nonfundraising ? '<p>[READ MORE]</p>' : '<p>[DONATE]</p><p>[ABX]</p>') + '<p>Thank you</p>';
   const result = EmailEngine.build(client, draft, { page: client.defaultPage, fix: false, toggles: {}, imageUrls: [], imageAlts: [], imageLinks: [], imageWidths: [], imageAligns: [], imageBoxes: [], buttonOverrides: [], linkAmountOff: [] });
   paint(EmailEngine.previewDoc(client, result, mode));
 }
