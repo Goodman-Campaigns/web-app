@@ -10,6 +10,7 @@ import re
 
 import add_client
 import build_sb
+import looks
 import sb_nonfundraising
 
 # layout name in the form -> the CFG keys that produce it
@@ -104,6 +105,69 @@ def cfg_for(form):
     return c
 
 
+CHARCOAL = '#12171C'   # the page in dark mode
+
+
+def contrast(one, two):
+    def light(colour):
+        parts = [int(colour[i:i + 2], 16) / 255 for i in (1, 3, 5)]
+        r, g, b = [p / 12.92 if p <= 0.04045 else ((p + 0.055) / 1.055) ** 2.4 for p in parts]
+        return 0.2126 * r + 0.7152 * g + 0.0722 * b
+    a, b = sorted((light(one), light(two)), reverse=True)
+    return (a + 0.05) / (b + 0.05)
+
+
+def shade(colour, floor, under=CHARCOAL, to='#FFFFFF'):
+    """The same colour, moved toward `to` until it stands out from `under` by at least `floor`."""
+    out, t = colour, 0.0
+    while contrast(out, under) < floor and t < 0.95:
+        t += 0.05
+        out = build_sb.mix(colour, to, t)
+    return out
+
+
+def dark_blocks(html, change):
+    """Runs `change` over the dark-mode rules only: the prefers-color-scheme blocks and the Outlook.com lines."""
+    out, at = [], 0
+    for m in re.finditer(r'@media \(prefers-color-scheme: dark\)\s*\{', html):
+        depth, i = 1, m.end()
+        while depth and i < len(html):
+            depth += {'{': 1, '}': -1}.get(html[i], 0)
+            i += 1
+        out += [html[at:m.end()], change(html[m.end():i])]
+        at = i
+    out.append(html[at:])
+    return re.sub(r'(?m)^\s*\[data-ogs[cb]\][^\n]*$', lambda m: change(m.group(0)), ''.join(out))
+
+
+def brand_dark(html, accent, second, pop):
+    """Dark mode in the client's own colours. The card looks were drawn for blue clients and go navy and royal in the
+    dark; and a dark second colour disappears on charcoal. Light mode is not touched."""
+    card = build_sb.mix('#1A1F26', accent, 0.22)
+    fill = shade(shade(accent, 2.5), 4.5, under='#FFFFFF', to='#000000')   # seen on charcoal, white text readable on it
+    bright = shade(second or accent, 3.0)
+    swaps = {looks.DARK_CARD: card, looks.RALLY_DARK: card, looks.S_DARK_CARD: card, looks.DARK_ROYAL: fill,
+             looks.DARK_BTN: fill, '#2C4A78': build_sb.mix(card, '#FFFFFF', 0.2), '#2C4A66': build_sb.mix(card, '#FFFFFF', 0.2),
+             looks.S_DARK_MARK: build_sb.mix(card, '#FFFFFF', 0.1), looks.S_DARK_LINE: bright,
+             looks.S_DARK_SHADOW: build_sb.mix(bright, '#000000', 0.35), '#1F6FA8': fill}
+    dim = [c for c in dict.fromkeys((second, pop)) if c and c.lower() != accent.lower() and contrast(c, CHARCOAL) < 2.5]
+    swaps.update({c: shade(c, 3.0) for c in dim})
+    pattern = re.compile('|'.join(map(re.escape, swaps)), re.I)
+    by_lower = {k.lower(): v for k, v in swaps.items()}
+    html = dark_blocks(html, lambda css: pattern.sub(lambda m: by_lower[m.group(0).lower()], css))
+    rules = []                                                              # places no dark rule reaches
+    for c in dim:
+        to = swaps[c]
+        rules += [f'[style*="background-color:{c}"] {{ background-color:{to} !important; }}',
+                  f'[style*="solid {c}"] {{ border-bottom-color:{to} !important; }}',
+                  f'[style*=";color:{c}"], [style^="color:{c}"] {{ color:{to} !important; }}']
+    if rules:
+        css = '\t@media (prefers-color-scheme: dark) {\n' + ''.join(f'\t\t{r}\n' for r in rules) + '\t}\n\t</style>'
+        k = html.rfind('</style>')
+        html = html[:k] + css + html[k + len('</style>'):]
+    return html
+
+
 def to_mailchimp(html, cfg):
     """Same whole-email template as Switchboard, with Mailchimp's merge tags. *|UNSUB|* has to stay a real link."""
     cfg.update(platform='mailchimp', merge={'firstName': '*|FNAME|*', 'firstNameSubject': '*|FNAME|*', 'ask': None})
@@ -145,7 +209,7 @@ def build(form):
         cfg['plainFooter'] = sb_nonfundraising.plain_footer(cfg['plainFooter'])
     if form['platform'] == 'mailchimp':
         t = to_mailchimp(t, cfg)
-    return t, cfg
+    return brand_dark(t, form['c']['accent'], form['c'].get('second') or '', form['c'].get('pop') or ''), cfg
 
 
 def build_json(form_json):
