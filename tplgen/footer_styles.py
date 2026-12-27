@@ -266,7 +266,7 @@ amounts = matched
 
 
 # ---------------------------------------------------------------------------------------------------------------
-# medallion (Jacobson) and chicagoflag (du Buclet). `edge` is the client's second brand color.
+# postcard (Montana), medallion (Jacobson) and chicagoflag (du Buclet). `edge` is the client's second brand color.
 # ---------------------------------------------------------------------------------------------------------------
 _CELL = 'align="left" bgcolor="#FFFFFF" class="footer-panel-cell"'
 
@@ -295,6 +295,53 @@ def _panel(style, rows):
 def _dark(rules):
     media = '\n'.join(f'\t\t.footer-band {sel} {{ {rule} }}' for sel, rule in rules)
     return f'\t@media (prefers-color-scheme: dark) {{\n{media}\n\t}}\n'
+
+
+def postcard(s, f, pal, ink, edge='#5B9BD5'):
+    """A framed postcard: the client's header photo (`footer_image`) across the top of a navy-edged card, then the heading,
+    the bio and two buttons ($35 once and a filled $15 monthly)."""
+    navy, sky, page = pal['acc'], pal['dbtn'], f['page']
+    go, dark = '#2F6B48', '#11161D'   # the monthly button, and the page behind the footer in dark mode
+
+    def table(inner, attrs='', style=''):
+        return f'<table border="0" cellpadding="0" cellspacing="0" role="presentation" width="100%" {attrs} style="border-collapse:separate !important;border-spacing:0;{style}">{inner}</table>'
+
+    def cell(inner, pad, align='center', cls='footer-panel-cell mt-in'):
+        return f'<td class="{cls}" align="{align}" valign="top" bgcolor="#FFFFFF" style="background-color:#FFFFFF;padding:{pad};text-align:{align};">{inner}</td>'
+
+    def words(text, size, weight, extra, cls):
+        return f'<span class="{cls}" style="font-family:{SANS};font-size:{size}px;line-height:1.6;mso-line-height-rule:exactly;font-weight:{weight};color:{navy};{extra}">{text}</span>'
+
+    def button(label, query, bg, fg, line, cls):
+        return table(f'<tr><td align="center" class="{cls}" bgcolor="{bg}" style="background-color:{bg};border:2px solid {line};border-radius:6px;padding:13px 2px;">'
+                     f'<a class="button-link" href="{page}?{query}" target="_blank" style="display:block;font-family:{SANS};font-size:15px;line-height:20px;mso-line-height-rule:exactly;'
+                     f'font-weight:700;letter-spacing:0.6px;text-align:center;color:{fg};text-decoration:none;">{label}</a></td></tr>', 'class="footer-btn-solid mt-btns"')
+
+    def half(inner, pad):
+        return cell(inner, pad, cls='mt-in').replace('<td ', '<td width="50%" ')
+
+    photo = (f'<a href="{page}" target="_blank"><img alt="{f["org"]}" src="{f["footer_image"]}" width="592" '
+             'style="display:block;width:100%;max-width:100%;height:auto;border:0;outline:none;border-radius:8px 8px 0 0;" /></a>')
+    head = words(f['head'].upper(), 22, 700, 'line-height:1.3;letter-spacing:2px;', 'mt-head mt-navy')
+    bio = words('<br />\n<br />\n'.join(f['bio']), 16, 400, '', 'mt-navy')
+    pair = table('<tr>' + half(button('DONATE $35 ONCE', 'amount=35', '#FFFFFF', navy, navy, 'mt-amt'), '0 10px 0 0')
+                 + half(button('DONATE $15 MONTHLY', 'amount=15&recurring=1', go, '#FFFFFF', go, 'mt-more'), '0') + '</tr>')
+
+    def row(inner, pad):
+        return f'<tr>{cell(inner, pad, cls="mt-in")}</tr>'
+
+    # nonfundraising.py removes the row marked "button-row"
+    card = table(row(photo, '0') + row(head, '20px 24px 10px') + row(bio, '0 30px 22px') + f'<tr class="button-row">{cell(pair, "0 18px 20px", cls="mt-in")}</tr>',
+                 'class="mt-card"', f'background-color:#FFFFFF;border:3px solid {navy};border-radius:12px;')
+    box = table(f'<tbody><tr>{cell(card, "24px 4px 14px", "left", "footer-panel-cell")}</tr></tbody>', 'class="footer-panel"', 'background-color:#FFFFFF;')
+    css = ('\t/* postcard footer box */\n'
+           '\t@media screen and (max-width:420px) { .footer-band .mt-head { font-size:18px !important;letter-spacing:1px !important; } .footer-band .mt-btns a { font-size:12px !important;letter-spacing:0 !important; } }\n'
+           + _dark([('.footer-panel, .footer-band .footer-panel-cell', f'background-color:{dark} !important;'), ('.mt-card', f'border-color:{sky} !important;'),
+                    ('.mt-card .mt-in', f'background-color:{dark} !important;'), ('.mt-navy', 'color:#FFFFFF !important;'),
+                    ('.mt-btns td.mt-amt', f'background-color:#1A2533 !important;border-color:{sky} !important;'),
+                    ('.mt-btns td.mt-more', f'background-color:{go} !important;border-color:{go} !important;'),
+                    ('.mt-btns td.mt-amt a', 'color:#FFFFFF !important;'), ('.mt-btns td.mt-more a', 'color:#FFFFFF !important;')]))
+    return _place(s, box, css)
 
 
 def medallion(s, f, pal, ink, edge='#4FB5E6'):
