@@ -82,6 +82,11 @@ Supabase Authentication > URL Configuration > Redirect URLs. Adding or removing 
 Google sign-in (the same one tuesday uses). The key in `library.js` is the
 public one. Without the table the library does not show and the builder works as before.
 
+## Change log
+
+`CHANGELOG.md` is what the **Change Log** button shows (`changelog.js`). Add a plain-words bullet under today's date with
+every push that changes what staff can do in the builder. New or restyled client templates are not listed.
+
 ## Running it
 No build step. Serve the folder with any static web server, for example:
 

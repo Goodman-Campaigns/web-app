@@ -50,12 +50,13 @@
   .hidden { display: none !important; }
   @media (max-width: 900px) { main { grid-template-columns: 1fr; } .preview { position: static; } #frame { height: 640px; } }
 </style>
-<link rel="stylesheet" href="brand.css" />
+<link rel="stylesheet" href="brand.css?v=11.26.l" />
 </head>
 <body>
 <header>
   <h1><img src="favicon.svg" alt="" /><span id="title">New template</span></h1>
   <a href="index.html" id="back">Back to builder</a>
+  <button type="button" id="clogBtn">Change Log</button>
   <span style="flex:1"></span>
   <div class="themeseg" role="group" aria-label="Color mode"><button type="button" data-themeset="light">Light</button><button type="button" data-themeset="dark">Dark</button></div>
 </header>
@@ -151,5 +152,6 @@
   })(0);
 })();
 </script>
+<script src="changelog.js?v=11.26.l"></script>
 </body>
 </html>

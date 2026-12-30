@@ -45,12 +45,13 @@
   .fixed div { padding:3px 0; }
   .hidden { display:none !important; }
 </style>
-<link rel="stylesheet" href="brand.css?v=11.16.f" />
+<link rel="stylesheet" href="brand.css?v=11.26.l" />
 </head>
 <body>
 <header>
   <h1 aria-label="Client Settings"><img src="favicon.svg" alt="" />Client<b>Settings</b></h1>
   <a href="index.html" id="back">Back to builder</a>
+  <button type="button" id="clogBtn">Change Log</button>
   <div style="flex:1"></div>
   <div class="themeseg" role="group" aria-label="Color mode"><button type="button" data-themeset="light">Light</button><button type="button" data-themeset="dark">Dark</button></div>
   <div style="width:260px"><select id="client"></select></div>
@@ -193,5 +194,6 @@
   })(0);
 })();
 </script>
+<script src="changelog.js?v=11.26.l"></script>
 </body>
 </html>

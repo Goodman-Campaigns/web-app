@@ -154,13 +154,13 @@
   .pick.missing span, .pick.missing small { opacity: .4; }
   .hidden { display: none !important; }
 </style>
-<link rel="stylesheet" href="brand.css?v=11.16.f" />
+<link rel="stylesheet" href="brand.css?v=11.26.l" />
 </head>
 <body>
 <header>
   <h1 aria-label="Email Builder"><img src="favicon.svg" alt="" />Email<b>Builder</b></h1>
-  <span class="ver">v11.26.k</span>
-  <a href="admin.html" id="adminLink">Client settings</a>
+  <span class="ver">v11.26.l</span>
+  <button type="button" id="clogBtn">Change Log</button>
   <span id="localNote" class="hidden">Using test settings from this browser. <a href="#" id="localReset">Reset</a></span>
   <div style="flex:1"></div>
   <div class="themeseg" role="group" aria-label="Color mode"><button type="button" data-themeset="light">Light</button><button type="button" data-themeset="dark">Dark</button></div>
@@ -174,6 +174,7 @@
     <div id="tplList"></div>
   </details>
   <span style="flex:1"></span>
+  <a href="admin.html" id="adminLink">Client settings</a>
   <button type="button" id="cbChange">Change client</button>
 </div>
 <main>
@@ -256,5 +257,6 @@
   })(0);
 })();
 </script>
+<script src="changelog.js?v=11.26.l"></script>
 </body>
 </html>
