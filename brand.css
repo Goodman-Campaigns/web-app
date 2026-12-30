@@ -20,7 +20,7 @@ body { font-family: var(--font); font-size: 15px; }
 a { color: var(--accent); }
 
 /* header: navy bar, yellow edge */
-header { background: #1b3fa0 !important; color: #fff; border-bottom: 3px solid var(--gold) !important; padding: 10px 20px !important; gap: 14px !important; }
+header { background: #1b3fa0 !important; color: #fff; border-bottom: 3px solid var(--gold) !important; padding: 10px 20px !important; gap: 14px !important; flex-wrap: wrap; }
 :root[data-theme="dark"] header { background: #12307f !important; }
 header h1, header .logo { margin: 0; display: inline-flex; align-items: center; font: 500 14px var(--mono); letter-spacing: .04em; text-transform: uppercase; color: rgba(255,255,255,.88); }
 header h1 b, header .logo b { color: var(--gold); font-weight: 500; margin-left: .4em; }
@@ -39,8 +39,9 @@ header select option { color: #111; background: #fff; }
 #clientBar .lbl { font-family: var(--mono); font-size: 11px; font-weight: 500; color: var(--muted); opacity: 1; }
 #cbName { font-weight: 600 !important; }
 #clientBar .badge { font-family: var(--mono); font-size: 11px; background: var(--accent); color: var(--accent-ink); }
-#clientBar button { border: 1px solid var(--accent); color: var(--accent); font-weight: 600; background: var(--card); }
-#clientBar button:hover { background: var(--accent) !important; color: var(--accent-ink); }
+#clientBar button, #clientBar #adminLink { border: 1px solid var(--accent); color: var(--accent); font-weight: 600; background: var(--card); }
+#clientBar button:hover, #clientBar #adminLink:hover { background: var(--accent) !important; color: var(--accent-ink); }
+#clientBar #adminLink { padding: 8px 14px; border-radius: 6px; text-decoration: none; white-space: nowrap; }
 
 /* light / dark switch in the header */
 .themeseg { display: inline-flex; border: 1px solid rgba(255,255,255,.4); border-radius: 6px; overflow: hidden; margin-left: auto; }
@@ -81,3 +82,16 @@ button.ghost:hover { background: color-mix(in srgb, var(--accent) 10%, transpare
 .pick:hover, .pick:focus { background: color-mix(in srgb, var(--accent) 8%, var(--card)); }
 .pick.missing { background: color-mix(in srgb, var(--line) 35%, var(--card)); }
 .row input[type=number] { width: 100%; padding: 8px 10px; border: 1px solid var(--line); border-radius: 6px; background: var(--card); color: var(--ink); font: inherit; }
+
+/* Change Log: a small button in the header and the panel it opens at the side */
+header #clogBtn { background: transparent; border: 1px solid rgba(255,255,255,.4); border-radius: 3px; padding: 3px 7px; font: 500 10px var(--mono); letter-spacing: .06em; text-transform: uppercase; color: rgba(255,255,255,.85); cursor: pointer; white-space: nowrap; }
+header #clogBtn:hover { background: rgba(255,255,255,.18); color: #fff; }
+dialog#clog { position: fixed; inset: 0 0 0 auto; margin: 0; width: min(380px, 100vw); max-width: 100vw; height: 100%; max-height: 100%; padding: 0; border: 0; border-left: 3px solid var(--gold); background: var(--card); color: var(--ink); box-shadow: -10px 0 30px rgba(10,14,35,.22); overflow-y: auto; }
+dialog#clog::backdrop { background: rgba(10,14,35,.3); }
+#clog .clog-in { min-height: 100%; padding: 0 18px 24px; }
+#clog .clog-top { position: sticky; top: 0; display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 14px 0 10px; background: var(--card); }
+#clog h2 { margin: 0; font-size: 18px; }
+#clog .clog-top button { border: 1px solid var(--line); border-radius: 6px; padding: 5px 11px; font: 600 13px var(--font); background: var(--card); color: var(--accent); cursor: pointer; }
+#clog h3 { margin: 16px 0 6px; padding-bottom: 4px; border-bottom: 2px solid var(--gold); font: 600 12px var(--mono); letter-spacing: .06em; text-transform: uppercase; color: var(--accent); }
+#clog ul { margin: 0; padding-left: 18px; }
+#clog li { margin: 7px 0; font-size: 13px; line-height: 1.5; }
